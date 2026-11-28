@@ -135,36 +135,6 @@
                 }
               ]
             },
-            "format": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/FormatConfig"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "lint": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/PostgresSourceLintConfig"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "check": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/TypeCheckOptions"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
             "migration": {
               "anyOf": [
                 {
@@ -189,6 +159,36 @@
               "anyOf": [
                 {
                   "$ref": "#/definitions/SourceLineageConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "format": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/FormatConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lint": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/PostgresSourceLintConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "check": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/TypeCheckOptions"
                 },
                 {
                   "type": "null"
@@ -258,36 +258,6 @@
                 }
               ]
             },
-            "format": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/FormatConfig"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "lint": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/SnowflakeSourceLintConfig"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
-            "check": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/TypeCheckOptions"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
             "migration": {
               "anyOf": [
                 {
@@ -312,6 +282,36 @@
               "anyOf": [
                 {
                   "$ref": "#/definitions/SourceLineageConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "format": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/FormatConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lint": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/SnowflakeSourceLintConfig"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "check": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/TypeCheckOptions"
                 },
                 {
                   "type": "null"
