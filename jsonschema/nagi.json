@@ -155,16 +155,6 @@
                 }
               ]
             },
-            "lineage": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/SourceLineageConfig"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
             "format": {
               "anyOf": [
                 {
@@ -189,6 +179,16 @@
               "anyOf": [
                 {
                   "$ref": "#/definitions/TypeCheckOptions"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lineage": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/SourceLineageConfig"
                 },
                 {
                   "type": "null"
@@ -278,16 +278,6 @@
                 }
               ]
             },
-            "lineage": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/SourceLineageConfig"
-                },
-                {
-                  "type": "null"
-                }
-              ]
-            },
             "format": {
               "anyOf": [
                 {
@@ -312,6 +302,16 @@
               "anyOf": [
                 {
                   "$ref": "#/definitions/TypeCheckOptions"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lineage": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/SourceLineageConfig"
                 },
                 {
                   "type": "null"
