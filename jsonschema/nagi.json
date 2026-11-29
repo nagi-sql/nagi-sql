@@ -98,6 +98,16 @@
               "type": "string",
               "const": "PostgreSQL"
             },
+            "dialect-version": {
+              "description": "The PostgreSQL major release this source's files are read as (nagi-zig#3149). Leave it out to read the latest release nagi supports. Every file of the source is read as one release: an override cannot change it.",
+              "type": "integer",
+              "enum": [
+                16,
+                17,
+                18
+              ],
+              "default": 18
+            },
             "include": {
               "type": "array",
               "items": {
