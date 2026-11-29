@@ -1045,30 +1045,6 @@
           ],
           "default": "ignore"
         },
-        "duplicate-option": {
-          "description": "Report an option written more than once in one list where it may appear at most once. Default is warn.",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "duplicate-list-element": {
-          "description": "Report a list element written more than once where it may appear at most once. Default is warn.",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
         "update-requires-where": {
           "description": "Report `UPDATE` without `WHERE`, which may update every row. Default is warn.",
           "anyOf": [
@@ -1092,18 +1068,6 @@
             }
           ],
           "default": "warn"
-        },
-        "json-parse-error": {
-          "description": "Report a `json` / `jsonb` string constant whose type the statement writes (`'…'::json`, `CAST('…' AS jsonb)`, `json '…'`) and that PostgreSQL 16's input function rejects. The same code from a catalog-typed constant (an `INSERT` / `UPDATE` value, a function argument) comes from check and takes this severity too. PostgreSQL only: a Snowflake source accepts the key and reports nothing. Default is error.",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "error"
         }
       },
       "additionalProperties": false,
@@ -2096,30 +2060,6 @@
           ],
           "default": "ignore"
         },
-        "duplicate-option": {
-          "description": "Report an option written more than once in one list where it may appear at most once. Default is warn.",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "duplicate-list-element": {
-          "description": "Report a list element written more than once where it may appear at most once. Default is warn.",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
         "update-requires-where": {
           "description": "Report `UPDATE` without `WHERE`, which may update every row. Default is warn.",
           "anyOf": [
@@ -2143,18 +2083,6 @@
             }
           ],
           "default": "warn"
-        },
-        "json-parse-error": {
-          "description": "Report a `json` / `jsonb` string constant whose type the statement writes (`'…'::json`, `CAST('…' AS jsonb)`, `json '…'`) and that PostgreSQL 16's input function rejects. The same code from a catalog-typed constant (an `INSERT` / `UPDATE` value, a function argument) comes from check and takes this severity too. PostgreSQL only: a Snowflake source accepts the key and reports nothing. Default is error.",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "error"
         }
       },
       "additionalProperties": false,
