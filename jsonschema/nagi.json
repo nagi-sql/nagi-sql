@@ -2269,12 +2269,13 @@
     },
     "LspOptions": {
       "title": "LSP feature toggles",
+      "description": "Every feature is on unless it is switched off: write `\"off\"` to switch one off, and leave the key out to keep it on.",
       "type": "object",
       "properties": {
         "completion": {
           "anyOf": [
             {
-              "$ref": "#/definitions/FeatureToggle"
+              "$ref": "#/definitions/DisableToggle"
             },
             {
               "type": "null"
@@ -2284,7 +2285,7 @@
         "diagnostics": {
           "anyOf": [
             {
-              "$ref": "#/definitions/FeatureToggle"
+              "$ref": "#/definitions/DisableToggle"
             },
             {
               "type": "null"
@@ -2294,7 +2295,7 @@
         "formatting": {
           "anyOf": [
             {
-              "$ref": "#/definitions/FeatureToggle"
+              "$ref": "#/definitions/DisableToggle"
             },
             {
               "type": "null"
@@ -2304,7 +2305,7 @@
         "goto-definition": {
           "anyOf": [
             {
-              "$ref": "#/definitions/FeatureToggle"
+              "$ref": "#/definitions/DisableToggle"
             },
             {
               "type": "null"
@@ -2314,7 +2315,7 @@
         "hover": {
           "anyOf": [
             {
-              "$ref": "#/definitions/FeatureToggle"
+              "$ref": "#/definitions/DisableToggle"
             },
             {
               "type": "null"
@@ -2324,7 +2325,7 @@
         "inlay-hint": {
           "anyOf": [
             {
-              "$ref": "#/definitions/FeatureToggle"
+              "$ref": "#/definitions/DisableToggle"
             },
             {
               "type": "null"
@@ -2334,7 +2335,7 @@
         "references": {
           "anyOf": [
             {
-              "$ref": "#/definitions/FeatureToggle"
+              "$ref": "#/definitions/DisableToggle"
             },
             {
               "type": "null"
@@ -2344,7 +2345,7 @@
         "rename": {
           "anyOf": [
             {
-              "$ref": "#/definitions/FeatureToggle"
+              "$ref": "#/definitions/DisableToggle"
             },
             {
               "type": "null"
@@ -2354,7 +2355,7 @@
         "semantic-tokens": {
           "anyOf": [
             {
-              "$ref": "#/definitions/FeatureToggle"
+              "$ref": "#/definitions/DisableToggle"
             },
             {
               "type": "null"
@@ -2364,7 +2365,7 @@
         "signature-help": {
           "anyOf": [
             {
-              "$ref": "#/definitions/FeatureToggle"
+              "$ref": "#/definitions/DisableToggle"
             },
             {
               "type": "null"
@@ -2374,7 +2375,7 @@
         "workspace-diagnostics": {
           "anyOf": [
             {
-              "$ref": "#/definitions/FeatureToggle"
+              "$ref": "#/definitions/DisableToggle"
             },
             {
               "type": "null"
@@ -2384,13 +2385,6 @@
       },
       "additionalProperties": false,
       "x-tombi-table-keys-order": "ascending"
-    },
-    "FeatureToggle": {
-      "type": "string",
-      "enum": [
-        "on",
-        "off"
-      ]
     },
     "Lsp": {
       "title": "LSP",
