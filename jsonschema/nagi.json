@@ -606,7 +606,7 @@
         },
         "statement-blank-lines": {
           "title": "Blank lines between statements",
-          "description": "Accepts an exact count, or a table with an inclusive `minimum` and/or\n`maximum` bound.",
+          "description": "Accepts an exact count, or a table with an inclusive `minimum` and/or\n`maximum` bound. When omitted, the input count of blank lines between\nstatements is kept.",
           "anyOf": [
             {
               "$ref": "#/definitions/BlankLineLimit"
