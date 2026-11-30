@@ -136,14 +136,7 @@
               "default": true
             },
             "connection": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/SourceConnection"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/definitions/PostgresSourceConnection"
             },
             "migration": {
               "anyOf": [
@@ -218,7 +211,8 @@
           "additionalProperties": false,
           "required": [
             "dialect",
-            "include"
+            "include",
+            "connection"
           ],
           "x-tombi-table-keys-order": "schema"
         },
@@ -259,14 +253,7 @@
               "default": true
             },
             "connection": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/SourceConnection"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/definitions/SnowflakeSourceConnection"
             },
             "migration": {
               "anyOf": [
@@ -341,7 +328,8 @@
           "additionalProperties": false,
           "required": [
             "dialect",
-            "include"
+            "include",
+            "connection"
           ],
           "x-tombi-table-keys-order": "schema"
         }
@@ -422,27 +410,27 @@
       "title": "Boolean wrapper with default `true`.",
       "type": "boolean"
     },
-    "SourceConnection": {
-      "title": "Source Connection",
-      "description": "Where unqualified object names of this source resolve. `schema` requires\n`database`.",
+    "PostgresSourceConnection": {
+      "title": "PostgreSQL Source Connection",
+      "description": "The session the source's SQL runs in. `database` is required.",
       "type": "object",
+      "required": [
+        "database"
+      ],
       "properties": {
         "database": {
-          "description": "Default database name, or the environment variable that supplies it.",
-          "anyOf": [
+          "description": "Database the source's sessions connect to, or the environment variable that supplies it.\nRequired. The database's name as it is (not folded); a three-part name's database part is\nchecked against it.",
+          "allOf": [
             {
-              "$ref": "#/definitions/ConnectionValue"
-            },
-            {
-              "type": "null"
+              "$ref": "#/definitions/PostgresDatabaseConnectionValue"
             }
           ]
         },
         "schema": {
-          "description": "Default schema name, or the environment variable that supplies it.\nRequires `database`.",
+          "description": "Schema a dbt relation without its own schema lives in, or the environment variable that\nsupplies it. Optional; defaults to `public`. Unqualified names in the SQL files follow\n`search_path`.",
           "anyOf": [
             {
-              "$ref": "#/definitions/ConnectionValue"
+              "$ref": "#/definitions/PostgresSchemaConnectionValue"
             },
             {
               "type": "null"
@@ -453,7 +441,7 @@
           "description": "Role the source's sessions connect as, or the environment variable that supplies it; it resolves \"$user\" in search_path. Omitted (or \"$user\") means unknown.",
           "anyOf": [
             {
-              "$ref": "#/definitions/ConnectionValue"
+              "$ref": "#/definitions/PostgresRoleConnectionValue"
             },
             {
               "type": "null"
@@ -462,26 +450,55 @@
         }
       },
       "additionalProperties": false,
-      "dependencies": {
-        "schema": [
-          "database"
-        ]
-      },
       "x-tombi-table-keys-order": "schema"
     },
-    "ConnectionValue": {
-      "title": "Connection Value",
-      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
-      "anyOf": [
-        {
-          "description": "Non-empty literal name.",
-          "type": "string",
-          "minLength": 1
+    "SnowflakeSourceConnection": {
+      "title": "Snowflake Source Connection",
+      "description": "The session the source's SQL starts in. `database` is required: Snowflake has no\ndefault database.",
+      "type": "object",
+      "required": [
+        "database"
+      ],
+      "properties": {
+        "database": {
+          "description": "Current database of the source's sessions, or the environment variable that supplies it.\nRequired.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/SnowflakeDatabaseConnectionValue"
+            }
+          ]
         },
-        {
-          "$ref": "#/definitions/ConnectionEnv"
+        "schema": {
+          "description": "Current schema the source's sessions start in, or the environment variable that supplies it.\nOptional; defaults to `PUBLIC`, the schema `USE DATABASE` makes current.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SnowflakeSchemaConnectionValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "role": {
+          "description": "Role the source's sessions connect as, or the environment variable that supplies it.\nOptional.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SnowflakeRoleConnectionValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
-      ]
+      },
+      "additionalProperties": false,
+      "x-tombi-table-keys-order": "schema"
+    },
+    "ConnectionLiteral": {
+      "title": "Connection Literal",
+      "description": "Non-empty literal name.",
+      "type": "string",
+      "minLength": 1
     },
     "ConnectionEnv": {
       "title": "Connection Environment Variable",
@@ -507,6 +524,219 @@
         "env"
       ],
       "x-tombi-table-keys-order": "schema"
+    },
+    "PostgresDatabaseConnectionValue": {
+      "title": "PostgreSQL Connection Database",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionLiteral"
+            }
+          ],
+          "type": "string",
+          "examples": [
+            "postgres"
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionEnv"
+            }
+          ],
+          "type": "object",
+          "properties": {
+            "env": {
+              "type": "string",
+              "examples": [
+                "PGDATABASE"
+              ]
+            },
+            "default": {
+              "type": "string",
+              "examples": [
+                "postgres"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "PostgresSchemaConnectionValue": {
+      "title": "PostgreSQL Connection Schema",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionLiteral"
+            }
+          ],
+          "type": "string",
+          "examples": [
+            "public"
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionEnv"
+            }
+          ],
+          "type": "object",
+          "properties": {
+            "default": {
+              "type": "string",
+              "examples": [
+                "public"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "PostgresRoleConnectionValue": {
+      "title": "PostgreSQL Connection Role",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionLiteral"
+            }
+          ],
+          "type": "string",
+          "examples": [
+            "postgres"
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionEnv"
+            }
+          ],
+          "type": "object",
+          "properties": {
+            "env": {
+              "type": "string",
+              "examples": [
+                "PGUSER"
+              ]
+            },
+            "default": {
+              "type": "string",
+              "examples": [
+                "postgres"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "SnowflakeDatabaseConnectionValue": {
+      "title": "Snowflake Connection Database",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionLiteral"
+            }
+          ],
+          "type": "string"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionEnv"
+            }
+          ],
+          "type": "object",
+          "properties": {
+            "env": {
+              "type": "string",
+              "examples": [
+                "SNOWFLAKE_DATABASE",
+                "SNOWSQL_DATABASE"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "SnowflakeSchemaConnectionValue": {
+      "title": "Snowflake Connection Schema",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionLiteral"
+            }
+          ],
+          "type": "string",
+          "examples": [
+            "PUBLIC"
+          ]
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionEnv"
+            }
+          ],
+          "type": "object",
+          "properties": {
+            "env": {
+              "type": "string",
+              "examples": [
+                "SNOWFLAKE_SCHEMA",
+                "SNOWSQL_SCHEMA"
+              ]
+            },
+            "default": {
+              "type": "string",
+              "examples": [
+                "PUBLIC"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "SnowflakeRoleConnectionValue": {
+      "title": "Snowflake Connection Role",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "anyOf": [
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionLiteral"
+            }
+          ],
+          "type": "string"
+        },
+        {
+          "allOf": [
+            {
+              "$ref": "#/definitions/ConnectionEnv"
+            }
+          ],
+          "type": "object",
+          "properties": {
+            "env": {
+              "type": "string",
+              "examples": [
+                "SNOWFLAKE_ROLE",
+                "SNOWSQL_ROLE"
+              ]
+            }
+          }
+        }
+      ]
     },
     "FormatConfig": {
       "description": "A source's or override's `format`: `\"off\"`, or `{ rules = { ... } }`.",
@@ -695,7 +925,7 @@
         },
         "datatypes": {
           "title": "The case style for SQL data types",
-          "description": "Controls tokens like `INT`, `VARCHAR`, `TIMESTAMP WITH TIME ZONE`.\n\nAccepts either a single case style applied to built-in data types, or\na table that splits the policy between built-in and user-defined types.\n\n```sql\n-- lowercase\nSELECT now()::timestamp with time zone;\n\n-- uppercase\nSELECT now()::TIMESTAMP WITH TIME ZONE;\n```",
+          "description": "Controls tokens like `INT`, `VARCHAR`, `TIMESTAMP WITH TIME ZONE`.\n\nAccepts either a single case style applied to built-in and user-defined\ndata types, or a table that splits the policy between built-in and\nuser-defined types.\n\n```sql\n-- lowercase\nSELECT now()::timestamp with time zone;\n\n-- uppercase\nSELECT now()::TIMESTAMP WITH TIME ZONE;\n```",
           "anyOf": [
             {
               "$ref": "#/definitions/CategoryCaseRule"
@@ -711,16 +941,19 @@
         },
         "functions": {
           "title": "The case style for function names",
-          "description": "Applies uniformly to every function name (built-in and user-defined\nalike). Unlike `datatypes`, this does not split by built-in vs.\nuser-defined: distinguishing them requires a per-dialect catalog of\nknown built-in function names, which formatters working from a single\nfile without semantic resolution do not have.",
+          "description": "Controls function names in calls and references, such as `count`, `now`,\n`SFUNC = int4pl`.\n\nAccepts either a single case style applied to built-in and user-defined\nfunctions, or a table that splits the policy between them. A function is\nbuilt-in when the dialect provides it under the name as written (PostgreSQL:\nunqualified or `pg_catalog.`); the name a `CREATE FUNCTION` defines and any\nother name is user-defined.\n\n```sql\n-- built-in = \"uppercase\", user-defined = \"lowercase\"\nSELECT COUNT(*), my_func(a) FROM t;\n```",
           "anyOf": [
             {
-              "$ref": "#/definitions/UpperCaseStyle"
+              "$ref": "#/definitions/CategoryCaseRule"
             },
             {
               "type": "null"
             }
           ],
-          "default": "uppercase"
+          "default": {
+            "built-in": "uppercase",
+            "user-defined": "lowercase"
+          }
         }
       },
       "additionalProperties": false,
@@ -757,7 +990,7 @@
       ]
     },
     "CategoryCaseRule": {
-      "description": "Case policy for data types.\n\nAccepts either a single [`CaseStyle`] applied uniformly, or a table that\nsplits the policy between built-in and user-defined names.\n\n```toml\n# uniform: applies to every data type name\n[format.case]\ndatatypes = \"uppercase\"\n\n# split: built-in uppercase, user-defined lowercase\n[format.case.datatypes]\nbuilt-in = \"uppercase\"\nuser-defined = \"lowercase\"\n```",
+      "description": "Case policy for data types and function names.\n\nAccepts either a single [`CaseStyle`] applied uniformly, or a table that\nsplits the policy between built-in and user-defined names.\n\n```toml\n# uniform: applies to every data type name\n[format.case]\ndatatypes = \"uppercase\"\n\n# split: built-in uppercase, user-defined lowercase\n[format.case.datatypes]\nbuilt-in = \"uppercase\"\nuser-defined = \"lowercase\"\n```",
       "anyOf": [
         {
           "description": "A single case style applied to both built-in and user-defined names.",
@@ -780,6 +1013,7 @@
     "CategoryCaseSplit": {
       "title": "Split case styles for built-in vs user-defined names",
       "type": "object",
+      "minProperties": 1,
       "properties": {
         "built-in": {
           "title": "Case style for built-in (dialect-provided) names",
@@ -796,7 +1030,7 @@
         },
         "user-defined": {
           "title": "Case style for names not recognized as built-in",
-          "description": "Applies to every name the formatter does not recognize as built-in.\nWorking from a single file without type resolution, the formatter\ncannot tell a genuine user-defined function/type from an unknown\nname, so both fall into this bucket.",
+          "description": "Applies to every name the formatter does not recognize as built-in:\nnames a statement defines, names of extensions, and names qualified by\na schema other than the dialect's own. The formatter reads no catalog,\nso an unknown name falls into this bucket too.",
           "anyOf": [
             {
               "$ref": "#/definitions/LowerCaseStyle"
@@ -1278,6 +1512,18 @@
           ],
           "default": "error"
         },
+        "cross-database-reference": {
+          "description": "Report a three-part name whose database part is not the source's `connection.database` (PostgreSQL). Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error"
+        },
         "default-not-allowed": {
           "description": "Report `DEFAULT` where PostgreSQL does not accept it. Default is error.",
           "anyOf": [
@@ -1638,6 +1884,18 @@
           ],
           "default": "error"
         },
+        "require-no-type-effect": {
+          "description": "Report a DO, CREATE FUNCTION or CREATE PROCEDURE whose dynamic SQL (EXECUTE) nagi cannot read and that has no `-- nagi: no-type-effect` directive. PostgreSQL only. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
         "scalar-subquery-column-count-mismatch": {
           "description": "Report a scalar subquery that returns other than one column. Default is error.",
           "anyOf": [
@@ -1685,6 +1943,90 @@
             }
           ],
           "default": "error"
+        },
+        "type-hint-conflict": {
+          "description": "Report a `-- nagi: type` hint that disagrees with another hint on the same node, with a hint on the same placeholder, or with the `-- nagi: query` argument type; the first hint or the query argument is used. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "type-hint-misplaced": {
+          "description": "Report a `-- nagi: type` hint on a position that has no type (a statement, a table, a `--!` file directive); the hint is not used. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "type-hint-override": {
+          "description": "Report a `-- nagi: type` hint whose base type differs from the inferred type (including a numeric scale change or another type of the same family); the hint is used. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "type-hint-redundant": {
+          "description": "Report a `-- nagi: type` hint equal to the inferred type, so it is not needed. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "type-hint-unknown-type": {
+          "description": "Report a `-- nagi: type` hint naming a type the source's dialect and schema do not define; the hint is not used. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "type-hint-unused": {
+          "description": "Report a `-- nagi: type` hint in a statement or position the type checker does not analyze; the hint is not used. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "type-hint-weakens": {
+          "description": "Report a `-- nagi: type` hint without `not null` on a value inferred as NOT NULL; the inferred type is kept. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
         },
         "undefined-relation": {
           "description": "Report a `DROP` or `ALTER` of a relation that does not exist. Default is error.",
