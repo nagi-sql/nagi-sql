@@ -2244,7 +2244,7 @@
           "uniqueItems": true
         },
         "query-annotations": {
-          "description": "The query annotation styles the source's SQL files may use to name a\nquery: `\"nagi\"` (`-- nagi: query getUser`, always on, so it must be\nlisted) and `\"sqlc\"` (`-- name: getUser :one`). Each style at most once.",
+          "description": "The query annotation styles the source's SQL files may use to name a\nquery: `\"nagi\"` (`-- nagi: query getUser`) and `\"sqlc\"` (`-- name: getUser :one`).\nOnly the listed styles are read, so `[\"sqlc\"]` leaves `-- nagi: query`\nunread. At least one style; each style at most once.",
           "type": "array",
           "items": {
             "$ref": "#/definitions/QueryAnnotation"
@@ -2253,9 +2253,7 @@
             "nagi"
           ],
           "uniqueItems": true,
-          "contains": {
-            "const": "nagi"
-          }
+          "minItems": 1
         }
       },
       "additionalProperties": false
