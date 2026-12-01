@@ -1416,18 +1416,6 @@
           ],
           "default": "error"
         },
-        "array-literal-malformed": {
-          "description": "Report an array string constant that PostgreSQL 16's array input function rejects. Default is error.",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "error"
-        },
         "case-when-condition-type-mismatch": {
           "description": "Report a `CASE WHEN` condition that is not boolean. Default is error.",
           "anyOf": [
@@ -1787,18 +1775,6 @@
             }
           ],
           "default": "warn"
-        },
-        "jsonpath-syntax-error": {
-          "description": "Report a `jsonpath` string constant that PostgreSQL 16's input function rejects. Default is error.",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "error"
         },
         "locking-clause-not-allowed": {
           "description": "Report a locking clause (`FOR UPDATE` and the like) where PostgreSQL does not accept it. Default is error.",
