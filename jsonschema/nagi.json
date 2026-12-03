@@ -74,6 +74,31 @@
       ],
       "x-tombi-table-keys-order": "schema"
     },
+    "PassWorkspaceSource": {
+      "title": "Pass Workspace Data Source Down",
+      "description": "Under `[workspace.sources.<name>]`: passes the parent's definition down to the\nmembers (one level at a time), with a `migration` layer every project below sees.\nNo other key is allowed.",
+      "type": "object",
+      "properties": {
+        "workspace": {
+          "type": "boolean",
+          "enum": [
+            true
+          ]
+        },
+        "migration": {
+          "description": "Migration files layered on the catalog the inherited definition's migrations end with, for every member below this project. Relative paths start at this project's directory.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/MigrationOptions"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "workspace"
+      ]
+    },
     "WorkspaceSources": {
       "title": "Mapping of Workspace Data Sources",
       "description": "`[workspace.sources.<name>]` holds definitions that a member uses with\n`[sources.<name>] workspace = true`. A definition either defines the source or\npasses the parent's definition down with `workspace = true`.",
@@ -86,7 +111,7 @@
               "$ref": "#/definitions/Source"
             },
             {
-              "$ref": "#/definitions/InheritWorkspaceSource"
+              "$ref": "#/definitions/PassWorkspaceSource"
             }
           ]
         }
@@ -2513,7 +2538,7 @@
     },
     "InheritWorkspaceSource": {
       "title": "Inherit Workspace Data Source",
-      "description": "Uses `[workspace.sources.<name>]` as is, or layers its own `migration` on the\ncatalog the definition's migrations end with. No other key is allowed; write\n`lineage` and the other settings in the workspace definition. Under\n`[workspace.sources.<name>]` it passes the parent's definition down to the\nmembers (one level at a time).",
+      "description": "Uses `[workspace.sources.<name>]` as is, or layers its own `migration` on the\ncatalog the definition's migrations end with. With a `migration`, `lineage.output-files`\nnames the files `nagi lineage` writes this project's scope of the source to.\nNo other key is allowed; write the other settings in the workspace definition.",
       "type": "object",
       "properties": {
         "workspace": {
@@ -2529,12 +2554,49 @@
               "$ref": "#/definitions/MigrationOptions"
             }
           ]
+        },
+        "lineage": {
+          "description": "Only with `migration`. The `nagi lineage` settings of this layer: its scope of the source writes its document to `output-files` instead of the definition's files.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/LayerLineageTable"
+            }
+          ]
         }
       },
       "additionalProperties": false,
       "required": [
         "workspace"
-      ]
+      ],
+      "if": {
+        "required": [
+          "lineage"
+        ]
+      },
+      "then": {
+        "required": [
+          "migration"
+        ]
+      }
+    },
+    "LayerLineageTable": {
+      "title": "Layer Lineage",
+      "description": "The `nagi lineage` settings of a layer (`workspace = true` with `migration`).",
+      "type": "object",
+      "properties": {
+        "output-files": {
+          "description": "The `.json` files that `nagi lineage` writes this layer's scope of the source to, each relative to the `nagi.toml` that declares it (this project's directory). When written, the scope writes these files and not the definition's `output-files`. An item that names a file outside this project is dropped. Each file at most once; empty writes no file.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\.json$"
+          },
+          "default": [],
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
     },
     "LspOptions": {
       "title": "LSP feature toggles",
