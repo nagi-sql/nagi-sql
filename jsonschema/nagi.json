@@ -921,6 +921,15 @@
             "null"
           ],
           "default": false
+        },
+        "assignment-alignment": {
+          "title": "Align UPDATE ... SET assignments",
+          "description": "When the assignments of an UPDATE ... SET (or of an INSERT ... ON CONFLICT\nDO UPDATE SET) are written one per line, put every `=` at one column, as\nfar right as the longest target needs. Only the space before `=` changes;\na value that spans lines keeps its layout, and the alignment runs through it\nto the next assignment. A statement that fits on one line, a target with\nseveral columns (`(a, b) = ...`), `MERGE` and `ALTER ... SET` are not\naligned. With `indent-style = \"tab\"`, only the indentation is tabs; the\nalignment is spaces. The inlay hints of an INSERT ... VALUES list line up\ntheir `=` the same way, in a monospace font.\n\n```sql\nUPDATE orders\nSET\n  status       = 'done',\n  total_amount = 10,\n  updated_at   = NOW()\nWHERE\n  id = 1;\n```",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": false
         }
       },
       "additionalProperties": false,
@@ -2014,18 +2023,6 @@
         },
         "type-hint-unused": {
           "description": "Reports a `-- nagi: type` hint in a statement or position the type checker does not analyze; the hint is not used. Default is warn.",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "type-hint-weakens": {
-          "description": "Reports a `-- nagi: type` hint without `not null` on a value inferred as NOT NULL; the inferred type is kept. Default is warn.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
