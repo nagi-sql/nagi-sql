@@ -76,12 +76,19 @@
     },
     "WorkspaceSources": {
       "title": "Mapping of Workspace Data Sources",
-      "description": "`[workspace.sources.<name>]` holds definitions that a member uses with\n`[sources.<name>] workspace = true`. A definition cannot itself inherit.",
+      "description": "`[workspace.sources.<name>]` holds definitions that a member uses with\n`[sources.<name>] workspace = true`. A definition either defines the source or\npasses the parent's definition down with `workspace = true`.",
       "type": "object",
       "additionalProperties": false,
       "patternProperties": {
         "^[a-zA-Z][a-zA-Z0-9_]*$": {
-          "$ref": "#/definitions/Source"
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Source"
+            },
+            {
+              "$ref": "#/definitions/InheritWorkspaceSource"
+            }
+          ]
         }
       },
       "x-tombi-additional-key-label": "source_name"
@@ -2506,13 +2513,21 @@
     },
     "InheritWorkspaceSource": {
       "title": "Inherit Workspace Data Source",
-      "description": "Uses `[workspace.sources.<name>]` as is. No other key is allowed; write\n`lineage` and the other settings in the workspace definition.",
+      "description": "Uses `[workspace.sources.<name>]` as is, or layers its own `migration` on the\ncatalog the definition's migrations end with. No other key is allowed; write\n`lineage` and the other settings in the workspace definition. Under\n`[workspace.sources.<name>]` it passes the parent's definition down to the\nmembers (one level at a time).",
       "type": "object",
       "properties": {
         "workspace": {
           "type": "boolean",
           "enum": [
             true
+          ]
+        },
+        "migration": {
+          "description": "Migration files layered on the catalog the inherited definition's migrations end with. Only the files of this project see the layer; relative paths start at this project's directory.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/MigrationOptions"
+            }
           ]
         }
       },
