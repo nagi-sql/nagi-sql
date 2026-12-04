@@ -12,8 +12,9 @@ compiled command-line interface ("CLI"), the Visual Studio Code extension, and
 the npm / PyPI packages that download, install, or invoke it.
 
 "Compiled Components" means the compiled CLI and any other binary or object-code
-artifacts, including bundled, minified, or otherwise machine-generated
-JavaScript, distributed as part of the Software.
+artifacts, including JavaScript that is the output of a bundler or minifier
+(such as the Visual Studio Code extension's dist/main.js), distributed as part
+of the Software.
 
 "Maintainer" means the copyright holder or an authorized seller of commercial
 licenses for the Software.
@@ -51,7 +52,9 @@ Software.
 
 This license grants no right to the source code of the Software. Source code is
 not distributed and is not made available under this license. Any source-form
-distribution wrappers that happen to be included in a package are provided only
+distribution wrappers (hand-written code that only launches or installs the
+Software, such as the npm package's launcher script, and not the output of a
+bundler or minifier) that happen to be included in a package are provided only
 so that the Software can be installed and run, and do not constitute a grant of
 rights to the design, internals, or functionality of the Compiled Components.
 
