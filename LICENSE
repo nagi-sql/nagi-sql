@@ -1,4 +1,4 @@
-Nagi SQL Commercial License v1.0
+nagi SQL Commercial License v1.0
 
 Copyright (c) 2026 nagi-sql
 
@@ -21,12 +21,12 @@ licenses for the Software.
 makes available at no charge, including evaluation, community, or
 feature-limited use.
 
-"Fan Plan" means an active paid entitlement (such as a subscription) obtained
+"Crew Plan" means an active paid entitlement (such as a subscription) obtained
 from the Maintainer that unlocks additional or full functionality of the
 Software.
 
 "Plan Terms" means the then-current terms published by the Maintainer that
-describe each Fan Plan, including who is covered, activation and device limits,
+describe each Crew Plan, including who is covered, activation and device limits,
 and how automated or shared environments are treated. The Plan Terms are
 incorporated into this license by reference.
 
@@ -46,24 +46,24 @@ distribution wrappers that happen to be included in a package are provided only
 so that the Software can be installed and run, and do not constitute a grant of
 rights to the design, internals, or functionality of the Compiled Components.
 
-3. Fan Plan And Paid Functionality
+3. Crew Plan And Paid Functionality
 
 Some functionality may be restricted, disabled, or otherwise unavailable unless
-you hold an active Fan Plan.
+you hold an active Crew Plan.
 
-If you hold an active Fan Plan, you may use the additional functionality it
-enables only to the extent permitted by that Fan Plan. The scope of each Fan
+If you hold an active Crew Plan, you may use the additional functionality it
+enables only to the extent permitted by that Crew Plan. The scope of each Crew
 Plan — including who is covered, activation and device limits, and how automated
 or shared environments are treated — is defined in the Plan Terms.
 
 Use of the Software by automated systems (such as continuous integration) acting
-on behalf of, and within the entitlement of, a covered Fan Plan holder is
+on behalf of, and within the entitlement of, a covered Crew Plan holder is
 permitted as part of that entitlement.
 
 You are responsible for ensuring your use stays within the scope of a current
-Fan Plan. Use beyond that scope requires a separate or upgraded entitlement. No
-right to use Fan Plan functionality is granted by this license without a valid,
-active Fan Plan.
+Crew Plan. Use beyond that scope requires a separate or upgraded entitlement. No
+right to use Crew Plan functionality is granted by this license without a valid,
+active Crew Plan.
 
 4. Restrictions
 
@@ -74,7 +74,7 @@ You may not:
   to the extent this restriction is prohibited by applicable law;
 - remove, bypass, disable, interfere with, or circumvent licensing, billing,
   activation, usage-metering, or feature-gating controls;
-- use Fan Plan functionality without a valid, active Fan Plan;
+- use Crew Plan functionality without a valid, active Crew Plan;
 - modify, adapt, translate, or create derivative works of the Software, or
   create, prepare, distribute, host, publish, or otherwise make available any
   modified version of the Software, except as expressly authorized in writing by
@@ -99,7 +99,7 @@ distributed by the Maintainer without restriction or compensation.
 
 This license terminates automatically if you violate its terms. Upon
 termination, you must stop using and distributing the Software, except where a
-separate Fan Plan or written agreement allows otherwise.
+separate Crew Plan or written agreement allows otherwise.
 
 8. Disclaimer
 
@@ -116,6 +116,6 @@ OUT OF OR RELATING TO THE SOFTWARE OR THIS LICENSE.
 
 10. Commercial Licensing Contact
 
-For Fan Plans, the Plan Terms, and other commercial terms, contact:
+For Crew Plans, the Plan Terms, and other commercial terms, contact:
 
 nagi-sql@outlook.com
