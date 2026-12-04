@@ -8,11 +8,12 @@ This software is licensed, not sold.
 
 "Software" means the binaries, packages, distribution wrappers, documentation,
 and other materials distributed under the name "nagi-sql", including the
-compiled command-line interface ("CLI") and the npm / PyPI packages that
-download, install, or invoke it.
+compiled command-line interface ("CLI"), the Visual Studio Code extension, and
+the npm / PyPI packages that download, install, or invoke it.
 
 "Compiled Components" means the compiled CLI and any other binary or object-code
-artifacts distributed as part of the Software.
+artifacts, including bundled, minified, or otherwise machine-generated
+JavaScript, distributed as part of the Software.
 
 "Maintainer" means the copyright holder or an authorized seller of commercial
 licenses for the Software.
@@ -37,8 +38,16 @@ non-exclusive, non-transferable, revocable right to:
 
 - use, install, and run the Free Functionality, for any lawful purpose, without
   charge and without the Maintainer's permission;
-- distribute unmodified copies of the Software only when this license file and
-  all copyright notices are included.
+- distribute and publish unmodified copies of the Software, including through
+  package managers, registries, and marketplaces such as Homebrew, apt, Scoop,
+  winget, Nix, Docker, the Visual Studio Marketplace, the Open VSX Registry,
+  npm, and PyPI, only when this license file and all copyright notices are
+  included;
+- obtain, install, and update the Software through any of them.
+
+A package definition, formula, manifest, or wrapper that only obtains and
+installs an unmodified copy of the Software is not a modification of the
+Software.
 
 This license grants no right to the source code of the Software. Source code is
 not distributed and is not made available under this license. Any source-form
