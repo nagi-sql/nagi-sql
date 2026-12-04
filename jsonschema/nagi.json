@@ -2199,15 +2199,15 @@
     },
     "DbtOptions": {
       "title": "dbt Relation Catalog",
-      "description": "Reads the relations of one dbt project contained by the source root\nfrom the manifest dbt generates. Both paths are relative to the\nsurrounding source root and must stay inside it; profiles, credentials\nand environment variables are not configuration inputs.",
+      "description": "Reads the relations of one dbt project contained by the source root\nfrom the manifest dbt generates. `project-root` is relative to the\nsurrounding source root and `target-path` to `project-root`; each must stay\ninside the directory it is relative to. Profiles, credentials and\nenvironment variables are not configuration inputs.",
       "type": "object",
       "properties": {
         "project-root": {
           "description": "Path to the dbt project root, relative to the surrounding source root.",
           "type": "string"
         },
-        "manifest": {
-          "description": "Path to the dbt manifest, relative to the surrounding source root\n(not empty). Defaults to `<project-root>/target/manifest.json`.",
+        "target-path": {
+          "description": "Directory dbt writes `manifest.json` to, relative to `project-root`\n(not empty, not absolute, no `..` out of `project-root`). Mirrors dbt's own\n`target-path`. Defaults to `target`, so the manifest is read from\n`<project-root>/target/manifest.json`.",
           "type": [
             "string",
             "null"
