@@ -6,7 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this form for unexpected formatting output, non-idempotent results, and requests to change or add formatting behavior.
+        Use this form for unexpected formatting output, non-idempotent results, and requests to change the output format.
+
+        **Note:** The formatter does not aim to add more configuration options. If you want the output format changed, please provide evidence for it, such as a link to the official documentation or style guide of the SQL dialect.
 
   - type: checkboxes
     id: preflight
@@ -15,7 +17,7 @@ body:
       options:
         - label: I have searched existing issues and discussions.
           required: true
-        - label: I have checked the formatter settings in the configuration documentation.
+        - label: I understand that format change requests need supporting evidence (e.g. official documentation), not just personal preference.
           required: true
 
   - type: dropdown
@@ -27,7 +29,6 @@ body:
         - Formatting is not idempotent (re-formatting changes the result)
         - Formatting breaks or changes SQL semantics
         - Formatter fails or panics
-        - Request for a new formatting option
         - Other
     validations:
       required: true
@@ -50,40 +51,47 @@ body:
   - type: textarea
     id: input
     attributes:
-      label: Input SQL
-      description: SQL before formatting. Please keep it minimal.
+      label: Target SQL
+      description: The SQL to be formatted. Please keep it minimal.
       render: sql
+    validations:
+      required: true
+
+  - type: textarea
+    id: configuration
+    attributes:
+      label: nagi.toml
+      description: The `nagi.toml` configuration that produces the current output. Write "default" if you have none.
+      render: toml
     validations:
       required: true
 
   - type: textarea
     id: actual
     attributes:
-      label: Actual output
-      description: SQL produced by the formatter.
-      render: sql
-
-  - type: textarea
-    id: expected
-    attributes:
-      label: Expected output
-      description: SQL you expect the formatter to produce.
+      label: Current formatted output
+      description: The SQL the formatter currently produces with the configuration above.
       render: sql
     validations:
       required: true
 
   - type: textarea
-    id: rationale
+    id: expected
     attributes:
-      label: Rationale
-      description: Why is the expected output better? Link to a style guide or other formatters if relevant.
+      label: Expected formatted output
+      description: The SQL you expect the formatter to produce.
+      render: sql
+    validations:
+      required: true
 
   - type: textarea
-    id: configuration
+    id: evidence
     attributes:
-      label: Configuration
-      description: Paste the relevant Nagi configuration (e.g. `format.rules`), if any.
-      render: toml
+      label: Evidence
+      description: Links to the official documentation or style guide that support the expected output.
+      placeholder: "Example: https://www.postgresql.org/docs/current/sql-select.html"
+    validations:
+      required: true
 
   - type: input
     id: version
@@ -97,4 +105,4 @@ body:
     id: additional_context
     attributes:
       label: Additional context
-      description: Add links, logs, or other context.
+      description: Add logs or other context.
