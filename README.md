@@ -1,13 +1,41 @@
-<div align="center" style="display: flex; flex-direction: column; gap: 0;">
-    <img src="https://raw.githubusercontent.com/nagi-sql/nagi/refs/heads/main/images/logo.svg" alt="Logo" style="display: block; margin: 0; width: 200px;">
-</div>
-
-<br>
-
 <div align="center">
-    <div align="center" style="font-size: 2.0em; margin-bottom: 30px;">
-        <strong> 🌊&nbsp; SQL Toolkit &nbsp 🌊</strong>
-    </div>
-    Nagi(凪 <a href="https://ipa-reader.com/?text=na.ɡi" style="font-size: 1.2em; color: #007acc; text-decoration: none;">/na.ɡi/</a>) provides Formatter / Linter / Type Checker / Language Server for SQL
-    <br><br>
+
+<img src="https://raw.githubusercontent.com/nagi-sql/nagi/refs/heads/main/images/logo.svg" alt="Logo" width="200">
+
+# nagi-sql
+
+Formatter / Linter / Type Checker / Language Server for SQL
+
+[Documentation](https://nagi-sql.dev)
+
+## Getting started
+
+Configure `nagi.toml` in your repository, then run `nagi` CLI or open in your Editor.
+
+<table>
+<tr>
+<td>
+
+```toml
+[sources.app]
+dialect = "PostgreSQL"
+include = ["sql/**/*.sql"]
+connection = { database = "app" }
+migration = {
+  include = ["sql/migrations/**/*.sql"],
+}
+```
+
+</td>
+</tr>
+</table>
+
+## Free and Crew
+
+Free to try with limits on type checking. [Crew](https://nagi-sql.dev/pricing) removes them.
+
+## License
+
+[nagi SQL Commercial License](https://raw.githubusercontent.com/nagi-sql/nagi-sql/refs/heads/main/LICENSE)
+
 </div>
