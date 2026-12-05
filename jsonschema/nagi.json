@@ -890,7 +890,7 @@
         },
         "comment-blank-lines": {
           "title": "Blank lines around comments",
-          "description": "Limits the blank lines before and after comments. When it is omitted, the blank lines around comments are kept as written. The limit is an exact integer or a `{ minimum, maximum }` table, each within the range above, and `before` and `after` can be set separately. A plain integer applies to both sides.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#comment-blank-lines",
+          "description": "Limits the blank lines before and after comments. When it is omitted, the blank lines around comments are kept as written. The limit is an exact integer or a `{ minimum, maximum }` table, each from 0 to 255, and `before` and `after` can be set separately. A plain integer applies to both sides.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#comment-blank-lines",
           "anyOf": [
             {
               "$ref": "#/definitions/CommentBlankLines"
