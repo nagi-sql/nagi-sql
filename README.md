@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/nagi-sql/nagi/refs/heads/main/images/logo.png" alt="Logo" width="200">
+<img src="https://raw.githubusercontent.com/nagi-sql/nagi/refs/heads/main/images/logo.svg" alt="Logo" width="200">
 
 # nagi-sql
 
