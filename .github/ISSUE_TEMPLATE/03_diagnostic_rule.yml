@@ -8,6 +8,10 @@ body:
       value: |
         Use this form to propose a new diagnostic rule, or a change to an existing rule.
 
+        Please propose a rule name and a diagnostic message.
+
+        If the rule involves type checking, it may span multiple files. Provide a minimal reproducible file set (`nagi.toml` and the SQL files) in the reproduction field below.
+
   - type: checkboxes
     id: preflight
     attributes:
@@ -21,6 +25,15 @@ body:
     attributes:
       label: Proposed rule name
       placeholder: "Example: no-select-star"
+    validations:
+      required: true
+
+  - type: input
+    id: message
+    attributes:
+      label: Proposed diagnostic message
+      description: The message users would see when the rule is triggered.
+      placeholder: "Example: Avoid `SELECT *`; list the required columns explicitly."
     validations:
       required: true
 
@@ -75,6 +88,22 @@ body:
       label: SQL that should not be reported
       description: Include the recommended fix and any near-miss cases that must stay valid.
       render: sql
+
+  - type: textarea
+    id: file_set
+    attributes:
+      label: Minimal reproducible file set
+      description: |
+        Required for type-checking related rules, which can span multiple files.
+        Provide the smallest set of files (`nagi.toml` and SQL files) that reproduces the case, with each file path and its contents.
+      placeholder: |
+        ### nagi.toml
+        ```toml
+        ```
+
+        ### queries/a.sql
+        ```sql
+        ```
 
   - type: dropdown
     id: severity
