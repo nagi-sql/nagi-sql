@@ -8,6 +8,18 @@ body:
       value: |
         Use this form for README updates, configuration examples, website content, and documentation corrections.
 
+  - type: dropdown
+    id: authorship
+    attributes:
+      label: Authorship
+      description: Who wrote this issue? See CONTRIBUTING.md. Issues written by AI agents may be closed by AI agents.
+      options:
+        - Human-written
+        - AI-assisted (written by a human with help from an AI agent)
+        - AI agent-created (written and submitted by an AI agent)
+    validations:
+      required: true
+
   - type: checkboxes
     id: preflight
     attributes:
