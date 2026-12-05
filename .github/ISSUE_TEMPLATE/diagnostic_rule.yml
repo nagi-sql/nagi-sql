@@ -1,0 +1,109 @@
+name: 🔍 Diagnostic Rule Request
+description: Suggest a new diagnostic (lint) rule for Nagi.
+title: "🔍 rule: "
+labels: ["diagnostics", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to propose a new diagnostic rule, or a change to an existing rule.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I have searched existing issues and discussions, including existing rules.
+          required: true
+
+  - type: input
+    id: rule_name
+    attributes:
+      label: Proposed rule name
+      placeholder: "Example: no-select-star"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Correctness (likely bug)
+        - Style / convention
+        - Performance
+        - Security
+        - Portability
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dialect
+    attributes:
+      label: SQL dialect
+      options:
+        - PostgreSQL
+        - Snowflake
+        - BigQuery
+        - MySQL
+        - SQLite
+        - Redshift
+        - Other / not dialect-specific
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What should the rule detect?
+      description: Describe the pattern and why it is a problem.
+    validations:
+      required: true
+
+  - type: textarea
+    id: bad_example
+    attributes:
+      label: SQL that should be reported
+      render: sql
+    validations:
+      required: true
+
+  - type: textarea
+    id: good_example
+    attributes:
+      label: SQL that should not be reported
+      description: Include the recommended fix and any near-miss cases that must stay valid.
+      render: sql
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Suggested severity
+      options:
+        - Error
+        - Warning
+        - Information / hint
+    validations:
+      required: true
+
+  - type: dropdown
+    id: autofix
+    attributes:
+      label: Auto-fix
+      options:
+        - Not needed
+        - Safe fix possible
+        - Fix possible but unsafe
+        - Not sure
+
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Links to similar rules in other linters, style guides, or documentation.
+
+  - type: textarea
+    id: additional_context
+    attributes:
+      label: Additional context
