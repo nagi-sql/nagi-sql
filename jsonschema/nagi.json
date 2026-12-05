@@ -814,7 +814,7 @@
       "properties": {
         "case": {
           "title": "Case rules for SQL tokens and identifiers",
-          "description": "Groups case policies for identifiers, keywords, data types, and function names.",
+          "description": "The `sources.<source_name>.format.rules.case` table sets the case of keywords, data types, functions and identifiers. Use shorthand values to apply one case to every name of a category. To configure built-in and user-defined names separately, use a table with `built-in` and `user-defined` for `datatypes` or `functions` instead of the shorthand value. A key you leave out of the table keeps its default, and an empty table is an error.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#case",
           "anyOf": [
             {
               "$ref": "#/definitions/CaseRules"
@@ -826,7 +826,7 @@
         },
         "indent-style": {
           "title": "Indentation character style",
-          "description": "- `space`: use spaces\n- `tab`: use tabs\n\nThis affects indentation at clause boundaries and multiline lists.\n\n```sql\nSELECT\n    id\nFROM\n    users;\n-- ^ this indentation uses spaces or tabs\n```",
+          "description": "Sets the indentation style.\n\n```sql\nSELECT\n    id\nFROM\n    users;\n-- ^ this indentation uses spaces or tabs\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#indent-style",
           "anyOf": [
             {
               "$ref": "#/definitions/IndentStyle"
@@ -839,7 +839,7 @@
         },
         "indent-width": {
           "title": "Indentation width per nesting level",
-          "description": "This option is applied when `indent-style = \"space\"`.\n\n```sql\nSELECT\n    id\nFROM\n    users;\n-- ^ width = 4 example\n```",
+          "description": "Sets the indentation width.\n\n```sql\nSELECT\n    id\nFROM\n    users;\n-- ^ width = 4 example\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#indent-width",
           "anyOf": [
             {
               "$ref": "#/definitions/IndentWidth"
@@ -852,7 +852,7 @@
         },
         "line-width": {
           "title": "Maximum target line width",
-          "description": "Formatter tries to keep lines within this width by moving lists/clauses to multiline when needed. When omitted (null), the input's line breaks are kept: each production stays flat or broken as written. When a number is given, lines are folded to fit that width.\n\n```sql\n-- narrow line-width\nSELECT\n    id,\n    name\nFROM\n    users;\n\n-- wide line-width\nSELECT id, name FROM users;\n```",
+          "description": "When `line-width` is omitted, each construct keeps the flat or broken layout it had in the input.\nWhen a width is set, what fits within it is joined onto one line and what does not is broken, whatever the input layout was.\n\nTo keep a specific statement broken across lines while a width is set, write a comment after its first line, such as `SELECT --`.\nA line comment cannot be joined with the code that follows, so the statement stays broken even where it would fit.\n\n```sql\n-- narrow line-width\nSELECT\n    id,\n    name\nFROM\n    users;\n\n-- wide line-width\nSELECT id, name FROM users;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#line-width",
           "anyOf": [
             {
               "$ref": "#/definitions/LineWidth"
@@ -865,7 +865,7 @@
         },
         "line-ending": {
           "title": "Line ending style",
-          "description": "- `auto`: use CRLF when the raw source contains CRLF; otherwise use LF\n- `lf`: always use LF\n- `crlf`: always use CRLF\n\nFormatter-preserved token content, such as multiline string literals,\nremains byte-exact. When an embedded formatter rewrites a token body,\nthis policy applies to the line breaks generated in that body.",
+          "description": "In `\"auto\"` mode, nagi uses CRLF for formatter-generated line breaks and a non-empty trailing newline when the raw source contains CRLF anywhere; otherwise it uses LF. The explicit `\"lf\"` and `\"crlf\"` modes always use the selected line ending for generated breaks.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#line-ending",
           "anyOf": [
             {
               "$ref": "#/definitions/LineEnding"
@@ -878,7 +878,7 @@
         },
         "statement-blank-lines": {
           "title": "Blank lines between statements",
-          "description": "Accepts an exact count, or a table with an inclusive `minimum` and/or\n`maximum` bound. When omitted, the input count of blank lines between\nstatements is kept.",
+          "description": "Limits the blank lines between statements separated by `;`. The limit is an exact integer or a `{ minimum, maximum }` table. The table needs at least one key, and `minimum` must not be above `maximum`.\n\nWithout `statement-blank-lines`, the blank lines between statements are kept as written (the same as `{ minimum = 0 }`). Two statements on one line become two lines with no blank line between them.\n`statement-blank-lines = 0` removes every blank line, and an integer such as `1` makes the number of blank lines between statements exactly that.\n`minimum` adds blank lines where there are fewer, and `maximum` removes the extra ones where there are more; a table with only `maximum` never adds a blank line.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#statement-blank-lines",
           "anyOf": [
             {
               "$ref": "#/definitions/BlankLineLimit"
@@ -890,7 +890,7 @@
         },
         "comment-blank-lines": {
           "title": "Blank lines around comments",
-          "description": "An integer applies to both sides. A table can configure `before` and\n`after` independently; each side accepts the same exact-count or\ninclusive-limit form as `statement-blank-lines`.",
+          "description": "Limits the blank lines before and after comments. When it is omitted, the blank lines around comments are kept as written. The limit is an exact integer or a `{ minimum, maximum }` table, each from 0 to 255, and `before` and `after` can be set separately. A plain integer applies to both sides.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#comment-blank-lines",
           "anyOf": [
             {
               "$ref": "#/definitions/CommentBlankLines"
@@ -902,7 +902,7 @@
         },
         "trailing-comma": {
           "title": "Trailing comma policy",
-          "description": "One policy for every place the SQL dialect accepts a trailing comma.\nA dialect with no such place (PostgreSQL) ignores it. Today the only\nplace is Snowflake's SELECT column list, which accepts\n`SELECT a, b, FROM t`.\n\n- `preserve`: keep the input as written.\n- `remove`: always remove it.\n- `multiline`: add it when the list is broken across lines, remove it\n  when the list fits on one line.\n- `magic`: an existing trailing comma keeps the list multiline and is\n  kept; a list without one never gains one (default).\n\nIndependently of this setting, the formatter removes an extra trailing\ncomma from a list that does not accept one.",
+          "description": "`trailing-comma` applies one policy to every place the dialect allows a trailing comma. Today that is only the Snowflake `SELECT` column list. Comments between the last column and `FROM` are left alone in every mode.\n\n- `preserve`: keep the input as written\n- `remove`: always drop the trailing comma\n- `multiline`: add it when the list is broken across lines, omit it on one line\n- `magic` (default): if the input has a trailing comma, keep the list broken; never add one\n\nDialect: Snowflake only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#trailing-comma",
           "anyOf": [
             {
               "$ref": "#/definitions/TrailingComma"
@@ -915,7 +915,7 @@
         },
         "column-alignment": {
           "title": "Align CREATE TABLE columns",
-          "description": "When a CREATE TABLE column list is written over several lines, start the\ntypes at one column and the first constraints at another, each as far right\nas the longest name and the longest type need. Only the starts of the\nname, the type and the constraints line up: the text inside a constraint\nfollows with single spaces, and a constraint wrapped by `line-width`\ncontinues at the constraint column. A list that fits on one line and the\ntable constraints are not aligned. With `indent-style = \"tab\"`, only the\nindentation is tabs; the alignment is spaces. Hover and completion show\nthe column lists of the document the same way.\n\n```sql\nCREATE TABLE orders (\n  id          UUID   NOT NULL PRIMARY KEY,\n  customer_id BIGINT NOT NULL,\n  note        TEXT\n);\n```",
+          "description": "In a `CREATE TABLE` column list written over several lines, the start of the types and the start of the first constraints are each aligned to the same column.\nThe columns are placed as far right as the longest column name and the longest type need. Only the starts of the name, the type and the constraints are aligned.\n\nThe column lists in hover and completion are also shown aligned in the same way, according to the document's settings.\n\n```sql\nCREATE TABLE orders (\n  id          UUID   NOT NULL PRIMARY KEY,\n  customer_id BIGINT NOT NULL,\n  note        TEXT\n);\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-alignment",
           "type": [
             "boolean",
             "null"
@@ -924,7 +924,7 @@
         },
         "assignment-alignment": {
           "title": "Align UPDATE ... SET assignments",
-          "description": "When the assignments of an UPDATE ... SET (or of an INSERT ... ON CONFLICT\nDO UPDATE SET) are written one per line, put every `=` at one column, as\nfar right as the longest target needs. Only the space before `=` changes;\na value that spans lines keeps its layout, and the alignment runs through it\nto the next assignment. A statement that fits on one line, a target with\nseveral columns (`(a, b) = ...`), `MERGE` and `ALTER ... SET` are not\naligned. With `indent-style = \"tab\"`, only the indentation is tabs; the\nalignment is spaces. The inlay hints of an INSERT ... VALUES list line up\ntheir `=` the same way, in a monospace font.\n\n```sql\nUPDATE orders\nSET\n  status       = 'done',\n  total_amount = 10,\n  updated_at   = NOW()\nWHERE\n  id = 1;\n```",
+          "description": "When the assignments of an `UPDATE ... SET` (or of an `INSERT ... ON CONFLICT DO UPDATE SET`) are written one per line, every `=` is aligned to the same column.\nThe `=` is placed as far right as the longest target needs. Only the space before `=` changes. A value that spans several lines keeps its layout, and the alignment continues through it to the next assignment.\n\nA statement that fits on one line, a target with several columns (`(a, b) = ...`), `MERGE` and `ALTER ... SET` are not aligned. With `indent-style = \"tab\"`, only the indentation is tabs; the alignment is spaces.\n\nThe inlay hints of an `INSERT ... VALUES` list line up their `=` in the same way, in a monospace font.\n\n```sql\nUPDATE orders\nSET\n  status       = 'done',\n  total_amount = 10,\n  updated_at   = NOW()\nWHERE\n  id = 1;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#assignment-alignment",
           "type": [
             "boolean",
             "null"
@@ -940,7 +940,7 @@
       "properties": {
         "identifiers": {
           "title": "The case style for unquoted SQL identifiers",
-          "description": "Controls general identifiers such as database, schema, table, column,\nand alias names. Quoted identifiers preserve their source spelling.\n\n```sql\n-- lowercase\nSELECT account_id FROM analytics.daily_accounts;\n\n-- uppercase\nSELECT ACCOUNT_ID FROM ANALYTICS.DAILY_ACCOUNTS;\n```",
+          "description": "Sets the case of identifiers.\n\n```sql\n-- lowercase\nSELECT account_id FROM analytics.daily_accounts;\n\n-- uppercase\nSELECT ACCOUNT_ID FROM ANALYTICS.DAILY_ACCOUNTS;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#case-identifiers",
           "anyOf": [
             {
               "$ref": "#/definitions/LowerCaseStyle"
@@ -953,7 +953,7 @@
         },
         "keywords": {
           "title": "The case style for SQL keywords",
-          "description": "Controls tokens like `SELECT`, `FROM`, `WHERE`, `INSERT`, `RETURNING`.\n\n```sql\n-- lowercase\nselect id from users;\n\n-- uppercase\nSELECT id FROM users;\n```",
+          "description": "Sets the case of keywords. It applies to keywords and to the fixed words that the grammar reads as identifiers, such as `SUPERUSER` in `CREATE ROLE`, `ANALYZE` in `EXPLAIN (ANALYZE)` and `SFUNC` in `CREATE AGGREGATE`. A quoted fixed word (`\"sfunc\"`) keeps its spelling. Other identifiers, including free-form option names such as `fillfactor`, follow `case.identifiers`.\n\n```sql\n-- lowercase\nselect id from users;\n\n-- uppercase\nSELECT id FROM users;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#case-keywords",
           "anyOf": [
             {
               "$ref": "#/definitions/UpperCaseStyle"
@@ -966,7 +966,7 @@
         },
         "datatypes": {
           "title": "The case style for SQL data types",
-          "description": "Controls tokens like `INT`, `VARCHAR`, `TIMESTAMP WITH TIME ZONE`.\n\nAccepts either a single case style applied to built-in and user-defined\ndata types, or a table that splits the policy between built-in and\nuser-defined types.\n\n```sql\n-- lowercase\nSELECT now()::timestamp with time zone;\n\n-- uppercase\nSELECT now()::TIMESTAMP WITH TIME ZONE;\n```",
+          "description": "Sets the case of data types.\n\n```sql\n-- lowercase\nSELECT now()::timestamp with time zone;\n\n-- uppercase\nSELECT now()::TIMESTAMP WITH TIME ZONE;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#case-datatypes",
           "anyOf": [
             {
               "$ref": "#/definitions/CategoryCaseRule"
@@ -982,7 +982,7 @@
         },
         "functions": {
           "title": "The case style for function names",
-          "description": "Controls function names in calls and references, such as `count`, `now`,\n`SFUNC = int4pl`.\n\nAccepts either a single case style applied to built-in and user-defined\nfunctions, or a table that splits the policy between them. A function is\nbuilt-in when the dialect provides it under the name as written (PostgreSQL:\nunqualified or `pg_catalog.`); the name a `CREATE FUNCTION` defines and any\nother name is user-defined.\n\n```sql\n-- built-in = \"uppercase\", user-defined = \"lowercase\"\nSELECT COUNT(*), my_func(a) FROM t;\n```",
+          "description": "Sets the case of functions. Write one value, or a table with `built-in` and `user-defined`. A function is built-in when the dialect provides it under the name as written (in PostgreSQL, unqualified or qualified with `pg_catalog`); a function that the SQL defines with `CREATE FUNCTION`, one from an extension, and any other name are user-defined. A keyword called like a function, such as `COALESCE(...)` or `NULLIF(...)`, is a built-in function name.\n\n```sql\n-- built-in = \"uppercase\", user-defined = \"lowercase\"\nSELECT COUNT(*), my_func(a) FROM t;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#case-functions",
           "anyOf": [
             {
               "$ref": "#/definitions/CategoryCaseRule"
@@ -1295,7 +1295,7 @@
           ]
         },
         "no-select-star": {
-          "description": "Reports `SELECT *`; list the columns explicitly so the query does not change when the table gains or loses a column. The rule is off by default; set it to `\"warn\"` or `\"error\"` to turn it on. Default is off.",
+          "description": "Reports `SELECT *`. Listing the columns explicitly keeps the result of the query unchanged when the table gains or loses a column.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-select-star",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1307,7 +1307,7 @@
           "default": "ignore"
         },
         "limit-requires-order-by": {
-          "description": "Reports `LIMIT` without `ORDER BY`, which returns nondeterministic rows: which rows come back can change between runs. Default is warn.",
+          "description": "Reports a query with `LIMIT` but no `ORDER BY`, because which rows are returned can change between runs.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#limit-requires-order-by",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1319,7 +1319,7 @@
           "default": "warn"
         },
         "union-quantifier-explicit": {
-          "description": "Reports `UNION` without `ALL` or `DISTINCT`, so the choice between keeping and removing duplicate rows is written down. The rule is off by default; set it to `\"warn\"` or `\"error\"` to turn it on. Default is off.",
+          "description": "Reports a `UNION` with neither `ALL` nor `DISTINCT`, so that the choice between keeping and removing duplicate rows is made explicit.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#union-quantifier-explicit",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1331,7 +1331,7 @@
           "default": "ignore"
         },
         "update-requires-where": {
-          "description": "Reports `UPDATE` without `WHERE`, which may update every row in the table. Default is warn.",
+          "description": "Reports an `UPDATE` without `WHERE`, because it may update every row in the table.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#update-requires-where",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1343,7 +1343,7 @@
           "default": "warn"
         },
         "delete-requires-where": {
-          "description": "Reports `DELETE` without `WHERE`, which may delete every row in the table. Default is warn.",
+          "description": "Reports a `DELETE` without `WHERE`, because it may delete every row in the table.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#delete-requires-where",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1602,7 +1602,7 @@
           "default": "error"
         },
         "duplicate-relation": {
-          "description": "Reports a `CREATE` that defines a table, view or other relation whose name already exists in the same schema. The later definition would fail. Default is error.",
+          "description": "Reports a `CREATE` that defines a table, view or other relation whose name already exists in the same schema. The later definition would fail.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#duplicate-relation",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1806,7 +1806,7 @@
           "default": "error"
         },
         "json-duplicate-key": {
-          "description": "Reports a JSON object literal that repeats a key, so one value is silently lost. Default is warn.",
+          "description": "Reports a JSON object literal that repeats a key. Parsers keep only one of the values (`jsonb` keeps the last one), so the other value is silently lost. The warning is shown on every occurrence of the key.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#json-duplicate-key",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1878,7 +1878,7 @@
           "default": "error"
         },
         "prefer-timestamptz": {
-          "description": "Reports `timestamp` (without time zone), which does not record a time zone; prefer `timestamptz`. Default is warn.",
+          "description": "Reports `timestamp` (without time zone) columns and casts. It does not record a time zone, so the value is ambiguous when the session time zone changes; PostgreSQL's wiki recommends `timestamptz`.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#prefer-timestamptz",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1902,7 +1902,7 @@
           "default": "error"
         },
         "require-no-type-effect": {
-          "description": "Reports a DO, CREATE FUNCTION or CREATE PROCEDURE whose dynamic SQL (EXECUTE) nagi cannot read and that has no `-- nagi: no-type-effect` directive. PostgreSQL only. Default is warn.",
+          "description": "Reports a `DO`, `CREATE FUNCTION` or `CREATE PROCEDURE` whose PL/pgSQL body runs dynamic SQL (`EXECUTE`) that nagi cannot read, when the statement has no `-- nagi: no-type-effect`. nagi does not know which names and types that SQL changes, so later statements may not be checked. If it changes nothing that later statements read, write `-- nagi: no-type-effect` on the line before the statement (see [Declaring dynamic SQL](https://nagi-sql.dev/docs/latest/directives#nagi-no-type-effect)). An `EXECUTE` that nagi can read, such as one of a constant string, is not reported.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#require-no-type-effect",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2046,7 +2046,7 @@
           "default": "error"
         },
         "unknown-column": {
-          "description": "Reports a reference to a column that does not exist in the tables in scope. Default is error.",
+          "description": "Reports a reference to a column that does not exist in the tables in scope.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-column",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2058,7 +2058,7 @@
           "default": "error"
         },
         "unknown-function": {
-          "description": "Reports a call to a function that is not built in and not defined in the loaded SQL files. Default is error.",
+          "description": "Reports a call to a function that is not built in and not defined in the loaded SQL files.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-function",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2380,7 +2380,7 @@
           ]
         },
         "no-select-star": {
-          "description": "Reports `SELECT *`; list the columns explicitly so the query does not change when the table gains or loses a column. The rule is off by default; set it to `\"warn\"` or `\"error\"` to turn it on. Default is off.",
+          "description": "Reports `SELECT *`. Listing the columns explicitly keeps the result of the query unchanged when the table gains or loses a column.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-select-star",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2392,7 +2392,7 @@
           "default": "ignore"
         },
         "limit-requires-order-by": {
-          "description": "Reports `LIMIT` without `ORDER BY`, which returns nondeterministic rows: which rows come back can change between runs. Default is warn.",
+          "description": "Reports a query with `LIMIT` but no `ORDER BY`, because which rows are returned can change between runs.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#limit-requires-order-by",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2404,7 +2404,7 @@
           "default": "warn"
         },
         "union-quantifier-explicit": {
-          "description": "Reports `UNION` without `ALL` or `DISTINCT`, so the choice between keeping and removing duplicate rows is written down. The rule is off by default; set it to `\"warn\"` or `\"error\"` to turn it on. Default is off.",
+          "description": "Reports a `UNION` with neither `ALL` nor `DISTINCT`, so that the choice between keeping and removing duplicate rows is made explicit.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#union-quantifier-explicit",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2416,7 +2416,7 @@
           "default": "ignore"
         },
         "update-requires-where": {
-          "description": "Reports `UPDATE` without `WHERE`, which may update every row in the table. Default is warn.",
+          "description": "Reports an `UPDATE` without `WHERE`, because it may update every row in the table.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#update-requires-where",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2428,7 +2428,7 @@
           "default": "warn"
         },
         "delete-requires-where": {
-          "description": "Reports `DELETE` without `WHERE`, which may delete every row in the table. Default is warn.",
+          "description": "Reports a `DELETE` without `WHERE`, because it may delete every row in the table.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#delete-requires-where",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
