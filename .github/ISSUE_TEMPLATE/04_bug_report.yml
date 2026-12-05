@@ -9,6 +9,8 @@ body:
         Thanks for taking the time to report a problem.
         Please include enough detail for maintainers to reproduce the behavior.
 
+        For diagnostics, especially type checking, the problem can span multiple files. Please provide a minimal reproducible set of files: the `nagi.toml` and each SQL file with its file name.
+
   - type: checkboxes
     id: preflight
     attributes:
@@ -86,8 +88,11 @@ body:
     id: sample_sql
     attributes:
       label: Minimal SQL example
-      description: Paste a minimal SQL snippet if this is related to parsing, completion, diagnostics, linting, or formatting.
-      render: sql
+      description: Provide the SQL files needed to reproduce the problem, each under a heading with its file name so that the relation to `nagi.toml` is clear. Add one section per file if multiple files are involved.
+      value: |
+        ### queries/a.sql
+        ```sql
+        ```
 
   - type: textarea
     id: configuration
