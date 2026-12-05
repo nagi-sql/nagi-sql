@@ -11,6 +11,18 @@ body:
 
         For diagnostics, especially type checking, the problem can span multiple files. Please provide a minimal reproducible set of files: the `nagi.toml` and each SQL file with its file name.
 
+  - type: dropdown
+    id: authorship
+    attributes:
+      label: Authorship
+      description: Who wrote this issue? See CONTRIBUTING.md. Issues written by AI agents may be closed by AI agents.
+      options:
+        - Human-written
+        - AI-assisted (written by a human with help from an AI agent)
+        - AI agent-created (written and submitted by an AI agent)
+    validations:
+      required: true
+
   - type: checkboxes
     id: preflight
     attributes:

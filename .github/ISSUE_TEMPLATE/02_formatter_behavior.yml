@@ -10,6 +10,18 @@ body:
 
         **Note:** The formatter does not aim to add more configuration options. If you want the output format changed, please provide evidence for it, such as a link to the official documentation or style guide of the SQL dialect.
 
+  - type: dropdown
+    id: authorship
+    attributes:
+      label: Authorship
+      description: Who wrote this issue? See CONTRIBUTING.md. Issues written by AI agents may be closed by AI agents.
+      options:
+        - Human-written
+        - AI-assisted (written by a human with help from an AI agent)
+        - AI agent-created (written and submitted by an AI agent)
+    validations:
+      required: true
+
   - type: checkboxes
     id: preflight
     attributes:
