@@ -10,7 +10,7 @@ body:
 
         Please propose a rule name and a diagnostic message.
 
-        If the rule involves type checking, it may span multiple files. Provide a minimal reproducible file set (`nagi.toml` and the SQL files) in the reproduction field below.
+        If the rule involves type checking, it may span multiple files. Provide a minimal reproducible set of files: the SQL files with their file names and, if the rule depends on it, the relevant `nagi.toml`.
 
   - type: checkboxes
     id: preflight
@@ -78,7 +78,11 @@ body:
     id: bad_example
     attributes:
       label: SQL that should be reported
-      render: sql
+      description: Each SQL file under a heading with its file name. Add one section per file if multiple files are involved.
+      value: |
+        ### queries/a.sql
+        ```sql
+        ```
     validations:
       required: true
 
@@ -87,23 +91,17 @@ body:
     attributes:
       label: SQL that should not be reported
       description: Include the recommended fix and any near-miss cases that must stay valid.
-      render: sql
-
-  - type: textarea
-    id: file_set
-    attributes:
-      label: Minimal reproducible file set
-      description: |
-        Required for type-checking related rules, which can span multiple files.
-        Provide the smallest set of files (`nagi.toml` and SQL files) that reproduces the case, with each file path and its contents.
-      placeholder: |
-        ### nagi.toml
-        ```toml
-        ```
-
+      value: |
         ### queries/a.sql
         ```sql
         ```
+
+  - type: textarea
+    id: configuration
+    attributes:
+      label: nagi.toml
+      description: The configuration the rule depends on, if any (e.g. dialect or source settings that map SQL files).
+      render: toml
 
   - type: dropdown
     id: severity

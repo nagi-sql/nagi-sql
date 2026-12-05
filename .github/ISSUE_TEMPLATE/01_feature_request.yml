@@ -74,8 +74,11 @@ body:
     id: examples
     attributes:
       label: Examples
-      description: Include SQL, configuration, commands, or editor behavior examples.
-      render: sql
+      description: Include SQL, configuration, commands, or editor behavior examples. Write SQL under a heading with its file name; add one section per file if needed.
+      value: |
+        ### queries/a.sql
+        ```sql
+        ```
 
   - type: textarea
     id: alternatives
