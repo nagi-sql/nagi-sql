@@ -52,8 +52,11 @@ body:
     id: input
     attributes:
       label: Target SQL
-      description: The SQL to be formatted. Please keep it minimal.
-      render: sql
+      description: The SQL to be formatted, under a heading with its file name. Please keep it minimal.
+      value: |
+        ### queries/a.sql
+        ```sql
+        ```
     validations:
       required: true
 
@@ -70,8 +73,11 @@ body:
     id: actual
     attributes:
       label: Current formatted output
-      description: The SQL the formatter currently produces with the configuration above.
-      render: sql
+      description: The SQL the formatter currently produces with the configuration above, under a heading with its file name.
+      value: |
+        ### queries/a.sql
+        ```sql
+        ```
     validations:
       required: true
 
@@ -79,8 +85,11 @@ body:
     id: expected
     attributes:
       label: Expected formatted output
-      description: The SQL you expect the formatter to produce.
-      render: sql
+      description: The SQL you expect the formatter to produce, under a heading with its file name.
+      value: |
+        ### queries/a.sql
+        ```sql
+        ```
     validations:
       required: true
 
