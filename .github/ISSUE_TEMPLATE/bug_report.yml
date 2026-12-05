@@ -1,6 +1,6 @@
-name: 🐛 Bug Report
+name: 🐝 Bug Report
 description: Report a reproducible problem in Nagi.
-title: "🐛 bug: "
+title: "🐝 bug: "
 labels: ["bug"]
 body:
   - type: markdown

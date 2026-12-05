@@ -1,0 +1,100 @@
+name: 🎨 Formatter Behavior
+description: Report or propose a change to how Nagi formats SQL.
+title: "🎨 format: "
+labels: ["formatter"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for unexpected formatting output, non-idempotent results, and requests to change or add formatting behavior.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight
+      options:
+        - label: I have searched existing issues and discussions.
+          required: true
+        - label: I have checked the formatter settings in the configuration documentation.
+          required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Output differs from what I expect
+        - Formatting is not idempotent (re-formatting changes the result)
+        - Formatting breaks or changes SQL semantics
+        - Formatter fails or panics
+        - Request for a new formatting option
+        - Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dialect
+    attributes:
+      label: SQL dialect
+      options:
+        - PostgreSQL
+        - Snowflake
+        - BigQuery
+        - MySQL
+        - SQLite
+        - Redshift
+        - Other / not dialect-specific
+    validations:
+      required: true
+
+  - type: textarea
+    id: input
+    attributes:
+      label: Input SQL
+      description: SQL before formatting. Please keep it minimal.
+      render: sql
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual output
+      description: SQL produced by the formatter.
+      render: sql
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected output
+      description: SQL you expect the formatter to produce.
+      render: sql
+    validations:
+      required: true
+
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Rationale
+      description: Why is the expected output better? Link to a style guide or other formatters if relevant.
+
+  - type: textarea
+    id: configuration
+    attributes:
+      label: Configuration
+      description: Paste the relevant Nagi configuration (e.g. `format.rules`), if any.
+      render: toml
+
+  - type: input
+    id: version
+    attributes:
+      label: Nagi version
+      placeholder: "Example: v0.0.0, commit SHA, or extension version"
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional_context
+    attributes:
+      label: Additional context
+      description: Add links, logs, or other context.
