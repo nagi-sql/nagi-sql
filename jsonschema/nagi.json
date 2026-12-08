@@ -144,7 +144,7 @@
             },
             "parameter-style": {
               "title": "Parameter style",
-              "description": "The one bind-parameter placeholder style this PostgreSQL source's SQL uses: \"$1\", \":name\" or \"%(name)s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`\"$1\"`). Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+              "description": "The one bind-parameter placeholder style this PostgreSQL source's SQL uses: \"$1\", \":name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`\"$1\"`). Write either this or `lint.rules.allowed-parameter-styles`, not both.",
               "allOf": [
                 {
                   "$ref": "#/definitions/PostgresParameterStyle"
@@ -299,7 +299,7 @@
             },
             "parameter-style": {
               "title": "Parameter style",
-              "description": "The one bind-parameter placeholder style this Snowflake source's SQL uses: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\" or \"%(name)s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`\"?\"`). Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+              "description": "The one bind-parameter placeholder style this Snowflake source's SQL uses: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`\"?\"`). Write either this or `lint.rules.allowed-parameter-styles`, not both.",
               "allOf": [
                 {
                   "$ref": "#/definitions/ParameterStyle"
@@ -1314,7 +1314,7 @@
       "properties": {
         "rules": {
           "title": "Lint rules for this source",
-          "description": "Lint rule severities of a source (or of an override, over the source) rule by rule,\nand also takes `allowed-parameter-styles`.",
+          "description": "Lint rule severities of a source (or of an override, over the source) rule by rule,\nand also takes `allowed-parameter-styles` (deprecated: write the source's `parameter-style`).",
           "anyOf": [
             {
               "$ref": "#/definitions/PostgresLintRules"
@@ -1330,12 +1330,13 @@
     },
     "PostgresLintRules": {
       "title": "PostgreSQL source lint rules",
-      "description": "`allowed-parameter-styles` and a severity (`error` / `warn` / `ignore`)\nper built-in lint rule.",
+      "description": "`allowed-parameter-styles` (deprecated) and a severity (`error` / `warn` / `ignore`)\nper built-in lint rule.",
       "type": "object",
       "properties": {
         "allowed-parameter-styles": {
           "title": "Allowed bind-parameter styles",
-          "description": "The bind-parameter placeholders this PostgreSQL source's SQL may use, as an array of styles: \"$1\", \":name\", \"%(name)s\", \"%s\"; a placeholder style that is not listed is a parse error. nagi reads no other style as a placeholder in a PostgreSQL source, so listing \"?\", \"?1\", \"$name\", \":1\" or \"@name\" would take no effect and is a configuration error; `?` is also an operator character in PostgreSQL (the jsonb `?`).",
+          "description": "Deprecated: write `parameter-style` (a key of the source, or of the override entry) instead; `allowed-parameter-styles = [\"$1\"]` is `parameter-style = \"$1\"`. The key is still accepted and works as before, and it is the only way to allow more than one style in a source. The bind-parameter placeholders this PostgreSQL source's SQL may use, as an array of styles: \"$1\", \":name\", \"%(name)s\", \"%s\"; a placeholder style that is not listed is a parse error. nagi reads no other style as a placeholder in a PostgreSQL source, so listing \"?\", \"?1\", \"$name\", \":1\" or \"@name\" would take no effect and is a configuration error; `?` is also an operator character in PostgreSQL (the jsonb `?`).",
+          "deprecated": true,
           "anyOf": [
             {
               "$ref": "#/definitions/PostgresParameterStyleSet"
@@ -1778,7 +1779,7 @@
         },
         "parameter-style": {
           "title": "Parameter style",
-          "description": "The one bind-parameter placeholder style the matching files use: \"$1\", \":name\" or \"%(name)s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+          "description": "The one bind-parameter placeholder style the matching files use: \"$1\", \":name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
           "allOf": [
             {
               "$ref": "#/definitions/PostgresParameterStyle"
@@ -1868,7 +1869,7 @@
       "properties": {
         "rules": {
           "title": "Lint rules for this source",
-          "description": "Lint rule severities of a source (or of an override, over the source) rule by rule,\nand also takes `allowed-parameter-styles`.",
+          "description": "Lint rule severities of a source (or of an override, over the source) rule by rule,\nand also takes `allowed-parameter-styles` (deprecated: write the source's `parameter-style`).",
           "anyOf": [
             {
               "$ref": "#/definitions/SnowflakeLintRules"
@@ -1884,12 +1885,13 @@
     },
     "SnowflakeLintRules": {
       "title": "Snowflake source lint rules",
-      "description": "`allowed-parameter-styles` and a severity (`error` / `warn` / `ignore`)\nper built-in lint rule.",
+      "description": "`allowed-parameter-styles` (deprecated) and a severity (`error` / `warn` / `ignore`)\nper built-in lint rule.",
       "type": "object",
       "properties": {
         "allowed-parameter-styles": {
           "title": "Allowed bind-parameter styles",
-          "description": "The bind-parameter placeholders this Snowflake source's SQL may use, as an array of styles: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\", \"%s\"; a placeholder style that is not listed is a parse error.",
+          "description": "Deprecated: write `parameter-style` (a key of the source, or of the override entry) instead; `allowed-parameter-styles = [\"$1\"]` is `parameter-style = \"$1\"`. The key is still accepted and works as before, and it is the only way to allow more than one style in a source. The bind-parameter placeholders this Snowflake source's SQL may use, as an array of styles: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\", \"%s\"; a placeholder style that is not listed is a parse error.",
+          "deprecated": true,
           "anyOf": [
             {
               "$ref": "#/definitions/ParameterStyleSet"
@@ -1987,7 +1989,7 @@
         },
         "parameter-style": {
           "title": "Parameter style",
-          "description": "The one bind-parameter placeholder style the matching files use: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\" or \"%(name)s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+          "description": "The one bind-parameter placeholder style the matching files use: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
           "allOf": [
             {
               "$ref": "#/definitions/ParameterStyle"
