@@ -1375,7 +1375,8 @@
         ":name",
         ":1",
         "@name",
-        "%(name)s"
+        "%(name)s",
+        "%s"
       ]
     },
     "RuleLevel": {
