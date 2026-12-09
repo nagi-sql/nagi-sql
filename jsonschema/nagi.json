@@ -1335,7 +1335,7 @@
       "properties": {
         "allowed-parameter-styles": {
           "title": "Allowed bind-parameter styles",
-          "description": "Deprecated: write `parameter-style` (a key of the source, or of the override entry) instead; `allowed-parameter-styles = [\"$1\"]` is `parameter-style = \"$1\"`. The key is still accepted and works as before, and it is the only way to allow more than one style in a source. The bind-parameter placeholders this PostgreSQL source's SQL may use, as an array of styles: \"$1\", \":name\", \"%(name)s\", \"%s\"; a placeholder style that is not listed is a parse error. nagi reads no other style as a placeholder in a PostgreSQL source, so listing \"?\", \"?1\", \"$name\", \":1\" or \"@name\" would take no effect and is a configuration error; `?` is also an operator character in PostgreSQL (the jsonb `?`).",
+          "description": "Deprecated: moved to `parameter-style` in v0.2.0; write `parameter-style` (a key of the source, or of the override entry) instead; `allowed-parameter-styles = [\"$1\"]` is `parameter-style = \"$1\"`. The key is still accepted and works as before, and it is the only way to allow more than one style in a source. The bind-parameter placeholders this PostgreSQL source's SQL may use, as an array of styles: \"$1\", \":name\", \"%(name)s\", \"%s\"; a placeholder style that is not listed is a parse error. nagi reads no other style as a placeholder in a PostgreSQL source, so listing \"?\", \"?1\", \"$name\", \":1\" or \"@name\" would take no effect and is a configuration error; `?` is also an operator character in PostgreSQL (the jsonb `?`).",
           "deprecated": true,
           "anyOf": [
             {
@@ -1588,7 +1588,7 @@
           "default": "warn"
         },
         "nullable-parameter-comparison": {
-          "description": "Deprecated: this rule no longer reports anything, and the key is accepted only so that an existing nagi.toml keeps loading. A parameter whose every use compares it in the row filter (`WHERE email = :email`) is inferred NOT NULL, since passing NULL matches no row; write `:email::text IS NULL OR ...`, `IS NOT DISTINCT FROM` or `COALESCE` where NULL is meant to be accepted. Remove the key.",
+          "description": "Deprecated: no longer needed since v0.2.0. This rule no longer reports anything, and the key is accepted only so that an existing nagi.toml keeps loading. A parameter whose every use compares it in the row filter (`WHERE email = :email`) is inferred NOT NULL, since passing NULL matches no row; write `:email::text IS NULL OR ...`, `IS NOT DISTINCT FROM` or `COALESCE` where NULL is meant to be accepted. Remove the key.",
           "deprecated": true,
           "anyOf": [
             {
@@ -1685,7 +1685,7 @@
           "default": "error"
         },
         "aggregate-function-context-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an aggregate function used where aggregates are not allowed (such as WHERE). Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1698,7 +1698,7 @@
           "deprecated": true
         },
         "alias-column-count-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a column alias list that has more names than the table or subquery has columns. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1711,7 +1711,7 @@
           "deprecated": true
         },
         "ambiguous-column": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an unqualified column name that exists in more than one table of the query. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.ambiguous-column`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-column`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1724,7 +1724,7 @@
           "deprecated": true
         },
         "case-when-condition-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a CASE WHEN condition whose type is not boolean. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1737,7 +1737,7 @@
           "deprecated": true
         },
         "cast-unresolved": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a value that needs an implicit cast but has none: to boolean in a condition (`WHERE`, `JOIN ON`, `HAVING`, aggregate `FILTER`), or to the column type in a single `UPDATE ... SET col = value`. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1750,7 +1750,7 @@
           "deprecated": true
         },
         "check-constraint-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a CHECK constraint whose condition is not boolean. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1763,7 +1763,7 @@
           "deprecated": true
         },
         "collation-not-supported-by-type": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a COLLATE clause applied to a value whose type does not support collations (such as integer). Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1776,7 +1776,7 @@
           "deprecated": true
         },
         "column-default-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a column `DEFAULT` value or a generated column expression that cannot be assigned to the column type. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1789,7 +1789,7 @@
           "deprecated": true
         },
         "common-value-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports expression branches (CASE results, COALESCE arguments and similar) whose types have no common type. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1802,7 +1802,7 @@
           "deprecated": true
         },
         "comparison-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a comparison between two types that cannot be compared, such as integer and text. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1815,7 +1815,7 @@
           "deprecated": true
         },
         "cross-database-reference": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a three-part name whose database part is not the source's `connection.database` (PostgreSQL). Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.cross-database-reference`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.cross-database-reference`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1828,7 +1828,7 @@
           "deprecated": true
         },
         "default-not-allowed": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports the DEFAULT keyword used where it is not accepted (it is only valid as an INSERT value or UPDATE assignment). Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `parse.default-not-allowed`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore parse.default-not-allowed`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1841,7 +1841,7 @@
           "deprecated": true
         },
         "dropped-table": {
-          "description": "Deprecated: use `dropped-relation`. This name is still read, and it will be removed in a later release.\n\nReports a reference to a table that was dropped by an earlier statement. Default is error.",
+          "description": "Deprecated: renamed to `check.rules.dropped-relation` in v0.2.0. The old name is read as the new one; write the new name.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1854,7 +1854,7 @@
           "deprecated": true
         },
         "duplicate-alias": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports the same table name or alias used more than once in a FROM clause. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.duplicate-name`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.duplicate-name`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1867,7 +1867,7 @@
           "deprecated": true
         },
         "duplicate-column": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a column name written more than once in an `INSERT` column list, a `CREATE TABLE` column list or a `CREATE VIEW` column list. The statement would be rejected by the database. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.duplicate-name`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.duplicate-name`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1880,7 +1880,7 @@
           "deprecated": true
         },
         "function-argument-count-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a function call with a number of arguments that no overload accepts. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-function-argument`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-function-argument`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1893,7 +1893,7 @@
           "deprecated": true
         },
         "function-argument-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a function call whose argument types match none of the function's overloads, so the call would fail with \"function does not exist\". Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1906,7 +1906,7 @@
           "deprecated": true
         },
         "function-argument-value-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a function call whose constant argument value is not allowed for the other arguments, for example a `DATEADD` date part that the input type does not support. Currently applies to the Snowflake dialect. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-function-argument`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-function-argument`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1919,7 +1919,7 @@
           "deprecated": true
         },
         "function-call-ambiguous": {
-          "description": "Deprecated: use `ambiguous-type`. This name is still read, and it will be removed in a later release.\n\nReports a function call whose arguments fit several overloads equally well (typically an untyped `NULL`), so the database cannot choose one. Default is error.",
+          "description": "Deprecated: merged into `check.rules.ambiguous-type` in v0.2.0, together with `operator-ambiguous` and `parameter-type-undetermined`. The old name is read as the new one; write the new name.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1932,7 +1932,7 @@
           "deprecated": true
         },
         "function-not-immutable-in-context": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a function that is not `IMMUTABLE` used where only immutable functions are allowed, such as a generated column expression. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1945,7 +1945,7 @@
           "deprecated": true
         },
         "generated-column-write": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `INSERT` or `UPDATE` that writes a value to a generated column (or to a `GENERATED ALWAYS` identity column). The database computes these values and rejects the write. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.generated-column-write`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.generated-column-write`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1958,7 +1958,7 @@
           "deprecated": true
         },
         "group-by-ordinal-refers-to-aggregate-or-window": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports `GROUP BY <n>` where the n-th `SELECT` expression contains an aggregate or window function, which cannot be grouped by. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-group-by`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-group-by`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1971,7 +1971,7 @@
           "deprecated": true
         },
         "group-by-select-expression-not-grouped": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `SELECT` expression in a grouped query that is neither aggregated nor made only of `GROUP BY` expressions. Its value would be ambiguous per group. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-group-by`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-group-by`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1984,7 +1984,7 @@
           "deprecated": true
         },
         "identity-column-state": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `ALTER TABLE ... ALTER COLUMN` identity change that the column's current state does not allow, for example adding identity to a nullable or non-integer column. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1997,7 +1997,7 @@
           "deprecated": true
         },
         "insert-assignment-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `INSERT` value whose type cannot be assigned to the target column's type. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2010,7 +2010,7 @@
           "deprecated": true
         },
         "insert-values-count-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `INSERT` whose `VALUES` row or `SELECT` has a different number of columns than the target column list. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2023,7 +2023,7 @@
           "deprecated": true
         },
         "invalid-literal-value": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a quoted string constant that the target type's input function rejects (boolean, smallint, integer, bigint, numeric, uuid), where the value is converted implicitly or explicitly. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-literal-value`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-literal-value`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2036,7 +2036,7 @@
           "deprecated": true
         },
         "invalid-relation-ddl": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a temporary table, view or CTAS qualified with a non-temporary schema, which PostgreSQL rejects. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2049,7 +2049,7 @@
           "deprecated": true
         },
         "invalid-view-column-list": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a view or materialized view column list that names more columns than the query returns. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2062,7 +2062,7 @@
           "deprecated": true
         },
         "invalid-view-column-rename": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a CREATE OR REPLACE VIEW that renames an existing view column. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2075,7 +2075,7 @@
           "deprecated": true
         },
         "join-predicate-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a JOIN ... ON condition that compares columns of incompatible types. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2088,7 +2088,7 @@
           "deprecated": true
         },
         "locking-clause-not-allowed": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a locking clause such as FOR UPDATE on a statement where PostgreSQL does not allow it, such as a set operation. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `parse.locking-clause-not-allowed`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore parse.locking-clause-not-allowed`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2101,7 +2101,7 @@
           "deprecated": true
         },
         "operator-ambiguous": {
-          "description": "Deprecated: use `ambiguous-type`. This name is still read, and it will be removed in a later release.\n\nReports an operator for which more than one candidate matches the operand types, so none can be chosen. Default is error.",
+          "description": "Deprecated: merged into `check.rules.ambiguous-type` in v0.2.0, together with `function-call-ambiguous` and `parameter-type-undetermined`. The old name is read as the new one; write the new name.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2114,7 +2114,7 @@
           "deprecated": true
         },
         "operator-argument-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an operator applied to operand types it does not support. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2127,7 +2127,7 @@
           "deprecated": true
         },
         "parameter-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a parameter used with conflicting types in the same statement. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2140,7 +2140,7 @@
           "deprecated": true
         },
         "parameter-type-undetermined": {
-          "description": "Deprecated: use `ambiguous-type`. This name is still read, and it will be removed in a later release.\n\nReports a parameter whose type cannot be determined from its uses, so an explicit cast is needed. Default is error.",
+          "description": "Deprecated: merged into `check.rules.ambiguous-type` in v0.2.0, together with `operator-ambiguous` and `function-call-ambiguous`. The old name is read as the new one; write the new name.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2153,7 +2153,7 @@
           "deprecated": true
         },
         "recursive-query-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a WITH RECURSIVE query whose recursive term has a different type from the non-recursive term. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2166,7 +2166,7 @@
           "deprecated": true
         },
         "scalar-subquery-column-count-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a subquery that returns more than one column where one is required: a scalar subquery, an `ARRAY(subquery)` or a row comparison against a subquery. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2179,7 +2179,7 @@
           "deprecated": true
         },
         "set-operation-column-count-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `UNION`, `INTERSECT` or `EXCEPT` whose two sides return a different number of columns. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2192,7 +2192,7 @@
           "deprecated": true
         },
         "set-operation-order-by-expression": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `ORDER BY` on a `UNION`, `INTERSECT` or `EXCEPT` that uses an expression instead of an output column name or position. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `parse.set-operation-order-by-expression`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore parse.set-operation-order-by-expression`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2205,7 +2205,7 @@
           "deprecated": true
         },
         "set-operation-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `UNION`, `INTERSECT` or `EXCEPT` whose corresponding columns have types that cannot be coerced to a common type. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2218,7 +2218,7 @@
           "deprecated": true
         },
         "type-hint-conflict": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint that disagrees with another hint on the same node, with a hint on the same placeholder, or with the `-- nagi: query` argument type; the first hint or the query argument is used. Default is warn.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.conflict`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.conflict`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2231,7 +2231,7 @@
           "deprecated": true
         },
         "type-hint-misplaced": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint on a position that has no type (a statement, a table, a `--!` file directive); the hint is not used. Default is warn.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.misplaced`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.misplaced`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2244,7 +2244,7 @@
           "deprecated": true
         },
         "type-hint-override": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint whose base type differs from the inferred type (including a numeric scale change or another type of the same family); the hint is used. Default is warn.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.override`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.override`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2257,7 +2257,7 @@
           "deprecated": true
         },
         "type-hint-redundant": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint equal to the inferred type, so it is not needed. Default is warn.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.redundant`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.redundant`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2270,7 +2270,7 @@
           "deprecated": true
         },
         "type-hint-unknown-type": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint naming a type the source's dialect and schema do not define; the hint is not used. Default is warn.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.unknown-type`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.unknown-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2283,7 +2283,7 @@
           "deprecated": true
         },
         "type-hint-unused": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint in a statement or position the type checker does not analyze; the hint is not used. Default is warn.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.unused`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.unused`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2296,7 +2296,7 @@
           "deprecated": true
         },
         "undefined-relation": {
-          "description": "Deprecated: use `unknown-relation`. This name is still read, and it will be removed in a later release.\n\nReports a `DROP` or `ALTER` of a table, view or other relation that does not exist at that point (for example one that was already dropped earlier in the same file). The statement would fail at run time. Default is error.",
+          "description": "Deprecated: merged into `check.rules.unknown-relation` in v0.2.0, together with `unknown-table`. The old name is read as the new one; write the new name.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2309,7 +2309,7 @@
           "deprecated": true
         },
         "unknown-table": {
-          "description": "Deprecated: use `unknown-relation`. This name is still read, and it will be removed in a later release.\n\nReports a reference to a table that is not defined in any of the loaded SQL files, for example in `FROM` or `INSERT INTO`. Default is error.",
+          "description": "Deprecated: renamed to `check.rules.unknown-relation` in v0.2.0. The old name is read as the new one; write the new name.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2322,7 +2322,7 @@
           "deprecated": true
         },
         "unsupported-alter-action": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `ALTER` action that PostgreSQL does not allow on the kind of relation it targets, such as adding a column to a view. The statement would fail. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2335,7 +2335,7 @@
           "deprecated": true
         },
         "update-assignment-type-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `UPDATE ... SET` row assignment whose value cannot be assigned to the type of the target column. The statement would fail at run time. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2348,7 +2348,7 @@
           "deprecated": true
         },
         "update-set-column-count-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `UPDATE ... SET (a, b) = ...` where the number of columns differs from the number of values. The statement would be rejected. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2361,7 +2361,7 @@
           "deprecated": true
         },
         "values-order-by-aggregate": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an aggregate function in the `ORDER BY` of a `VALUES` list. PostgreSQL rejects it because a `VALUES` list has no grouping. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2374,7 +2374,7 @@
           "deprecated": true
         },
         "values-row-length-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `VALUES` list whose rows do not all have the same number of values. The statement would be rejected. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2387,7 +2387,7 @@
           "deprecated": true
         },
         "window-function-context-mismatch": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a window-only function such as `ROW_NUMBER` that is called without `OVER (...)`. It is only valid as a window function. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2400,7 +2400,7 @@
           "deprecated": true
         },
         "wrong-object-type": {
-          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a statement that names a relation of the wrong kind, such as `ALTER VIEW` on a table. The statement would fail. Default is error.",
+          "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.wrong-object-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.wrong-object-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2707,7 +2707,7 @@
       "properties": {
         "allowed-parameter-styles": {
           "title": "Allowed bind-parameter styles",
-          "description": "Deprecated: write `parameter-style` (a key of the source, or of the override entry) instead; `allowed-parameter-styles = [\"$1\"]` is `parameter-style = \"$1\"`. The key is still accepted and works as before, and it is the only way to allow more than one style in a source. The bind-parameter placeholders this Snowflake source's SQL may use, as an array of styles: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\", \"%s\"; a placeholder style that is not listed is a parse error.",
+          "description": "Deprecated: moved to `parameter-style` in v0.2.0; write `parameter-style` (a key of the source, or of the override entry) instead; `allowed-parameter-styles = [\"$1\"]` is `parameter-style = \"$1\"`. The key is still accepted and works as before, and it is the only way to allow more than one style in a source. The bind-parameter placeholders this Snowflake source's SQL may use, as an array of styles: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\", \"%s\"; a placeholder style that is not listed is a parse error.",
           "deprecated": true,
           "anyOf": [
             {
