@@ -1503,6 +1503,30 @@
           ],
           "default": "error"
         },
+        "deferred": {
+          "description": "Reports a name that a PL/pgSQL routine's body reads, when no SQL file defines it or an earlier statement dropped it. PostgreSQL resolves these names only when the routine is called, and nagi does not know when that is, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the three rules, or a table with `unknown-column`, `dropped-relation` and `dropped-column`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-column`, `check.deferred.dropped-relation` and `check.deferred.dropped-column`; `-- nagi: ignore check.deferred` suppresses all three.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DeferredRules"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "dropped-column": {
+          "description": "Reports a reference to a column that an earlier `ALTER TABLE ... DROP COLUMN` dropped. The message points to the `DROP COLUMN`; a column no statement defined is reported by `unknown-column`, whose level does not apply here. `DROP COLUMN IF EXISTS` is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#dropped-column",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error"
+        },
         "dropped-relation": {
           "description": "Reports a reference to a table, view or other relation that an earlier statement dropped. The message names the kind that was dropped and points to the `DROP`.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#dropped-relation",
           "anyOf": [
@@ -1576,11 +1600,11 @@
           ],
           "default": "warn"
         },
-        "plpgsql": {
-          "description": "Reports what a PL/pgSQL body assigns to a variable, reads into one with `INTO`, or reads as a condition, when PostgreSQL has to convert the value at run time. Write one level for both rules, or a table with `implicit-assignment-cast` and `non-boolean-condition`; a rule the table leaves out keeps its default (`plpgsql.non-boolean-condition = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\nplpgsql = { implicit-assignment-cast = \"ignore\" }\n```\n\nThe diagnostics' codes are `check.plpgsql.implicit-assignment-cast` and `check.plpgsql.non-boolean-condition`; `-- nagi: ignore check.plpgsql` suppresses both.\n\nA constant that the target type's input always rejects, such as `i integer := true`, is an error whatever this rule says.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#plpgsql",
+        "prefer-timestamptz": {
+          "description": "Reports `timestamp` (without time zone) columns and casts. It does not record a time zone, so the value is ambiguous when the session time zone changes; PostgreSQL's wiki recommends `timestamptz`.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#prefer-timestamptz",
           "anyOf": [
             {
-              "$ref": "#/definitions/PlpgsqlRules"
+              "$ref": "#/definitions/RuleLevel"
             },
             {
               "type": "null"
@@ -1588,11 +1612,11 @@
           ],
           "default": "warn"
         },
-        "prefer-timestamptz": {
-          "description": "Reports `timestamp` (without time zone) columns and casts. It does not record a time zone, so the value is ambiguous when the session time zone changes; PostgreSQL's wiki recommends `timestamptz`.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#prefer-timestamptz",
+        "procedural": {
+          "description": "Reports what a procedural-language body (PL/pgSQL for now) assigns to a variable, reads into one with `INTO`, or reads as a condition, when PostgreSQL has to convert the value at run time. Write one level for both rules, or a table with `implicit-assignment-cast` and `condition-type-mismatch`; a rule the table leaves out keeps its default (`procedural.condition-type-mismatch = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\nprocedural = { implicit-assignment-cast = \"ignore\" }\n```\n\nThe diagnostics' codes are `check.procedural.implicit-assignment-cast` and `check.procedural.condition-type-mismatch`; `-- nagi: ignore check.procedural` suppresses both.\n\nA constant that the target type's input always rejects, such as `i integer := true`, is an error whatever this rule says.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#procedural",
           "anyOf": [
             {
-              "$ref": "#/definitions/RuleLevel"
+              "$ref": "#/definitions/ProceduralRules"
             },
             {
               "type": "null"
@@ -1625,7 +1649,7 @@
           "default": "warn"
         },
         "unknown-column": {
-          "description": "Reports a reference to a column that does not exist in the tables in scope.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-column",
+          "description": "Reports a reference to a column that does not exist in the tables in scope. A column that an earlier `DROP COLUMN` dropped is reported by `dropped-column` instead.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-column",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1659,16 +1683,744 @@
             }
           ],
           "default": "error"
+        },
+        "aggregate-function-context-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an aggregate function used where aggregates are not allowed (such as WHERE). Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "alias-column-count-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a column alias list that has more names than the table or subquery has columns. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "ambiguous-column": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an unqualified column name that exists in more than one table of the query. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "case-when-condition-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a CASE WHEN condition whose type is not boolean. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "cast-unresolved": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a value that needs an implicit cast but has none: to boolean in a condition (`WHERE`, `JOIN ON`, `HAVING`, aggregate `FILTER`), or to the column type in a single `UPDATE ... SET col = value`. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "check-constraint-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a CHECK constraint whose condition is not boolean. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "collation-not-supported-by-type": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a COLLATE clause applied to a value whose type does not support collations (such as integer). Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "column-default-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a column `DEFAULT` value or a generated column expression that cannot be assigned to the column type. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "common-value-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports expression branches (CASE results, COALESCE arguments and similar) whose types have no common type. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "comparison-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a comparison between two types that cannot be compared, such as integer and text. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "cross-database-reference": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a three-part name whose database part is not the source's `connection.database` (PostgreSQL). Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "default-not-allowed": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports the DEFAULT keyword used where it is not accepted (it is only valid as an INSERT value or UPDATE assignment). Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "dropped-table": {
+          "description": "Deprecated: use `dropped-relation`. This name is still read, and it will be removed in a later release.\n\nReports a reference to a table that was dropped by an earlier statement. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "duplicate-alias": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports the same table name or alias used more than once in a FROM clause. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "duplicate-column": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a column name written more than once in an `INSERT` column list, a `CREATE TABLE` column list or a `CREATE VIEW` column list. The statement would be rejected by the database. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "function-argument-count-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a function call with a number of arguments that no overload accepts. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "function-argument-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a function call whose argument types match none of the function's overloads, so the call would fail with \"function does not exist\". Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "function-argument-value-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a function call whose constant argument value is not allowed for the other arguments, for example a `DATEADD` date part that the input type does not support. Currently applies to the Snowflake dialect. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "function-call-ambiguous": {
+          "description": "Deprecated: use `ambiguous-type`. This name is still read, and it will be removed in a later release.\n\nReports a function call whose arguments fit several overloads equally well (typically an untyped `NULL`), so the database cannot choose one. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "function-not-immutable-in-context": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a function that is not `IMMUTABLE` used where only immutable functions are allowed, such as a generated column expression. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "generated-column-write": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `INSERT` or `UPDATE` that writes a value to a generated column (or to a `GENERATED ALWAYS` identity column). The database computes these values and rejects the write. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "group-by-ordinal-refers-to-aggregate-or-window": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports `GROUP BY <n>` where the n-th `SELECT` expression contains an aggregate or window function, which cannot be grouped by. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "group-by-select-expression-not-grouped": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `SELECT` expression in a grouped query that is neither aggregated nor made only of `GROUP BY` expressions. Its value would be ambiguous per group. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "identity-column-state": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `ALTER TABLE ... ALTER COLUMN` identity change that the column's current state does not allow, for example adding identity to a nullable or non-integer column. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "insert-assignment-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `INSERT` value whose type cannot be assigned to the target column's type. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "insert-values-count-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `INSERT` whose `VALUES` row or `SELECT` has a different number of columns than the target column list. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "invalid-literal-value": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a quoted string constant that the target type's input function rejects (boolean, smallint, integer, bigint, numeric, uuid), where the value is converted implicitly or explicitly. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "invalid-relation-ddl": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a temporary table, view or CTAS qualified with a non-temporary schema, which PostgreSQL rejects. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "invalid-view-column-list": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a view or materialized view column list that names more columns than the query returns. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "invalid-view-column-rename": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a CREATE OR REPLACE VIEW that renames an existing view column. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "join-predicate-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a JOIN ... ON condition that compares columns of incompatible types. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "locking-clause-not-allowed": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a locking clause such as FOR UPDATE on a statement where PostgreSQL does not allow it, such as a set operation. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "operator-ambiguous": {
+          "description": "Deprecated: use `ambiguous-type`. This name is still read, and it will be removed in a later release.\n\nReports an operator for which more than one candidate matches the operand types, so none can be chosen. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "operator-argument-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an operator applied to operand types it does not support. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "parameter-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a parameter used with conflicting types in the same statement. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "parameter-type-undetermined": {
+          "description": "Deprecated: use `ambiguous-type`. This name is still read, and it will be removed in a later release.\n\nReports a parameter whose type cannot be determined from its uses, so an explicit cast is needed. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "recursive-query-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a WITH RECURSIVE query whose recursive term has a different type from the non-recursive term. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "scalar-subquery-column-count-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a subquery that returns more than one column where one is required: a scalar subquery, an `ARRAY(subquery)` or a row comparison against a subquery. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "set-operation-column-count-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `UNION`, `INTERSECT` or `EXCEPT` whose two sides return a different number of columns. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "set-operation-order-by-expression": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `ORDER BY` on a `UNION`, `INTERSECT` or `EXCEPT` that uses an expression instead of an output column name or position. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "set-operation-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `UNION`, `INTERSECT` or `EXCEPT` whose corresponding columns have types that cannot be coerced to a common type. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "type-hint-conflict": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint that disagrees with another hint on the same node, with a hint on the same placeholder, or with the `-- nagi: query` argument type; the first hint or the query argument is used. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn",
+          "deprecated": true
+        },
+        "type-hint-misplaced": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint on a position that has no type (a statement, a table, a `--!` file directive); the hint is not used. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn",
+          "deprecated": true
+        },
+        "type-hint-override": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint whose base type differs from the inferred type (including a numeric scale change or another type of the same family); the hint is used. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn",
+          "deprecated": true
+        },
+        "type-hint-redundant": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint equal to the inferred type, so it is not needed. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn",
+          "deprecated": true
+        },
+        "type-hint-unknown-type": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint naming a type the source's dialect and schema do not define; the hint is not used. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn",
+          "deprecated": true
+        },
+        "type-hint-unused": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `-- nagi: type` hint in a statement or position the type checker does not analyze; the hint is not used. Default is warn.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn",
+          "deprecated": true
+        },
+        "undefined-relation": {
+          "description": "Deprecated: use `unknown-relation`. This name is still read, and it will be removed in a later release.\n\nReports a `DROP` or `ALTER` of a table, view or other relation that does not exist at that point (for example one that was already dropped earlier in the same file). The statement would fail at run time. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "unknown-table": {
+          "description": "Deprecated: use `unknown-relation`. This name is still read, and it will be removed in a later release.\n\nReports a reference to a table that is not defined in any of the loaded SQL files, for example in `FROM` or `INSERT INTO`. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "unsupported-alter-action": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `ALTER` action that PostgreSQL does not allow on the kind of relation it targets, such as adding a column to a view. The statement would fail. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "update-assignment-type-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `UPDATE ... SET` row assignment whose value cannot be assigned to the type of the target column. The statement would fail at run time. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "update-set-column-count-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an `UPDATE ... SET (a, b) = ...` where the number of columns differs from the number of values. The statement would be rejected. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "values-order-by-aggregate": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports an aggregate function in the `ORDER BY` of a `VALUES` list. PostgreSQL rejects it because a `VALUES` list has no grouping. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "values-row-length-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a `VALUES` list whose rows do not all have the same number of values. The statement would be rejected. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "window-function-context-mismatch": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a window-only function such as `ROW_NUMBER` that is called without `OVER (...)`. It is only valid as a window function. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "wrong-object-type": {
+          "description": "Deprecated: this rule name is kept so that a `nagi.toml` written for v0.1.1 still validates; it will be removed in a later release.\n\nReports a statement that names a relation of the wrong kind, such as `ALTER VIEW` on a table. The statement would fail. Default is error.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
         }
       },
       "additionalProperties": false,
       "x-tombi-table-keys-order": "schema"
     },
-    "PlpgsqlRules": {
-      "description": "One level for both rules of `check.rules.plpgsql`, or a table of some of them.",
+    "ProceduralRules": {
+      "description": "One level for both rules of `check.rules.procedural`, or a table of some of them.",
       "anyOf": [
         {
-          "description": "One level for `implicit-assignment-cast` and `non-boolean-condition`.",
+          "description": "One level for `implicit-assignment-cast` and `condition-type-mismatch`.",
           "allOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1679,13 +2431,13 @@
           "description": "Levels of some of the rules; a rule left out keeps its default.",
           "allOf": [
             {
-              "$ref": "#/definitions/PlpgsqlRulesTable"
+              "$ref": "#/definitions/ProceduralRulesTable"
             }
           ]
         }
       ]
     },
-    "PlpgsqlRulesTable": {
+    "ProceduralRulesTable": {
       "type": "object",
       "minProperties": 1,
       "properties": {
@@ -1701,7 +2453,7 @@
           ],
           "default": "warn"
         },
-        "non-boolean-condition": {
+        "condition-type-mismatch": {
           "description": "Reports an `IF`, `ELSIF`, `WHILE`, `EXIT WHEN` or `CONTINUE WHEN` condition whose value is not `boolean`, such as `IF n THEN` for an `integer` `n`. PostgreSQL converts it to `boolean` through text when it runs.",
           "anyOf": [
             {
@@ -2376,6 +3128,71 @@
         }
       },
       "additionalProperties": false
+    },
+    "DeferredRules": {
+      "description": "One level for the three rules of `check.rules.deferred`, or a table of some of them.",
+      "anyOf": [
+        {
+          "description": "One level for `unknown-column`, `dropped-relation` and `dropped-column`.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            }
+          ]
+        },
+        {
+          "description": "Levels of some of the rules; a rule left out keeps its default.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/DeferredRulesTable"
+            }
+          ]
+        }
+      ]
+    },
+    "DeferredRulesTable": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "unknown-column": {
+          "description": "Reports a column of a known relation that a routine's body reads and the relation does not have.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "dropped-relation": {
+          "description": "Reports a table, view or other relation that a routine's body reads after an earlier statement dropped it. A body that reads a name the source made more than once or renamed is not checked.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "dropped-column": {
+          "description": "Reports a column that a routine's body reads after an earlier `ALTER TABLE ... DROP COLUMN` dropped it. A column that was added again is not reported.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        }
+      },
+      "additionalProperties": false,
+      "x-tombi-table-keys-order": "schema"
     }
   }
 }
