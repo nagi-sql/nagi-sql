@@ -144,7 +144,7 @@
             },
             "parameter-style": {
               "title": "Parameter style",
-              "description": "The one bind-parameter placeholder style this PostgreSQL source's SQL uses: \"$1\", \":name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`\"$1\"`). Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+              "description": "The one bind-parameter placeholder style this PostgreSQL source's SQL uses: \"$1\", \":name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`\"$1\"`).",
               "allOf": [
                 {
                   "$ref": "#/definitions/PostgresParameterStyle"
@@ -230,36 +230,7 @@
             "include",
             "connection"
           ],
-          "x-tombi-table-keys-order": "schema",
-          "allOf": [
-            {
-              "if": {
-                "required": [
-                  "parameter-style"
-                ]
-              },
-              "then": {
-                "properties": {
-                  "lint": {
-                    "not": {
-                      "type": "object",
-                      "required": [
-                        "rules"
-                      ],
-                      "properties": {
-                        "rules": {
-                          "type": "object",
-                          "required": [
-                            "allowed-parameter-styles"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
+          "x-tombi-table-keys-order": "schema"
         },
         {
           "title": "Snowflake Source",
@@ -299,7 +270,7 @@
             },
             "parameter-style": {
               "title": "Parameter style",
-              "description": "The one bind-parameter placeholder style this Snowflake source's SQL uses: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`\"?\"`). Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+              "description": "The one bind-parameter placeholder style this Snowflake source's SQL uses: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`\"?\"`).",
               "allOf": [
                 {
                   "$ref": "#/definitions/ParameterStyle"
@@ -385,36 +356,7 @@
             "include",
             "connection"
           ],
-          "x-tombi-table-keys-order": "schema",
-          "allOf": [
-            {
-              "if": {
-                "required": [
-                  "parameter-style"
-                ]
-              },
-              "then": {
-                "properties": {
-                  "lint": {
-                    "not": {
-                      "type": "object",
-                      "required": [
-                        "rules"
-                      ],
-                      "properties": {
-                        "rules": {
-                          "type": "object",
-                          "required": [
-                            "allowed-parameter-styles"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
+          "x-tombi-table-keys-order": "schema"
         }
       ],
       "allOf": [
@@ -1335,7 +1277,7 @@
       "properties": {
         "allowed-parameter-styles": {
           "title": "Allowed bind-parameter styles",
-          "description": "Deprecated: moved to `parameter-style` in v0.2.0; write `parameter-style` (a key of the source, or of the override entry) instead; `allowed-parameter-styles = [\"$1\"]` is `parameter-style = \"$1\"`. The key is still accepted and works as before, and it is the only way to allow more than one style in a source. The bind-parameter placeholders this PostgreSQL source's SQL may use, as an array of styles: \"$1\", \":name\", \"%(name)s\", \"%s\"; a placeholder style that is not listed is a parse error. nagi reads no other style as a placeholder in a PostgreSQL source, so listing \"?\", \"?1\", \"$name\", \":1\" or \"@name\" would take no effect and is a configuration error; `?` is also an operator character in PostgreSQL (the jsonb `?`).",
+          "description": "Deprecated: moved to `parameter-style` in v0.2.0, and ignored since v0.2.0: setting this key has no effect. Write `parameter-style` (a key of the source, or of the override entry) instead; `allowed-parameter-styles = [\"$1\"]` is `parameter-style = \"$1\"`.",
           "deprecated": true,
           "anyOf": [
             {
@@ -2596,7 +2538,7 @@
         },
         "parameter-style": {
           "title": "Parameter style",
-          "description": "The one bind-parameter placeholder style the matching files use: \"$1\", \":name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+          "description": "The one bind-parameter placeholder style the matching files use: \"$1\", \":name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's.",
           "allOf": [
             {
               "$ref": "#/definitions/PostgresParameterStyle"
@@ -2638,36 +2580,7 @@
       "required": [
         "include"
       ],
-      "x-tombi-table-keys-order": "schema",
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "parameter-style"
-            ]
-          },
-          "then": {
-            "properties": {
-              "lint": {
-                "not": {
-                  "type": "object",
-                  "required": [
-                    "rules"
-                  ],
-                  "properties": {
-                    "rules": {
-                      "type": "object",
-                      "required": [
-                        "allowed-parameter-styles"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ]
+      "x-tombi-table-keys-order": "schema"
     },
     "SnowflakeSourceLintConfig": {
       "anyOf": [
@@ -2707,7 +2620,7 @@
       "properties": {
         "allowed-parameter-styles": {
           "title": "Allowed bind-parameter styles",
-          "description": "Deprecated: moved to `parameter-style` in v0.2.0; write `parameter-style` (a key of the source, or of the override entry) instead; `allowed-parameter-styles = [\"$1\"]` is `parameter-style = \"$1\"`. The key is still accepted and works as before, and it is the only way to allow more than one style in a source. The bind-parameter placeholders this Snowflake source's SQL may use, as an array of styles: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\", \"%s\"; a placeholder style that is not listed is a parse error.",
+          "description": "Deprecated: moved to `parameter-style` in v0.2.0, and ignored since v0.2.0: setting this key has no effect. Write `parameter-style` (a key of the source, or of the override entry) instead; `allowed-parameter-styles = [\"$1\"]` is `parameter-style = \"$1\"`.",
           "deprecated": true,
           "anyOf": [
             {
@@ -2806,7 +2719,7 @@
         },
         "parameter-style": {
           "title": "Parameter style",
-          "description": "The one bind-parameter placeholder style the matching files use: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+          "description": "The one bind-parameter placeholder style the matching files use: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's.",
           "allOf": [
             {
               "$ref": "#/definitions/ParameterStyle"
@@ -2848,36 +2761,7 @@
       "required": [
         "include"
       ],
-      "x-tombi-table-keys-order": "schema",
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "parameter-style"
-            ]
-          },
-          "then": {
-            "properties": {
-              "lint": {
-                "not": {
-                  "type": "object",
-                  "required": [
-                    "rules"
-                  ],
-                  "properties": {
-                    "rules": {
-                      "type": "object",
-                      "required": [
-                        "allowed-parameter-styles"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ]
+      "x-tombi-table-keys-order": "schema"
     },
     "Sources": {
       "title": "Mapping of Data Sources",
