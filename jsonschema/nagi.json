@@ -1497,7 +1497,7 @@
           "default": "error"
         },
         "deferred": {
-          "description": "Reports a name that a PL/pgSQL routine's body reads, when no SQL file defines it or an earlier statement dropped it. PostgreSQL resolves these names only when the routine is called, and nagi does not know when that is, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the three rules, or a table with `unknown-column`, `dropped-relation` and `dropped-column`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-column`, `check.deferred.dropped-relation` and `check.deferred.dropped-column`; `-- nagi: ignore check.deferred` suppresses all three.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
+          "description": "Reports a name that code which may not run reads, when no SQL file defines it or an earlier statement dropped it: a PL/pgSQL routine's body, which PostgreSQL resolves only when the routine is called, and the statements of a branch or a loop body of a `DO` block that no test of the catalog guards (`IF EXISTS (SELECT ... FROM information_schema.columns ...)` and the like are not read). nagi does not know whether that code runs, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body that always run and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the four rules, or a table with `unknown-relation`, `unknown-column`, `dropped-relation` and `dropped-column`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-relation`, `check.deferred.unknown-column`, `check.deferred.dropped-relation` and `check.deferred.dropped-column`; `-- nagi: ignore check.deferred` suppresses all four.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
           "anyOf": [
             {
               "$ref": "#/definitions/DeferredRules"
@@ -3123,10 +3123,10 @@
       "additionalProperties": false
     },
     "DeferredRules": {
-      "description": "One level for the three rules of `check.rules.deferred`, or a table of some of them.",
+      "description": "One level for the four rules of `check.rules.deferred`, or a table of some of them.",
       "anyOf": [
         {
-          "description": "One level for `unknown-column`, `dropped-relation` and `dropped-column`.",
+          "description": "One level for `unknown-relation`, `unknown-column`, `dropped-relation` and `dropped-column`.",
           "allOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -3147,8 +3147,20 @@
       "type": "object",
       "minProperties": 1,
       "properties": {
+        "unknown-relation": {
+          "description": "Reports a table, view or other relation that a statement in a branch or a loop body of a `DO` block reads and no SQL file defines. A routine's body is not reported: a caller may make a temporary table of the name before the call.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
         "unknown-column": {
-          "description": "Reports a column of a known relation that a routine's body reads and the relation does not have.",
+          "description": "Reports a column of a known relation that a routine's body or a statement in a branch or a loop body of a `DO` block reads and the relation does not have.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -3160,7 +3172,7 @@
           "default": "warn"
         },
         "dropped-relation": {
-          "description": "Reports a table, view or other relation that a routine's body reads after an earlier statement dropped it. A body that reads a name the source made more than once or renamed is not checked.",
+          "description": "Reports a table, view or other relation that a routine's body or a statement in a branch of a `DO` block reads after an earlier statement dropped it. A body that reads a name the source made more than once or renamed is not checked.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
