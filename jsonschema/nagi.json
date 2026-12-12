@@ -973,6 +973,19 @@
           ],
           "default": false
         },
+        "column-definition-lines": {
+          "title": "Lines of column definitions",
+          "description": "Sets how a list of column definitions is laid out: `CREATE TABLE` (also `CREATE TABLE ... PARTITION OF` and `OF type`), `CREATE FOREIGN TABLE`, the attributes of `CREATE TYPE ... AS (...)` and the columns a Snowflake `ADD COLUMN` adds (two or more).\n\n- `multiple` (default): one definition per line, even when the list fits `line-width` and whatever the input was\n- `auto`: like any other bracketed list, the list keeps the input's one-line or multi-line form when there is no `line-width`, and breaks only when it does not fit `line-width`\n\nLists of names only (`CREATE VIEW v (a, b)`, `INSERT INTO t (a, b)`), `UPDATE ... SET`, `VALUES`, function arguments, `IN (...)` and `SELECT` columns are not affected. This is not `column-alignment`, which only aligns a list that is already broken.\n\n```sql\n-- multiple\nCREATE TABLE a (\n  a INT,\n  b INT,\n  c INT\n);\n\n-- auto, with the input on one line\nCREATE TABLE a (a INT, b INT, c INT);\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-definition-lines",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ColumnDefinitionLines"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "multiple"
+        },
         "assignment-alignment": {
           "title": "Align UPDATE ... SET assignments",
           "description": "When the assignments of an `UPDATE ... SET` (or of an `INSERT ... ON CONFLICT DO UPDATE SET`) are written one per line, every `=` is aligned to the same column.\nThe `=` is placed as far right as the longest target needs. Only the space before `=` changes. A value that spans several lines keeps its layout, and the alignment continues through it to the next assignment.\n\nA statement that fits on one line, a target with several columns (`(a, b) = ...`), `MERGE` and `ALTER ... SET` are not aligned. With `indent-style = \"tab\"`, only the indentation is tabs; the alignment is spaces.\n\nThe inlay hints of an `INSERT ... VALUES` list line up their `=` in the same way, in a monospace font.\n\n```sql\nUPDATE orders\nSET\n  status       = 'done',\n  total_amount = 10,\n  updated_at   = NOW()\nWHERE\n  id = 1;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#assignment-alignment",
@@ -1294,6 +1307,21 @@
           "description": "Keep an existing trailing comma, which also keeps the list multiline.",
           "type": "string",
           "const": "magic"
+        }
+      ]
+    },
+    "ColumnDefinitionLines": {
+      "title": "Lines of column definitions",
+      "oneOf": [
+        {
+          "description": "One definition per line, even when the list fits `line-width` (default).",
+          "type": "string",
+          "const": "multiple"
+        },
+        {
+          "description": "Follow the input or `line-width` like any other list.",
+          "type": "string",
+          "const": "auto"
         }
       ]
     },
