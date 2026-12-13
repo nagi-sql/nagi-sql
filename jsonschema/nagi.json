@@ -2933,7 +2933,7 @@
     },
     "InheritWorkspaceSource": {
       "title": "Inherit Workspace Data Source",
-      "description": "Uses `[workspace.sources.<name>]` as is, or layers its own `migration` on the\ncatalog the definition's migrations end with. With a `migration`, `lineage.output-files`\nnames the files `nagi lineage` writes this project's scope of the source to.\nNo other key is allowed; write the other settings in the workspace definition.",
+      "description": "Uses `[workspace.sources.<name>]` as is, or layers this project's own files on it.\nA layer can write `migration`, `include` and `exclude` (and `lineage.output-files` with a `migration`).\nEvery layer file is added on top of the definition: `migration.include` on the catalog the\ndefinition's migrations end with, and `include` to the definition's `include`. The dialect, the\nconnection and the rules stay those of the definition.\nNo other key is allowed; write the other settings in the workspace definition.",
       "type": "object",
       "properties": {
         "workspace": {
@@ -2942,8 +2942,33 @@
             true
           ]
         },
+        "include": {
+          "description": "Glob patterns of this project's own SQL files (for example the analysis queries of one app), added to the `include` of the inherited definition; they do not replace it. Paths start at this project's `nagi.toml` directory, and a pattern that points outside it (an absolute path, a drive such as `C:`, a `..` segment) is a configuration error. A file that both the definition and this layer select is analysed once. Put temporary tables that only this project needs in `migration.include`, not here: files in `include` are analysed on their own, on the catalog of the definition's migrations plus this layer's `migration`.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+            }
+          }
+        },
+        "exclude": {
+          "description": "Glob patterns of files that this project leaves out of the source. It applies only below this project's directory, and it can drop a file that the definition's `include` selects. Paths start at this project's `nagi.toml` directory, and a pattern cannot leave it (no absolute path, no `..`).",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+            }
+          }
+        },
         "migration": {
-          "description": "Migration files layered on the catalog the inherited definition's migrations end with. Only the files of this project see the layer; relative paths start at this project's directory.",
+          "description": "Migration files layered on top of the inherited definition: they are applied after the catalog that the definition's migrations end with, so this is the place for this project's own temporary or analysis tables. Only the files of this project see the layer; relative paths start at this project's directory.",
           "allOf": [
             {
               "$ref": "#/definitions/MigrationOptions"
