@@ -3040,7 +3040,7 @@
     },
     "LspOptions": {
       "title": "LSP feature toggles",
-      "description": "Every feature is on unless it is switched off: write `\"off\"` to switch one off, and leave the key out to keep it on.",
+      "description": "Rename is off by default. Other features are on by default.",
       "type": "object",
       "properties": {
         "completion": {
@@ -3115,14 +3115,13 @@
           ]
         },
         "rename": {
-          "anyOf": [
-            {
-              "$ref": "#/definitions/DisableToggle"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "description": "Enable prepareRename, rename and schema evolution actions. Restart the language server after enabling this feature.",
+          "type": "string",
+          "enum": [
+            "on",
+            "off"
+          ],
+          "default": "off"
         },
         "semantic-tokens": {
           "anyOf": [
