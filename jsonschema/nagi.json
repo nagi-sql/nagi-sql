@@ -3115,7 +3115,7 @@
           ]
         },
         "rename": {
-          "description": "Enable prepareRename, rename and schema evolution actions. Restart the language server after enabling this feature.",
+          "description": "Rename (Beta). The type system is still under development, so there is a high risk that some references will keep the old name. Review the diff and search for the old name after renaming. Enables prepareRename, rename and schema evolution actions. Restart the language server after enabling this feature.",
           "type": "string",
           "enum": [
             "on",
