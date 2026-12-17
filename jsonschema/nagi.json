@@ -1705,6 +1705,18 @@
           ],
           "default": "error"
         },
+        "unknown-type": {
+          "description": "Reports a placeholder written without a number or a name (`?`, Snowflake's positional bind variable) whose type nothing in the statement decides. A `?` cannot be declared by `-- nagi: param`, which addresses a placeholder by its number or name, and it is not exported by `nagi lineage`, so an undecided type is otherwise invisible: write a cast (`?::TEXT`) or state the type in a trailing `-- nagi: type TEXT NOT NULL`. A `?` the statement types (a cast, a comparison with a column, a function argument, an assignment) is not reported. The statement still runs, so the level is a warning by default.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-type",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
         "aggregate-function-context-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
           "anyOf": [
