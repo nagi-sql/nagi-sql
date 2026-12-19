@@ -119,6 +119,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS
 FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT.
 
+You are solely responsible for reviewing and testing any output of the Software,
+including code that the Software formats, renames, or otherwise rewrites, and
+the results of linting and type checking, before relying on that output or
+applying it to any system.
+
 9. Limitation Of Liability
 
 TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE MAINTAINER WILL NOT BE LIABLE FOR
