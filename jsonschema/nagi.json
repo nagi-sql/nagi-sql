@@ -299,10 +299,10 @@
             },
             "parameter-style": {
               "title": "Parameter style",
-              "description": "The one bind-parameter placeholder style this Snowflake source's SQL uses: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`[\"$1\", \"$name\", \"?\", \":name\", \":1\"]`, every style but `\"@name\"`, `\"?1\"`, `\"%(name)s\"` and `\"%s\"`). Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+              "description": "The one bind-parameter placeholder style this Snowflake source's SQL uses: \"?\", \":1\" or \":name\" (Snowflake's bind variables), or \"%(name)s\" or \"%s\" (client-side placeholders). Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`[\"?\", \":name\", \":1\"]`). \"$1\", \"$name\", \"?1\" and \"@name\" are a configuration error: `$1`, `$2`, ... are the columns of the FROM source by position, `$name` is a session variable and `@name` a stage. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
               "allOf": [
                 {
-                  "$ref": "#/definitions/ParameterStyle"
+                  "$ref": "#/definitions/SnowflakeParameterStyle"
                 }
               ]
             },
@@ -1457,6 +1457,32 @@
         "@name",
         "%(name)s",
         "%s"
+      ]
+    },
+    "SnowflakeParameterStyle": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "?",
+            ":1",
+            ":name",
+            "%(name)s",
+            "%s"
+          ]
+        },
+        {
+          "type": "string",
+          "deprecated": true,
+          "enum": [
+            "$1",
+            "$name",
+            "?1",
+            "@name"
+          ],
+          "description": "Deprecated: no longer needed: none of `$1`, `$name`, `?1` and `@name` is a Snowflake bind placeholder, so nagi reports each as a configuration error (nagi v0.2.1 and earlier read them as placeholders). `$1` is a column position reference, `$name` a session variable, `@name` a stage, and `?1` no Snowflake bind form. Use `?`, `:1` or `:name`.",
+          "deprecationMessage": "no longer needed: none of `$1`, `$name`, `?1` and `@name` is a Snowflake bind placeholder, so nagi reports each as a configuration error (nagi v0.2.1 and earlier read them as placeholders). `$1` is a column position reference, `$name` a session variable, `@name` a stage, and `?1` no Snowflake bind form. Use `?`, `:1` or `:name`."
+        }
       ]
     },
     "PostgresParameterStyle": {
@@ -2839,10 +2865,10 @@
         },
         "parameter-style": {
           "title": "Parameter style",
-          "description": "The one bind-parameter placeholder style the matching files use: \"$1\", \"$name\", \"?\", \"?1\", \":name\", \":1\", \"@name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+          "description": "The one bind-parameter placeholder style the matching files use: \"?\", \":1\" or \":name\" (Snowflake's bind variables), or \"%(name)s\" or \"%s\" (client-side placeholders). Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's. \"$1\", \"$name\", \"?1\" and \"@name\" are a configuration error. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
           "allOf": [
             {
-              "$ref": "#/definitions/ParameterStyle"
+              "$ref": "#/definitions/SnowflakeParameterStyle"
             }
           ]
         },
