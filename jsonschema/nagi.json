@@ -1444,7 +1444,7 @@
           "default": "ignore"
         },
         "limit-requires-order-by": {
-          "description": "Reports a query with `LIMIT` but no `ORDER BY`, because which rows are returned can change between runs.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#limit-requires-order-by",
+          "description": "Reports a query that keeps only its first rows (`LIMIT`, `FETCH FIRST ... ONLY`, Snowflake `TOP`) but has no `ORDER BY`, because which rows are returned can change between runs.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#limit-requires-order-by",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1490,6 +1490,66 @@
             }
           ],
           "default": "warn"
+        },
+        "offset-requires-order-by": {
+          "description": "Reports a query with `OFFSET` but no `ORDER BY`, because which rows are skipped can change between runs. `OFFSET 0` and `OFFSET NULL` are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#offset-requires-order-by",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "distinct-on-requires-order-by": {
+          "description": "Reports a PostgreSQL `SELECT DISTINCT ON (...)` whose rows no `ORDER BY` orders, because which row of each group is kept can change between runs.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#distinct-on-requires-order-by",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-natural-join": {
+          "description": "Reports a `NATURAL` join, whose join columns change silently when either side gains a column with a matching name. Write `USING (...)` or `ON` instead.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-natural-join",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
+        },
+        "insert-requires-column-list": {
+          "description": "Reports an `INSERT` without a list of target columns, which fills the columns in the table's declared order. `DEFAULT VALUES` is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#insert-requires-column-list",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
+        },
+        "no-right-join": {
+          "description": "Reports a `RIGHT JOIN`, which can be written as a `LEFT JOIN` with the preserved table first. Snowflake `RIGHT DIRECTED JOIN` is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-right-join",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
         }
       },
       "additionalProperties": false,
@@ -2859,7 +2919,7 @@
           "default": "ignore"
         },
         "limit-requires-order-by": {
-          "description": "Reports a query with `LIMIT` but no `ORDER BY`, because which rows are returned can change between runs.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#limit-requires-order-by",
+          "description": "Reports a query that keeps only its first rows (`LIMIT`, `FETCH FIRST ... ONLY`, Snowflake `TOP`) but has no `ORDER BY`, because which rows are returned can change between runs.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#limit-requires-order-by",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2905,6 +2965,66 @@
             }
           ],
           "default": "warn"
+        },
+        "offset-requires-order-by": {
+          "description": "Reports a query with `OFFSET` but no `ORDER BY`, because which rows are skipped can change between runs. `OFFSET 0` and `OFFSET NULL` are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#offset-requires-order-by",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "distinct-on-requires-order-by": {
+          "description": "Reports a PostgreSQL `SELECT DISTINCT ON (...)` whose rows no `ORDER BY` orders, because which row of each group is kept can change between runs.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#distinct-on-requires-order-by",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-natural-join": {
+          "description": "Reports a `NATURAL` join, whose join columns change silently when either side gains a column with a matching name. Write `USING (...)` or `ON` instead.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-natural-join",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
+        },
+        "insert-requires-column-list": {
+          "description": "Reports an `INSERT` without a list of target columns, which fills the columns in the table's declared order. `DEFAULT VALUES` is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#insert-requires-column-list",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
+        },
+        "no-right-join": {
+          "description": "Reports a `RIGHT JOIN`, which can be written as a `LEFT JOIN` with the preserved table first. Snowflake `RIGHT DIRECTED JOIN` is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-right-join",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
         }
       },
       "additionalProperties": false,
