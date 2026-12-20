@@ -1018,6 +1018,19 @@
             "null"
           ],
           "default": false
+        },
+        "not-equal": {
+          "title": "Not-equal operator spelling",
+          "description": "`not-equal` writes every not-equal operator in one spelling. PostgreSQL and Snowflake read `<>` and `!=` as the same operator, so the meaning does not change. Strings, quoted names and comments are left alone.\n\n- `preserve` (default): keep each operator as written\n- `<>`: write every `!=` as `<>`\n- `!=`: write every `<>` as `!=`\n\n```sql\n-- not-equal = \"<>\"\nSELECT id FROM orders WHERE status != 'done';\n-- becomes\nSELECT id FROM orders WHERE status <> 'done';\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#not-equal",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/NotEqual"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "preserve"
         }
       },
       "additionalProperties": false,
@@ -1308,6 +1321,26 @@
       },
       "additionalProperties": false,
       "minProperties": 1
+    },
+    "NotEqual": {
+      "title": "Not-equal operator spelling",
+      "oneOf": [
+        {
+          "description": "Keep each not-equal operator as written.",
+          "type": "string",
+          "const": "preserve"
+        },
+        {
+          "description": "Write every `!=` as `<>`.",
+          "type": "string",
+          "const": "<>"
+        },
+        {
+          "description": "Write every `<>` as `!=`.",
+          "type": "string",
+          "const": "!="
+        }
+      ]
     },
     "TrailingComma": {
       "title": "Trailing comma policy",
