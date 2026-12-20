@@ -45,8 +45,12 @@
         "members": {
           "type": "array",
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+            }
+          },
+          "description": "Glob patterns of the member directories, relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./apps/*` is `apps/*`). A member is below this directory: a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./m/../m`), is a configuration error."
         },
         "exclude": {
           "type": [
@@ -54,8 +58,12 @@
             "null"
           ],
           "items": {
-            "type": "string"
-          }
+            "type": "string",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+            }
+          },
+          "description": "Glob patterns of the directories left out of `members`, relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling; a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above this directory (`../m`) is a configuration error."
         },
         "sources": {
           "anyOf": [
@@ -118,8 +126,12 @@
             "include": {
               "type": "array",
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "not": {
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+                }
+              },
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "exclude": {
               "type": [
@@ -127,8 +139,12 @@
                 "null"
               ],
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "not": {
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+                }
+              },
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "respect-ignore-files": {
               "description": "Respect `.gitignore` / `.ignore` and hidden-file filters while\ndiscovering this source's files.",
@@ -273,8 +289,12 @@
             "include": {
               "type": "array",
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "not": {
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+                }
+              },
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "exclude": {
               "type": [
@@ -282,8 +302,12 @@
                 "null"
               ],
               "items": {
-                "type": "string"
-              }
+                "type": "string",
+                "not": {
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+                }
+              },
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "respect-ignore-files": {
               "description": "Respect `.gitignore` / `.ignore` and hidden-file filters while\ndiscovering this source's files.",
@@ -2535,22 +2559,28 @@
       "properties": {
         "include": {
           "title": "A list of migration files to include for DDL collection.",
-          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root.",
+          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+            }
           },
           "default": []
         },
         "exclude": {
           "title": "A list of migration files to exclude from DDL collection.",
-          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root.",
+          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": [
             "array",
             "null"
           ],
           "items": {
-            "type": "string"
+            "type": "string",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+            }
           }
         }
       },
@@ -2558,7 +2588,7 @@
     },
     "DbtOptions": {
       "title": "dbt Relation Catalog",
-      "description": "Reads the relations of one dbt project contained by the source root\nfrom the manifest dbt generates. `project-root` is relative to the\nsurrounding source root and `target-path` to `project-root`; each must stay\ninside the directory it is relative to. Profiles, credentials and\nenvironment variables are not configuration inputs.",
+      "description": "Reads the relations of one dbt project contained by the source root\nfrom the manifest dbt generates. `project-root` is relative to the\nsurrounding source root and `target-path` to `project-root`; each is read by its\nspelling (`.` and `..` are accepted) and must stay inside the directory it\nis relative to after that: the dbt project's models are files of the source. Profiles, credentials and\nenvironment variables are not configuration inputs.",
       "type": "object",
       "properties": {
         "project-root": {
@@ -2566,7 +2596,7 @@
           "type": "string"
         },
         "target-path": {
-          "description": "Directory dbt writes `manifest.json` to, relative to `project-root`\n(not empty, not absolute, no `..` out of `project-root`). Mirrors dbt's own\n`target-path`. Defaults to `target`, so the manifest is read from\n`<project-root>/target/manifest.json`.",
+          "description": "Directory dbt writes `manifest.json` to, relative to `project-root`\n(not empty, not absolute, no `..` that climbs out of `project-root`). Mirrors dbt's own\n`target-path`. Defaults to `target`, so the manifest is read from\n`<project-root>/target/manifest.json`.",
           "type": [
             "string",
             "null"
@@ -2637,20 +2667,26 @@
       "type": "object",
       "properties": {
         "include": {
-          "description": "Glob patterns matched relative to the source root.",
+          "description": "Glob patterns matched relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+            }
           }
         },
         "exclude": {
-          "description": "Glob patterns excluded relative to the source root.",
+          "description": "Glob patterns excluded relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": [
             "array",
             "null"
           ],
           "items": {
-            "type": "string"
+            "type": "string",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+            }
           }
         },
         "parameter-style": {
@@ -2847,20 +2883,26 @@
       "type": "object",
       "properties": {
         "include": {
-          "description": "Glob patterns matched relative to the source root.",
+          "description": "Glob patterns matched relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+            }
           }
         },
         "exclude": {
-          "description": "Glob patterns excluded relative to the source root.",
+          "description": "Glob patterns excluded relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": [
             "array",
             "null"
           ],
           "items": {
-            "type": "string"
+            "type": "string",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+            }
           }
         },
         "parameter-style": {
@@ -3006,10 +3048,10 @@
           }
         },
         "migration": {
-          "description": "Migration files layered on top of the inherited definition: they are applied after the catalog that the definition's migrations end with, so this is the place for this project's own temporary or analysis tables. Only the files of this project see the layer; relative paths start at this project's directory.",
+          "description": "Migration files layered on top of the inherited definition: they are applied after the catalog that the definition's migrations end with, so this is the place for this project's own temporary or analysis tables. Only the files of this project see the layer; relative paths start at this project's directory. A pattern writes no absolute path and no `..` segment.",
           "allOf": [
             {
-              "$ref": "#/definitions/MigrationOptions"
+              "$ref": "#/definitions/LayerMigrationOptions"
             }
           ]
         },
@@ -3044,10 +3086,10 @@
           ]
         },
         "migration": {
-          "description": "Migration files layered on the catalog the inherited definition's migrations end with, for every member below this project. Relative paths start at this project's directory.",
+          "description": "Migration files layered on the catalog the inherited definition's migrations end with, for every member below this project. Relative paths start at this project's directory. A pattern writes no absolute path and no `..` segment.",
           "allOf": [
             {
-              "$ref": "#/definitions/MigrationOptions"
+              "$ref": "#/definitions/LayerMigrationOptions"
             }
           ]
         }
@@ -3288,6 +3330,30 @@
       },
       "additionalProperties": false,
       "x-tombi-table-keys-order": "schema"
+    },
+    "LayerMigrationOptions": {
+      "description": "The `migration` of a `workspace = true` source (a layer): `MigrationOptions` whose patterns name files below the directory of the `nagi.toml` that writes it. A pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./db/../db/*.sql`), is a configuration error, as for `members`.",
+      "allOf": [
+        {
+          "$ref": "#/definitions/MigrationOptions"
+        }
+      ],
+      "properties": {
+        "include": {
+          "items": {
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+            }
+          }
+        },
+        "exclude": {
+          "items": {
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+            }
+          }
+        }
+      }
     }
   }
 }
