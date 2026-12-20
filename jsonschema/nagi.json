@@ -1550,6 +1550,18 @@
             }
           ],
           "default": "ignore"
+        },
+        "no-null-comparison": {
+          "description": "Reports `=`, `<>` or `!=` with the constant `NULL` on one side (`x = NULL`), which never yields true; write `IS NULL` or `IS NOT NULL`. The diagnostic carries a suggested rewrite. A cast `NULL` (`NULL::int`), `NULL = NULL`, a row value, `IN`, `= ANY` and assignments are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-null-comparison",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
         }
       },
       "additionalProperties": false,
@@ -3025,6 +3037,18 @@
             }
           ],
           "default": "ignore"
+        },
+        "no-null-comparison": {
+          "description": "Reports `=`, `<>` or `!=` with the constant `NULL` on one side (`x = NULL`), which never yields true; write `IS NULL` or `IS NOT NULL`. The diagnostic carries a suggested rewrite. A cast `NULL` (`NULL::int`), `NULL = NULL`, a row value, `IN`, `= ANY` and assignments are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-null-comparison",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
         }
       },
       "additionalProperties": false,
