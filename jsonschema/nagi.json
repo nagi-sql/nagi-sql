@@ -1109,6 +1109,19 @@
             }
           ],
           "default": "preserve"
+        },
+        "cast-style": {
+          "title": "Cast spelling",
+          "description": "`cast-style` writes every cast in one spelling. PostgreSQL builds the same `TypeCast` node from `x::t` and `CAST(x AS t)`, and Snowflake documents `::` as alternative syntax for `CAST`, so the meaning does not change. `::` binds more tightly than every other operator (unary minus included), so an operand that is not a single term gets parentheses: `CAST(a + b AS INT)` becomes `(a + b)::INT`, and `a + b::INT` becomes `a + CAST(b AS INT)`. Left alone: a cast with a comment inside it, Snowflake `TRY_CAST` and `CAST(... RENAME FIELDS | ADD FIELDS)`, a PostgreSQL `CAST` written directly as an index element, a partition key or a `FROM` function, a cast that a bare alias follows, and, in Snowflake, every cast inside a select item without an alias (Snowflake names such a column after its text).\n\n- `preserve` (default): keep each cast as written\n- `::`: write `CAST(x AS t)` as `x::t`\n- `cast`: write `x::t` as `CAST(x AS t)`\n\n```sql\n-- cast-style = \"cast\"\nSELECT a + b::INT AS total FROM t;\n-- becomes\nSELECT a + CAST(b AS INT) AS total FROM t;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#cast-style",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CastStyle"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "preserve"
         }
       },
       "additionalProperties": false,
@@ -1487,6 +1500,26 @@
           "description": "Remove it.",
           "type": "string",
           "const": "remove"
+        }
+      ]
+    },
+    "CastStyle": {
+      "title": "Cast spelling",
+      "oneOf": [
+        {
+          "description": "Keep each cast as written.",
+          "type": "string",
+          "const": "preserve"
+        },
+        {
+          "description": "Write every `CAST(x AS t)` as `x::t`.",
+          "type": "string",
+          "const": "::"
+        },
+        {
+          "description": "Write every `x::t` as `CAST(x AS t)`.",
+          "type": "string",
+          "const": "cast"
         }
       ]
     },
