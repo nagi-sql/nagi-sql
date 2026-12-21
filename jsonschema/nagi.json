@@ -1031,6 +1031,58 @@
             }
           ],
           "default": "preserve"
+        },
+        "inner-join": {
+          "title": "Inner join spelling",
+          "description": "`inner-join` writes every inner join in one spelling. PostgreSQL and Snowflake read a bare `JOIN` as `INNER JOIN`, so the meaning does not change. Outer, natural and cross joins are left alone.\n\n- `preserve` (default): keep each join as written\n- `explicit`: write every `JOIN` of an inner join as `INNER JOIN`\n- `omit`: write every `INNER JOIN` as `JOIN`\n\n```sql\n-- inner-join = \"explicit\"\nSELECT o.id FROM orders o JOIN users u ON u.id = o.user_id;\n-- becomes\nSELECT o.id FROM orders o INNER JOIN users u ON u.id = o.user_id;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#inner-join",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/InnerJoin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "preserve"
+        },
+        "table-alias-as": {
+          "title": "AS before table aliases",
+          "description": "`table-alias-as` writes `AS` before every table alias: the items of `FROM` and `JOIN`, the target of `UPDATE`, `DELETE` and `MERGE`, and the items of `UPDATE ... FROM`, `DELETE ... USING` and `MERGE ... USING`. `AS` before a table alias is optional noise in PostgreSQL and Snowflake, so the meaning does not change.\n\n- `preserve` (default): keep each alias as written\n- `always`: write `AS` before every table alias (an alias with a comment right before it, a `CREATE TRIGGER ... REFERENCING` name, and a Snowflake alias word that is refused after `AS` are left alone)\n\n```sql\n-- table-alias-as = \"always\"\nSELECT o.id FROM orders o;\n-- becomes\nSELECT o.id FROM orders AS o;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#table-alias-as",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AliasAs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "preserve"
+        },
+        "column-alias-as": {
+          "title": "AS before column aliases",
+          "description": "`column-alias-as` writes `AS` before every output column name of a `SELECT` list and of a `RETURNING` list. `AS` before an output column name is optional in PostgreSQL and Snowflake, so the meaning does not change.\n\n- `preserve` (default): keep each alias as written\n- `always`: write `AS` before every column alias\n\n```sql\n-- column-alias-as = \"always\"\nSELECT price * quantity total FROM order_lines;\n-- becomes\nSELECT price * quantity AS total FROM order_lines;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-alias-as",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/AliasAs"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "preserve"
+        },
+        "cross-join": {
+          "title": "Cross join spelling",
+          "description": "`cross-join` writes the items of a `FROM` list in one spelling when they are joined by nothing but a cross join. With only cross joins in the list, `a CROSS JOIN b` and `a, b` are the same product in PostgreSQL and Snowflake, so the meaning does not change. A list with any other join, with `LATERAL`, or with a comment between its items is left alone.\n\n- `preserve` (default): keep each list as written\n- `keyword`: write such a list with `CROSS JOIN`\n- `comma`: write such a list with commas\n\n```sql\n-- cross-join = \"keyword\"\nSELECT * FROM sizes, colors;\n-- becomes\nSELECT * FROM sizes CROSS JOIN colors;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#cross-join",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CrossJoin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "preserve"
         }
       },
       "additionalProperties": false,
@@ -1339,6 +1391,61 @@
           "description": "Write every `<>` as `!=`.",
           "type": "string",
           "const": "!="
+        }
+      ]
+    },
+    "InnerJoin": {
+      "title": "Inner join spelling",
+      "oneOf": [
+        {
+          "description": "Keep each join as written.",
+          "type": "string",
+          "const": "preserve"
+        },
+        {
+          "description": "Write every `JOIN` of an inner join as `INNER JOIN`.",
+          "type": "string",
+          "const": "explicit"
+        },
+        {
+          "description": "Write every `INNER JOIN` as `JOIN`.",
+          "type": "string",
+          "const": "omit"
+        }
+      ]
+    },
+    "AliasAs": {
+      "title": "AS before aliases",
+      "oneOf": [
+        {
+          "description": "Keep each alias as written.",
+          "type": "string",
+          "const": "preserve"
+        },
+        {
+          "description": "Write `AS` before every alias.",
+          "type": "string",
+          "const": "always"
+        }
+      ]
+    },
+    "CrossJoin": {
+      "title": "Cross join spelling",
+      "oneOf": [
+        {
+          "description": "Keep each list as written.",
+          "type": "string",
+          "const": "preserve"
+        },
+        {
+          "description": "Write the items of a list joined only by cross joins with `CROSS JOIN`.",
+          "type": "string",
+          "const": "keyword"
+        },
+        {
+          "description": "Write the items of a list joined only by cross joins with commas.",
+          "type": "string",
+          "const": "comma"
         }
       ]
     },
