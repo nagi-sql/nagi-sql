@@ -1083,6 +1083,32 @@
             }
           ],
           "default": "preserve"
+        },
+        "else-null": {
+          "title": "Remove ELSE NULL",
+          "description": "`else-null` removes an `ELSE NULL` from a CASE expression. A CASE expression without `ELSE` yields NULL when no branch matches, in PostgreSQL and Snowflake, so the meaning does not change. `ELSE (NULL)`, `ELSE NULL::INT`, a CASE statement of PL/pgSQL or Snowflake Scripting, and an `ELSE NULL` with a comment around it are left alone.\n\n- `preserve` (default): keep `ELSE NULL` as written\n- `remove`: remove `ELSE NULL`\n\n```sql\n-- else-null = \"remove\"\nSELECT CASE WHEN a > 0 THEN 'pos' ELSE NULL END FROM t;\n-- becomes\nSELECT CASE WHEN a > 0 THEN 'pos' END FROM t;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#else-null",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Removal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "preserve"
+        },
+        "self-alias": {
+          "title": "Remove an alias equal to the column name",
+          "description": "`self-alias` removes an output name that is the name the column has anyway: a select or `RETURNING` item that is a column reference whose alias equals the reference's last name. Names compare as the dialect stores them: PostgreSQL folds an unquoted name to lower case and Snowflake to upper case, and a quoted name stays as written, so `t.a AS a` loses `AS a` in both, `\"A\" AS a` only in Snowflake, and `\"a\" AS a` only in PostgreSQL. An expression other than a column reference and an alias with a comment around it are left alone.\n\n- `preserve` (default): keep such an alias as written\n- `remove`: remove such an alias\n\n```sql\n-- self-alias = \"remove\"\nSELECT t.a AS a, t.b AS c FROM t;\n-- becomes\nSELECT t.a, t.b AS c FROM t;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#self-alias",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/Removal"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "preserve"
         }
       },
       "additionalProperties": false,
@@ -1446,6 +1472,21 @@
           "description": "Write the items of a list joined only by cross joins with commas.",
           "type": "string",
           "const": "comma"
+        }
+      ]
+    },
+    "Removal": {
+      "title": "Removal",
+      "oneOf": [
+        {
+          "description": "Keep it as written.",
+          "type": "string",
+          "const": "preserve"
+        },
+        {
+          "description": "Remove it.",
+          "type": "string",
+          "const": "remove"
         }
       ]
     },
