@@ -1848,18 +1848,6 @@
     "CheckRules": {
       "type": "object",
       "properties": {
-        "ambiguous-type": {
-          "description": "Reports a value whose type nagi cannot decide: a parameter that is only tested with `IS NULL`, a `NULL` that fits several function overloads, or an operator whose untyped operands leave more than one candidate. The database cannot choose either, so add a cast. Because nagi's type inference may not see everything the database does, the level is configurable.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#ambiguous-type",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "error"
-        },
         "deferred": {
           "description": "Reports a name that code which may not run reads, when no SQL file defines it or an earlier statement dropped it: a PL/pgSQL routine's body, which PostgreSQL resolves only when the routine is called, and the statements of a branch or a loop body of a `DO` block that no test of the catalog guards (`IF EXISTS (SELECT ... FROM information_schema.columns ...)` and the like are not read). nagi does not know whether that code runs, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body that always run and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the four rules, or a table with `unknown-relation`, `unknown-column`, `dropped-relation` and `dropped-column`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-relation`, `check.deferred.unknown-column`, `check.deferred.dropped-relation` and `check.deferred.dropped-column`; `-- nagi: ignore check.deferred` suppresses all four.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
           "anyOf": [
@@ -2042,7 +2030,7 @@
           "default": "error"
         },
         "unknown-type": {
-          "description": "Reports a placeholder written without a number or a name (`?`, Snowflake's positional bind variable) whose type nothing in the statement decides. A `?` cannot be declared by `-- nagi: param`, which addresses a placeholder by its number or name, and it is not exported by `nagi lineage`, so an undecided type is otherwise invisible: write a cast (`?::TEXT`) or state the type in a trailing `-- nagi: type TEXT NOT NULL`. A `?` the statement types (a cast, a comparison with a column, a function argument, an assignment) is not reported. The statement still runs, so the level is a warning by default.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-type",
+          "description": "Reports a bind variable of a Snowflake source (`?`, `:name`) whose type nothing in the statement decides. Write an explicit cast to the type of the value (`:days::INTEGER`, `?::DATE`), declare a named one with `-- nagi: param :days INTEGER`, or state the type in a trailing `-- nagi: type DATE NOT NULL`. A bind variable the statement types (a cast, a comparison with a column, a function argument, an assignment) is not reported, and a named one is reported once in a statement. The statement still runs, so the level is a warning by default.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-type",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2081,6 +2069,20 @@
         },
         "ambiguous-column": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.ambiguous-column`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-column`.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error",
+          "deprecated": true
+        },
+        "ambiguous-type": {
+          "description": "Deprecated: no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
+          "deprecationMessage": "no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2288,7 +2290,8 @@
           "deprecated": true
         },
         "function-call-ambiguous": {
-          "description": "Deprecated: merged into `check.rules.ambiguous-type` in v0.2.0, together with `operator-ambiguous` and `parameter-type-undetermined`. The old name is read as the new one; write the new name.",
+          "description": "Deprecated: no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
+          "deprecationMessage": "no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2470,7 +2473,8 @@
           "deprecated": true
         },
         "operator-ambiguous": {
-          "description": "Deprecated: merged into `check.rules.ambiguous-type` in v0.2.0, together with `function-call-ambiguous` and `parameter-type-undetermined`. The old name is read as the new one; write the new name.",
+          "description": "Deprecated: no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
+          "deprecationMessage": "no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2509,7 +2513,8 @@
           "deprecated": true
         },
         "parameter-type-undetermined": {
-          "description": "Deprecated: merged into `check.rules.ambiguous-type` in v0.2.0, together with `operator-ambiguous` and `function-call-ambiguous`. The old name is read as the new one; write the new name.",
+          "description": "Deprecated: no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
+          "deprecationMessage": "no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
