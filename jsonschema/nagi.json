@@ -43,14 +43,14 @@
       "type": "object",
       "properties": {
         "members": {
+          "description": "Glob patterns of the member directories, relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./apps/*` is `apps/*`). A member is below this directory: a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./m/../m`), is a configuration error.",
           "type": "array",
           "items": {
             "type": "string",
             "not": {
               "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
             }
-          },
-          "description": "Glob patterns of the member directories, relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./apps/*` is `apps/*`). A member is below this directory: a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./m/../m`), is a configuration error."
+          }
         },
         "exclude": {
           "type": [
@@ -160,7 +160,7 @@
             },
             "parameter-style": {
               "title": "Parameter style",
-              "description": "The one bind-parameter placeholder style this PostgreSQL source's SQL uses: \"$1\", \":name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`\"$1\"`). Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+              "description": "The one bind-parameter placeholder style this PostgreSQL source's SQL uses: \"$1\", \":name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`\"$1\"`).",
               "allOf": [
                 {
                   "$ref": "#/definitions/PostgresParameterStyle"
@@ -246,36 +246,7 @@
             "include",
             "connection"
           ],
-          "x-tombi-table-keys-order": "schema",
-          "allOf": [
-            {
-              "if": {
-                "required": [
-                  "parameter-style"
-                ]
-              },
-              "then": {
-                "properties": {
-                  "lint": {
-                    "not": {
-                      "type": "object",
-                      "required": [
-                        "rules"
-                      ],
-                      "properties": {
-                        "rules": {
-                          "type": "object",
-                          "required": [
-                            "allowed-parameter-styles"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
+          "x-tombi-table-keys-order": "schema"
         },
         {
           "title": "Snowflake Source",
@@ -323,7 +294,7 @@
             },
             "parameter-style": {
               "title": "Parameter style",
-              "description": "The one bind-parameter placeholder style this Snowflake source's SQL uses: \"?\", \":1\" or \":name\" (Snowflake's bind variables), or \"%(name)s\" or \"%s\" (client-side placeholders). Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`[\"?\", \":name\", \":1\"]`). \"$1\", \"$name\", \"?1\" and \"@name\" are a configuration error: `$1`, `$2`, ... are the columns of the FROM source by position, `$name` is a session variable and `@name` a stage. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+              "description": "The one bind-parameter placeholder style this Snowflake source's SQL uses: \"?\", \":1\" or \":name\" (Snowflake's bind variables), or \"%(name)s\" or \"%s\" (client-side placeholders). Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the dialect's default (`[\"?\", \":name\", \":1\"]`). \"$1\", \"$name\", \"?1\" and \"@name\" are a configuration error: `$1`, `$2`, ... are the columns of the FROM source by position, `$name` is a session variable and `@name` a stage.",
               "allOf": [
                 {
                   "$ref": "#/definitions/SnowflakeParameterStyle"
@@ -409,36 +380,7 @@
             "include",
             "connection"
           ],
-          "x-tombi-table-keys-order": "schema",
-          "allOf": [
-            {
-              "if": {
-                "required": [
-                  "parameter-style"
-                ]
-              },
-              "then": {
-                "properties": {
-                  "lint": {
-                    "not": {
-                      "type": "object",
-                      "required": [
-                        "rules"
-                      ],
-                      "properties": {
-                        "rules": {
-                          "type": "object",
-                          "required": [
-                            "allowed-parameter-styles"
-                          ]
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          ]
+          "x-tombi-table-keys-order": "schema"
         }
       ],
       "allOf": [
@@ -634,7 +576,7 @@
     },
     "PostgresDatabaseConnectionValue": {
       "title": "PostgreSQL Connection Database",
-      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, `nagi check` and the\neditor use the variable's own name (`$NAME`) as the value, while\n`nagi lineage` reports `config.env-unset` (an error) and leaves the\nsource's lineage out.",
       "anyOf": [
         {
           "allOf": [
@@ -673,7 +615,7 @@
     },
     "PostgresSchemaConnectionValue": {
       "title": "PostgreSQL Connection Schema",
-      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, `nagi check` and the\neditor use the variable's own name (`$NAME`) as the value, while\n`nagi lineage` reports `config.env-unset` (an error) and leaves the\nsource's lineage out.",
       "anyOf": [
         {
           "allOf": [
@@ -706,7 +648,7 @@
     },
     "PostgresRoleConnectionValue": {
       "title": "PostgreSQL Connection Role",
-      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, `nagi check` and the\neditor use the variable's own name (`$NAME`) as the value, while\n`nagi lineage` reports `config.env-unset` (an error) and leaves the\nsource's lineage out.",
       "anyOf": [
         {
           "allOf": [
@@ -745,7 +687,7 @@
     },
     "SnowflakeDatabaseConnectionValue": {
       "title": "Snowflake Connection Database",
-      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, `nagi check` and the\neditor use the variable's own name (`$NAME`) as the value, while\n`nagi lineage` reports `config.env-unset` (an error) and leaves the\nsource's lineage out.",
       "anyOf": [
         {
           "allOf": [
@@ -776,7 +718,7 @@
     },
     "SnowflakeSchemaConnectionValue": {
       "title": "Snowflake Connection Schema",
-      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, `nagi check` and the\neditor use the variable's own name (`$NAME`) as the value, while\n`nagi lineage` reports `config.env-unset` (an error) and leaves the\nsource's lineage out.",
       "anyOf": [
         {
           "allOf": [
@@ -816,7 +758,7 @@
     },
     "SnowflakeRoleConnectionValue": {
       "title": "Snowflake Connection Role",
-      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, analysis\nof the source is skipped with an error.",
+      "description": "A literal string, or `{ env, default }` read from the environment when the\nsource is analyzed. When `env` is unset and `default` is omitted, `nagi check` and the\neditor use the variable's own name (`$NAME`) as the value, while\n`nagi lineage` reports `config.env-unset` (an error) and leaves the\nsource's lineage out.",
       "anyOf": [
         {
           "allOf": [
@@ -1021,7 +963,7 @@
         },
         "not-equal": {
           "title": "Not-equal operator spelling",
-          "description": "`not-equal` writes every not-equal operator in one spelling. PostgreSQL and Snowflake read `<>` and `!=` as the same operator, so the meaning does not change. Strings, quoted names and comments are left alone.\n\n- `preserve` (default): keep each operator as written\n- `<>`: write every `!=` as `<>`\n- `!=`: write every `<>` as `!=`\n\n```sql\n-- not-equal = \"<>\"\nSELECT id FROM orders WHERE status != 'done';\n-- becomes\nSELECT id FROM orders WHERE status <> 'done';\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#not-equal",
+          "description": "`not-equal` writes every not-equal operator in one spelling. PostgreSQL and Snowflake read `<>` and `!=` as the same operator, so the meaning does not change. Strings, quoted names and comments are left alone.\n\n- `preserve` (default): keep each operator as written\n- `<>`: write every `!=` as `<>`\n- `!=`: write every `<>` as `!=`\n\n```sql\n-- not-equal = \"<>\"\nSELECT id FROM orders WHERE status != 'done';\n-- becomes\nSELECT id FROM orders WHERE status <> 'done';\n```\n\nWith a value other than `preserve`, `nagi lint` and the editor also report each place this key would change, as the warning `format.not-equal` with a fix.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#not-equal",
           "anyOf": [
             {
               "$ref": "#/definitions/NotEqual"
@@ -1034,7 +976,7 @@
         },
         "inner-join": {
           "title": "Inner join spelling",
-          "description": "`inner-join` writes every inner join in one spelling. PostgreSQL and Snowflake read a bare `JOIN` as `INNER JOIN`, so the meaning does not change. Outer, natural and cross joins are left alone.\n\n- `preserve` (default): keep each join as written\n- `explicit`: write every `JOIN` of an inner join as `INNER JOIN`\n- `omit`: write every `INNER JOIN` as `JOIN`\n\n```sql\n-- inner-join = \"explicit\"\nSELECT o.id FROM orders o JOIN users u ON u.id = o.user_id;\n-- becomes\nSELECT o.id FROM orders o INNER JOIN users u ON u.id = o.user_id;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#inner-join",
+          "description": "`inner-join` writes every inner join in one spelling. PostgreSQL and Snowflake read a bare `JOIN` as `INNER JOIN`, so the meaning does not change. Outer, natural and cross joins are left alone.\n\n- `preserve` (default): keep each join as written\n- `explicit`: write every `JOIN` of an inner join as `INNER JOIN`\n- `omit`: write every `INNER JOIN` as `JOIN`\n\n```sql\n-- inner-join = \"explicit\"\nSELECT o.id FROM orders o JOIN users u ON u.id = o.user_id;\n-- becomes\nSELECT o.id FROM orders o INNER JOIN users u ON u.id = o.user_id;\n```\n\nWith a value other than `preserve`, `nagi lint` and the editor also report each place this key would change, as the warning `format.inner-join` with a fix.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#inner-join",
           "anyOf": [
             {
               "$ref": "#/definitions/InnerJoin"
@@ -1047,7 +989,7 @@
         },
         "table-alias-as": {
           "title": "AS before table aliases",
-          "description": "`table-alias-as` writes `AS` before every table alias: the items of `FROM` and `JOIN`, the target of `UPDATE`, `DELETE` and `MERGE`, and the items of `UPDATE ... FROM`, `DELETE ... USING` and `MERGE ... USING`. `AS` before a table alias is optional noise in PostgreSQL and Snowflake, so the meaning does not change.\n\n- `preserve` (default): keep each alias as written\n- `always`: write `AS` before every table alias (an alias with a comment right before it, a `CREATE TRIGGER ... REFERENCING` name, and a Snowflake alias word that is refused after `AS` are left alone)\n\n```sql\n-- table-alias-as = \"always\"\nSELECT o.id FROM orders o;\n-- becomes\nSELECT o.id FROM orders AS o;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#table-alias-as",
+          "description": "`table-alias-as` writes `AS` before every table alias: the items of `FROM` and `JOIN`, the target of `UPDATE`, `DELETE` and `MERGE`, and the items of `UPDATE ... FROM`, `DELETE ... USING` and `MERGE ... USING`. `AS` before a table alias is optional noise in PostgreSQL and Snowflake, so the meaning does not change.\n\n- `preserve` (default): keep each alias as written\n- `always`: write `AS` before every table alias (an alias with a comment right before it, a `CREATE TRIGGER ... REFERENCING` name, and a Snowflake alias word that is refused after `AS` are left alone)\n\n```sql\n-- table-alias-as = \"always\"\nSELECT o.id FROM orders o;\n-- becomes\nSELECT o.id FROM orders AS o;\n```\n\nWith a value other than `preserve`, `nagi lint` and the editor also report each place this key would change, as the warning `format.table-alias-as` with a fix.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#table-alias-as",
           "anyOf": [
             {
               "$ref": "#/definitions/AliasAs"
@@ -1060,7 +1002,7 @@
         },
         "column-alias-as": {
           "title": "AS before column aliases",
-          "description": "`column-alias-as` writes `AS` before every output column name of a `SELECT` list and of a `RETURNING` list. `AS` before an output column name is optional in PostgreSQL and Snowflake, so the meaning does not change.\n\n- `preserve` (default): keep each alias as written\n- `always`: write `AS` before every column alias\n\n```sql\n-- column-alias-as = \"always\"\nSELECT price * quantity total FROM order_lines;\n-- becomes\nSELECT price * quantity AS total FROM order_lines;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-alias-as",
+          "description": "`column-alias-as` writes `AS` before every output column name of a `SELECT` list and of a `RETURNING` list. `AS` before an output column name is optional in PostgreSQL and Snowflake, so the meaning does not change.\n\n- `preserve` (default): keep each alias as written\n- `always`: write `AS` before every column alias\n\n```sql\n-- column-alias-as = \"always\"\nSELECT price * quantity total FROM order_lines;\n-- becomes\nSELECT price * quantity AS total FROM order_lines;\n```\n\nWith a value other than `preserve`, `nagi lint` and the editor also report each place this key would change, as the warning `format.column-alias-as` with a fix.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-alias-as",
           "anyOf": [
             {
               "$ref": "#/definitions/AliasAs"
@@ -1073,7 +1015,7 @@
         },
         "cross-join": {
           "title": "Cross join spelling",
-          "description": "`cross-join` writes the items of a `FROM` list in one spelling when they are joined by nothing but a cross join. With only cross joins in the list, `a CROSS JOIN b` and `a, b` are the same product in PostgreSQL and Snowflake, so the meaning does not change. A list with any other join, with `LATERAL`, or with a comment between its items is left alone.\n\n- `preserve` (default): keep each list as written\n- `keyword`: write such a list with `CROSS JOIN`\n- `comma`: write such a list with commas\n\n```sql\n-- cross-join = \"keyword\"\nSELECT * FROM sizes, colors;\n-- becomes\nSELECT * FROM sizes CROSS JOIN colors;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#cross-join",
+          "description": "`cross-join` writes the items of a `FROM` list in one spelling when they are joined by nothing but a cross join. With only cross joins in the list, `a CROSS JOIN b` and `a, b` are the same product in PostgreSQL and Snowflake, so the meaning does not change. A list with any other join, with `LATERAL`, or with a comment between its items is left alone.\n\n- `preserve` (default): keep each list as written\n- `keyword`: write such a list with `CROSS JOIN`\n- `comma`: write such a list with commas\n\n```sql\n-- cross-join = \"keyword\"\nSELECT * FROM sizes, colors;\n-- becomes\nSELECT * FROM sizes CROSS JOIN colors;\n```\n\nWith a value other than `preserve`, `nagi lint` and the editor also report each place this key would change, as the warning `format.cross-join` with a fix.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#cross-join",
           "anyOf": [
             {
               "$ref": "#/definitions/CrossJoin"
@@ -1086,7 +1028,7 @@
         },
         "else-null": {
           "title": "Remove ELSE NULL",
-          "description": "`else-null` removes an `ELSE NULL` from a CASE expression. A CASE expression without `ELSE` yields NULL when no branch matches, in PostgreSQL and Snowflake, so the meaning does not change. `ELSE (NULL)`, `ELSE NULL::INT`, a CASE statement of PL/pgSQL or Snowflake Scripting, and an `ELSE NULL` with a comment around it are left alone.\n\n- `preserve` (default): keep `ELSE NULL` as written\n- `remove`: remove `ELSE NULL`\n\n```sql\n-- else-null = \"remove\"\nSELECT CASE WHEN a > 0 THEN 'pos' ELSE NULL END FROM t;\n-- becomes\nSELECT CASE WHEN a > 0 THEN 'pos' END FROM t;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#else-null",
+          "description": "`else-null` removes an `ELSE NULL` from a CASE expression. A CASE expression without `ELSE` yields NULL when no branch matches, in PostgreSQL and Snowflake, so the meaning does not change. `ELSE (NULL)`, `ELSE NULL::INT`, a CASE statement of PL/pgSQL or Snowflake Scripting, and an `ELSE NULL` with a comment around it are left alone.\n\n- `preserve` (default): keep `ELSE NULL` as written\n- `remove`: remove `ELSE NULL`\n\n```sql\n-- else-null = \"remove\"\nSELECT CASE WHEN a > 0 THEN 'pos' ELSE NULL END FROM t;\n-- becomes\nSELECT CASE WHEN a > 0 THEN 'pos' END FROM t;\n```\n\nWith a value other than `preserve`, `nagi lint` and the editor also report each place this key would change, as the warning `format.else-null` with a fix.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#else-null",
           "anyOf": [
             {
               "$ref": "#/definitions/Removal"
@@ -1099,7 +1041,7 @@
         },
         "self-alias": {
           "title": "Remove an alias equal to the column name",
-          "description": "`self-alias` removes an output name that is the name the column has anyway: a select or `RETURNING` item that is a column reference whose alias equals the reference's last name. Names compare as the dialect stores them: PostgreSQL folds an unquoted name to lower case and Snowflake to upper case, and a quoted name stays as written, so `t.a AS a` loses `AS a` in both, `\"A\" AS a` only in Snowflake, and `\"a\" AS a` only in PostgreSQL. An expression other than a column reference and an alias with a comment around it are left alone.\n\n- `preserve` (default): keep such an alias as written\n- `remove`: remove such an alias\n\n```sql\n-- self-alias = \"remove\"\nSELECT t.a AS a, t.b AS c FROM t;\n-- becomes\nSELECT t.a, t.b AS c FROM t;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#self-alias",
+          "description": "`self-alias` removes an output name that is the name the column has anyway: a select or `RETURNING` item that is a column reference whose alias equals the reference's last name. Names compare as the dialect stores them: PostgreSQL folds an unquoted name to lower case and Snowflake to upper case, and a quoted name stays as written, so `t.a AS a` loses `AS a` in both, `\"A\" AS a` only in Snowflake, and `\"a\" AS a` only in PostgreSQL. An expression other than a column reference and an alias with a comment around it are left alone.\n\n- `preserve` (default): keep such an alias as written\n- `remove`: remove such an alias\n\n```sql\n-- self-alias = \"remove\"\nSELECT t.a AS a, t.b AS c FROM t;\n-- becomes\nSELECT t.a, t.b AS c FROM t;\n```\n\nWith a value other than `preserve`, `nagi lint` and the editor also report each place this key would change, as the warning `format.self-alias` with a fix.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#self-alias",
           "anyOf": [
             {
               "$ref": "#/definitions/Removal"
@@ -1112,7 +1054,7 @@
         },
         "cast-style": {
           "title": "Cast spelling",
-          "description": "`cast-style` writes every cast in one spelling. PostgreSQL builds the same `TypeCast` node from `x::t` and `CAST(x AS t)`, and Snowflake documents `::` as alternative syntax for `CAST`, so the meaning does not change. `::` binds more tightly than every other operator (unary minus included), so an operand that is not a single term gets parentheses: `CAST(a + b AS INT)` becomes `(a + b)::INT`, and `a + b::INT` becomes `a + CAST(b AS INT)`. Left alone: a cast with a comment inside it, Snowflake `TRY_CAST` and `CAST(... RENAME FIELDS | ADD FIELDS)`, a PostgreSQL `CAST` written directly as an index element, a partition key or a `FROM` function, a cast that a bare alias follows, and, in Snowflake, every cast inside a select item without an alias (Snowflake names such a column after its text).\n\n- `preserve` (default): keep each cast as written\n- `::`: write `CAST(x AS t)` as `x::t`\n- `cast`: write `x::t` as `CAST(x AS t)`\n\n```sql\n-- cast-style = \"cast\"\nSELECT a + b::INT AS total FROM t;\n-- becomes\nSELECT a + CAST(b AS INT) AS total FROM t;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#cast-style",
+          "description": "`cast-style` writes every cast in one spelling. PostgreSQL builds the same `TypeCast` node from `x::t` and `CAST(x AS t)`, and Snowflake documents `::` as alternative syntax for `CAST`, so the meaning does not change. `::` binds more tightly than every other operator (unary minus included), so an operand that is not a single term gets parentheses: `CAST(a + b AS INT)` becomes `(a + b)::INT`, and `a + b::INT` becomes `a + CAST(b AS INT)`. Left alone: a cast with a comment inside it, Snowflake `TRY_CAST` and `CAST(... RENAME FIELDS | ADD FIELDS)`, a PostgreSQL `CAST` written directly as an index element, a partition key or a `FROM` function, a cast that a bare alias follows, and, in Snowflake, every cast inside a select item without an alias (Snowflake names such a column after its text).\n\n- `preserve` (default): keep each cast as written\n- `::`: write `CAST(x AS t)` as `x::t`\n- `cast`: write `x::t` as `CAST(x AS t)`\n\n```sql\n-- cast-style = \"cast\"\nSELECT a + b::INT AS total FROM t;\n-- becomes\nSELECT a + CAST(b AS INT) AS total FROM t;\n```\n\nWith a value other than `preserve`, `nagi lint` and the editor also report each place this key would change, as the warning `format.cast-style` with a fix.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#cast-style",
           "anyOf": [
             {
               "$ref": "#/definitions/CastStyle"
@@ -1602,6 +1544,7 @@
         "allowed-parameter-styles": {
           "title": "Allowed bind-parameter styles",
           "description": "Deprecated: moved to `parameter-style` in v0.2.0, and this key is ignored since v0.2.0; write `parameter-style` (a key of the source, or of the override entry) instead. nagi 0.1.1 read the list as the placeholder styles the source's SQL may use; the key is still accepted so that a 0.1.1 `nagi.toml` loads, but it has no effect, and `nagi` warns (`config.deprecated-setting`). A source with no `parameter-style` reads its dialect's default styles.",
+          "deprecationMessage": "moved to `parameter-style` in v0.2.0, and this key is ignored since v0.2.0; write `parameter-style` (a key of the source, or of the override entry) instead. nagi 0.1.1 read the list as the placeholder styles the source's SQL may use; the key is still accepted so that a 0.1.1 `nagi.toml` loads, but it has no effect, and `nagi` warns (`config.deprecated-setting`). A source with no `parameter-style` reads its dialect's default styles.",
           "deprecated": true,
           "anyOf": [
             {
@@ -1849,7 +1792,7 @@
       "type": "object",
       "properties": {
         "deferred": {
-          "description": "Reports a name that code which may not run reads, when no SQL file defines it or an earlier statement dropped it: a PL/pgSQL routine's body, which PostgreSQL resolves only when the routine is called, and the statements of a branch or a loop body of a `DO` block that no test of the catalog guards (`IF EXISTS (SELECT ... FROM information_schema.columns ...)` and the like are not read). nagi does not know whether that code runs, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body that always run and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the four rules, or a table with `unknown-relation`, `unknown-column`, `dropped-relation` and `dropped-column`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-relation`, `check.deferred.unknown-column`, `check.deferred.dropped-relation` and `check.deferred.dropped-column`; `-- nagi: ignore check.deferred` suppresses all four.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
+          "description": "Reports a name that code which may not run reads, when no SQL file defines it or an earlier statement dropped it: a PL/pgSQL routine's body, which PostgreSQL resolves only when the routine is called, and the statements of a branch or a loop body of a `DO` block that no test of the catalog guards (`IF EXISTS (SELECT ... FROM information_schema.columns ...)` and the like are not read). nagi does not know whether that code runs, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body that always run and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the seven rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-relation`, `check.deferred.unknown-column`, `check.deferred.unknown-function`, `check.deferred.type-mismatch`, `check.deferred.dropped-relation`, `check.deferred.dropped-column` and `check.deferred.variable-conflict` (a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs); `-- nagi: ignore check.deferred` suppresses all seven.\n\nA Snowflake source runs `unknown-relation` and `unknown-column` only, for a statement nagi does not model in full (a `JOIN` after a comma in `FROM`, a `NATURAL JOIN`, a column list on an alias, an output with neither an alias nor a column name, a statement the replay does not model, a table of another database): a name nagi cannot find there may exist, so it is a warning by default. It runs `unknown-function` for a call of a name that no builtin the Snowflake function reference lists and no SQL file defines: the reference may not list every name Snowflake accepts, so it is a warning by default too. Write those three in the table form; the other four are PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
           "anyOf": [
             {
               "$ref": "#/definitions/DeferredRules"
@@ -1934,6 +1877,7 @@
         },
         "nullable-parameter-comparison": {
           "description": "Deprecated: no longer needed since v0.2.0. This rule no longer reports anything, and the key is accepted only so that an existing nagi.toml keeps loading. A parameter whose every use compares it in the row filter (`WHERE email = :email`) is inferred NOT NULL, since passing NULL matches no row; write `:email::text IS NULL OR ...`, `IS NOT DISTINCT FROM` or `COALESCE` where NULL is meant to be accepted. Remove the key.",
+          "deprecationMessage": "no longer needed since v0.2.0. This rule no longer reports anything, and the key is accepted only so that an existing nagi.toml keeps loading. A parameter whose every use compares it in the row filter (`WHERE email = :email`) is inferred NOT NULL, since passing NULL matches no row; write `:email::text IS NULL OR ...`, `IS NOT DISTINCT FROM` or `COALESCE` where NULL is meant to be accepted. Remove the key.",
           "deprecated": true,
           "anyOf": [
             {
@@ -1958,7 +1902,7 @@
           "default": "warn"
         },
         "procedural": {
-          "description": "Reports what a procedural-language body (PL/pgSQL for now) assigns to a variable, reads into one with `INTO`, or reads as a condition, when PostgreSQL has to convert the value at run time. Write one level for both rules, or a table with `implicit-assignment-cast` and `condition-type-mismatch`; a rule the table leaves out keeps its default (`procedural.condition-type-mismatch = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\nprocedural = { implicit-assignment-cast = \"ignore\" }\n```\n\nThe diagnostics' codes are `check.procedural.implicit-assignment-cast` and `check.procedural.condition-type-mismatch`; `-- nagi: ignore check.procedural` suppresses both.\n\nA constant that the target type's input always rejects, such as `i integer := true`, is an error whatever this rule says.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#procedural",
+          "description": "Reports what a procedural-language body (PL/pgSQL or Snowflake Scripting) assigns to a variable, reads into one with `INTO`, or reads as a condition, when a conversion is required at run time. Write one level for both rules, or a table with `implicit-assignment-cast` and `condition-type-mismatch`; a rule the table leaves out keeps its default (`procedural.condition-type-mismatch = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\nprocedural = { implicit-assignment-cast = \"ignore\" }\n```\n\nThe diagnostics' codes are `check.procedural.implicit-assignment-cast` and `check.procedural.condition-type-mismatch`; `-- nagi: ignore check.procedural` suppresses both.\n\nA constant that the target type's input always rejects, such as `i integer := true`, is an error whatever this rule says.\n\nDialect: implicit-assignment-cast supports PostgreSQL and Snowflake Scripting; condition-type-mismatch and the combined level are PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#procedural",
           "anyOf": [
             {
               "$ref": "#/definitions/ProceduralRules"
@@ -2043,6 +1987,7 @@
         },
         "aggregate-function-context-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2056,6 +2001,7 @@
         },
         "alias-column-count-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2069,6 +2015,7 @@
         },
         "ambiguous-column": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.ambiguous-column`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-column`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.ambiguous-column`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-column`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2096,6 +2043,7 @@
         },
         "case-when-condition-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2109,6 +2057,7 @@
         },
         "cast-unresolved": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2122,6 +2071,7 @@
         },
         "check-constraint-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2135,6 +2085,7 @@
         },
         "collation-not-supported-by-type": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2148,6 +2099,7 @@
         },
         "column-default-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2161,6 +2113,7 @@
         },
         "common-value-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2174,6 +2127,7 @@
         },
         "comparison-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2187,6 +2141,7 @@
         },
         "cross-database-reference": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.cross-database-reference`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.cross-database-reference`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.cross-database-reference`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.cross-database-reference`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2200,6 +2155,7 @@
         },
         "default-not-allowed": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `parse.default-not-allowed`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore parse.default-not-allowed`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `parse.default-not-allowed`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore parse.default-not-allowed`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2213,6 +2169,7 @@
         },
         "dropped-table": {
           "description": "Deprecated: renamed to `check.rules.dropped-relation` in v0.2.0. The old name is read as the new one; write the new name.",
+          "deprecationMessage": "renamed to `check.rules.dropped-relation` in v0.2.0. The old name is read as the new one; write the new name.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2226,6 +2183,7 @@
         },
         "duplicate-alias": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.duplicate-name`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.duplicate-name`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.duplicate-name`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.duplicate-name`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2239,6 +2197,7 @@
         },
         "duplicate-column": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.duplicate-name`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.duplicate-name`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.duplicate-name`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.duplicate-name`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2252,6 +2211,7 @@
         },
         "function-argument-count-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-function-argument`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-function-argument`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-function-argument`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-function-argument`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2265,6 +2225,7 @@
         },
         "function-argument-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2278,6 +2239,7 @@
         },
         "function-argument-value-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-function-argument`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-function-argument`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-function-argument`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-function-argument`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2305,6 +2267,7 @@
         },
         "function-not-immutable-in-context": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2318,6 +2281,7 @@
         },
         "generated-column-write": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.generated-column-write`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.generated-column-write`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.generated-column-write`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.generated-column-write`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2331,6 +2295,7 @@
         },
         "group-by-ordinal-refers-to-aggregate-or-window": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-group-by`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-group-by`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-group-by`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-group-by`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2344,6 +2309,7 @@
         },
         "group-by-select-expression-not-grouped": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-group-by`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-group-by`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-group-by`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-group-by`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2357,6 +2323,7 @@
         },
         "identity-column-state": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2370,6 +2337,7 @@
         },
         "insert-assignment-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2383,6 +2351,7 @@
         },
         "insert-values-count-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2396,6 +2365,7 @@
         },
         "invalid-literal-value": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-literal-value`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-literal-value`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-literal-value`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-literal-value`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2409,6 +2379,7 @@
         },
         "invalid-relation-ddl": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2422,6 +2393,7 @@
         },
         "invalid-view-column-list": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2435,6 +2407,7 @@
         },
         "invalid-view-column-rename": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2448,6 +2421,7 @@
         },
         "join-predicate-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2461,6 +2435,7 @@
         },
         "locking-clause-not-allowed": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `parse.locking-clause-not-allowed`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore parse.locking-clause-not-allowed`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `parse.locking-clause-not-allowed`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore parse.locking-clause-not-allowed`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2488,6 +2463,7 @@
         },
         "operator-argument-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2501,6 +2477,7 @@
         },
         "parameter-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2528,6 +2505,7 @@
         },
         "recursive-query-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2541,6 +2519,7 @@
         },
         "scalar-subquery-column-count-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2554,6 +2533,7 @@
         },
         "set-operation-column-count-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2567,6 +2547,7 @@
         },
         "set-operation-order-by-expression": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `parse.set-operation-order-by-expression`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore parse.set-operation-order-by-expression`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `parse.set-operation-order-by-expression`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore parse.set-operation-order-by-expression`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2580,6 +2561,7 @@
         },
         "set-operation-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2593,6 +2575,7 @@
         },
         "type-hint-conflict": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.conflict`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.conflict`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `type-hint.conflict`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.conflict`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2606,6 +2589,7 @@
         },
         "type-hint-misplaced": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.misplaced`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.misplaced`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `type-hint.misplaced`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.misplaced`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2619,6 +2603,7 @@
         },
         "type-hint-override": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.override`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.override`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `type-hint.override`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.override`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2632,6 +2617,7 @@
         },
         "type-hint-redundant": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.redundant`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.redundant`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `type-hint.redundant`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.redundant`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2645,6 +2631,7 @@
         },
         "type-hint-unknown-type": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.unknown-type`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.unknown-type`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `type-hint.unknown-type`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.unknown-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2658,6 +2645,7 @@
         },
         "type-hint-unused": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `type-hint.unused`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.unused`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `type-hint.unused`, which is always a `warn` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore type-hint.unused`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2671,6 +2659,7 @@
         },
         "undefined-relation": {
           "description": "Deprecated: merged into `check.rules.unknown-relation` in v0.2.0, together with `unknown-table`. The old name is read as the new one; write the new name.",
+          "deprecationMessage": "merged into `check.rules.unknown-relation` in v0.2.0, together with `unknown-table`. The old name is read as the new one; write the new name.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2684,6 +2673,7 @@
         },
         "unknown-table": {
           "description": "Deprecated: renamed to `check.rules.unknown-relation` in v0.2.0. The old name is read as the new one; write the new name.",
+          "deprecationMessage": "renamed to `check.rules.unknown-relation` in v0.2.0. The old name is read as the new one; write the new name.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2697,6 +2687,7 @@
         },
         "unsupported-alter-action": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2710,6 +2701,7 @@
         },
         "update-assignment-type-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.type-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.type-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2723,6 +2715,7 @@
         },
         "update-set-column-count-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2736,6 +2729,7 @@
         },
         "values-order-by-aggregate": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2749,6 +2743,7 @@
         },
         "values-row-length-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.column-count-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.column-count-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2762,6 +2757,7 @@
         },
         "window-function-context-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2775,6 +2771,7 @@
         },
         "wrong-object-type": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.wrong-object-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.wrong-object-type`.",
+          "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.wrong-object-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.wrong-object-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2816,7 +2813,7 @@
       "minProperties": 1,
       "properties": {
         "implicit-assignment-cast": {
-          "description": "Reports a value of another type that a PL/pgSQL assignment (`:=`, a declaration's default, `INTO`) converts through an assignment cast or through text, such as `i integer := 1.5`, which rounds, or `b boolean := 1`. A widening cast that PostgreSQL applies implicitly, such as `integer` to `bigint`, and a string constant without a type are not reported.",
+          "description": "Reports a value of another type that a PL/pgSQL assignment (`:=`, a declaration's default, `INTO`, scalar `RETURN`) converts through an assignment cast or through text, such as `i integer := 1.5`, which rounds, or `b boolean := 1`. A widening cast that PostgreSQL applies implicitly, such as `integer` to `bigint`, and a string constant without a type are not reported. Snowflake Scripting uses the same rule for fixed declaration or inferred types, including implicit conversions and narrowing numeric precision or string length; a containing target range is a safe widening.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2850,7 +2847,7 @@
       "properties": {
         "include": {
           "title": "A list of migration files to include for DDL collection.",
-          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.\n\nA `.dsql` file cannot be listed: it declares and has no place in the order of the\nmigrations. A pattern that matches one is a configuration error\n(`config.dsql-in-migration`) and the file is not read as a migration; list it\nin the source's `include` instead.",
           "type": "array",
           "items": {
             "type": "string",
@@ -2918,7 +2915,7 @@
       "type": "object",
       "properties": {
         "output-files": {
-          "description": "The `.json` files that `nagi lineage` writes this source's document to,\neach relative to the `nagi.toml` that declares it. Every file gets the\nsame content, so clients in several languages can read one source's\nlineage. Each file at most once; empty (the default) writes no file. `nagi lineage` analyses only the sources that set this, so a source without it is not analysed (use `nagi check` for every source).",
+          "description": "The `.json` files that `nagi lineage` writes this source's document to,\neach relative to the `nagi.toml` that declares it. Every file gets the\nsame content, so clients in several languages can read one source's\nlineage. Several sources may list the same file: it is written once and\nholds every source that lists it. Each file at most once per source; empty (the default) writes no file. `nagi lineage` analyses only the sources that set this, so a source without it is not analysed (use `nagi check` for every source).",
           "type": "array",
           "items": {
             "type": "string",
@@ -2982,7 +2979,7 @@
         },
         "parameter-style": {
           "title": "Parameter style",
-          "description": "The one bind-parameter placeholder style the matching files use: \"$1\", \":name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+          "description": "The one bind-parameter placeholder style the matching files use: \"$1\", \":name\", \"%(name)s\" or \"%s\". Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's.",
           "allOf": [
             {
               "$ref": "#/definitions/PostgresParameterStyle"
@@ -3024,36 +3021,7 @@
       "required": [
         "include"
       ],
-      "x-tombi-table-keys-order": "schema",
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "parameter-style"
-            ]
-          },
-          "then": {
-            "properties": {
-              "lint": {
-                "not": {
-                  "type": "object",
-                  "required": [
-                    "rules"
-                  ],
-                  "properties": {
-                    "rules": {
-                      "type": "object",
-                      "required": [
-                        "allowed-parameter-styles"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ]
+      "x-tombi-table-keys-order": "schema"
     },
     "SnowflakeSourceLintConfig": {
       "anyOf": [
@@ -3094,6 +3062,7 @@
         "allowed-parameter-styles": {
           "title": "Allowed bind-parameter styles",
           "description": "Deprecated: moved to `parameter-style` in v0.2.0, and this key is ignored since v0.2.0; write `parameter-style` (a key of the source, or of the override entry) instead. nagi 0.1.1 read the list as the placeholder styles the source's SQL may use; the key is still accepted so that a 0.1.1 `nagi.toml` loads, but it has no effect, and `nagi` warns (`config.deprecated-setting`). A source with no `parameter-style` reads its dialect's default styles.",
+          "deprecationMessage": "moved to `parameter-style` in v0.2.0, and this key is ignored since v0.2.0; write `parameter-style` (a key of the source, or of the override entry) instead. nagi 0.1.1 read the list as the placeholder styles the source's SQL may use; the key is still accepted so that a 0.1.1 `nagi.toml` loads, but it has no effect, and `nagi` warns (`config.deprecated-setting`). A source with no `parameter-style` reads its dialect's default styles.",
           "deprecated": true,
           "anyOf": [
             {
@@ -3270,7 +3239,7 @@
         },
         "parameter-style": {
           "title": "Parameter style",
-          "description": "The one bind-parameter placeholder style the matching files use: \"?\", \":1\" or \":name\" (Snowflake's bind variables), or \"%(name)s\" or \"%s\" (client-side placeholders). Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's. \"$1\", \"$name\", \"?1\" and \"@name\" are a configuration error. Write either this or `lint.rules.allowed-parameter-styles`, not both.",
+          "description": "The one bind-parameter placeholder style the matching files use: \"?\", \":1\" or \":name\" (Snowflake's bind variables), or \"%(name)s\" or \"%s\" (client-side placeholders). Another style is a parse error (`parse.parameter-style-not-allowed`). Leave it out to use the source's. \"$1\", \"$name\", \"?1\" and \"@name\" are a configuration error.",
           "allOf": [
             {
               "$ref": "#/definitions/SnowflakeParameterStyle"
@@ -3312,36 +3281,7 @@
       "required": [
         "include"
       ],
-      "x-tombi-table-keys-order": "schema",
-      "allOf": [
-        {
-          "if": {
-            "required": [
-              "parameter-style"
-            ]
-          },
-          "then": {
-            "properties": {
-              "lint": {
-                "not": {
-                  "type": "object",
-                  "required": [
-                    "rules"
-                  ],
-                  "properties": {
-                    "rules": {
-                      "type": "object",
-                      "required": [
-                        "allowed-parameter-styles"
-                      ]
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      ]
+      "x-tombi-table-keys-order": "schema"
     },
     "Sources": {
       "title": "Mapping of Data Sources",
@@ -3618,10 +3558,10 @@
       "additionalProperties": false
     },
     "DeferredRules": {
-      "description": "One level for the four rules of `check.rules.deferred`, or a table of some of them.",
+      "description": "One level for the seven rules of `check.rules.deferred`, or a table of some of them.",
       "anyOf": [
         {
-          "description": "One level for `unknown-relation`, `unknown-column`, `dropped-relation` and `dropped-column`.",
+          "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`.",
           "allOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -3643,7 +3583,7 @@
       "minProperties": 1,
       "properties": {
         "unknown-relation": {
-          "description": "Reports a table, view or other relation that a statement in a branch or a loop body of a `DO` block reads and no SQL file defines. A routine's body is not reported: a caller may make a temporary table of the name before the call.",
+          "description": "Reports a table, view or other relation that a statement in a branch or a loop body of a `DO` block reads and no SQL file defines. A routine's body is not reported: a caller may make a temporary table of the name before the call. On a Snowflake source, a relation of a statement nagi does not model in full, or of another database.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -3655,7 +3595,31 @@
           "default": "warn"
         },
         "unknown-column": {
-          "description": "Reports a column of a known relation that a routine's body or a statement in a branch or a loop body of a `DO` block reads and the relation does not have.",
+          "description": "Reports a column of a known relation that a routine's body or a statement in a branch or a loop body of a `DO` block reads and the relation does not have. On a Snowflake source, a column of a statement whose columns nagi may scope otherwise than Snowflake does.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "unknown-function": {
+          "description": "Reports a function or procedure that a statement in a branch or a loop body of a `DO` block calls and no catalog has by that name. A routine's body is not reported: a body that calls a function the source does not read is not read.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "type-mismatch": {
+          "description": "Reports a value that a statement in a branch or a loop body of a `DO` block uses where PostgreSQL refuses its type (a comparison, an assignment, an operator or a call no overload accepts).",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -3680,6 +3644,18 @@
         },
         "dropped-column": {
           "description": "Reports a column that a routine's body reads after an earlier `ALTER TABLE ... DROP COLUMN` dropped it. A column that was added again is not reported.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "variable-conflict": {
+          "description": "Reports a name of a PL/pgSQL routine's body (a parameter or a declared variable) that is also a column of the same statement. With `plpgsql.variable_conflict = error`, the default, PostgreSQL refuses it as `column reference \"x\" is ambiguous` when the statement runs, not when the routine is created. Not reported with `#variable_conflict use_variable` or `use_column`, or when the name is qualified (`routine.x`, `block.x`, `table.x`).",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
