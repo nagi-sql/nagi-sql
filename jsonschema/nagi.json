@@ -952,6 +952,19 @@
           ],
           "default": "multiple"
         },
+        "column-select-lines": {
+          "title": "Lines of SELECT columns",
+          "description": "Sets how the column list of a `SELECT` and of a `RETURNING` is laid out.\n\n- `auto` (default): like any other list, the list keeps the input's one-line or multi-line form when there is no `line-width`, and breaks only when it does not fit `line-width`\n- `multiple`: one column per line when the list has two or more columns, even when it fits `line-width` and whatever the input was\n\n`multiple` applies to every `SELECT` (subqueries, `WITH`, each side of a `UNION`, the body of a view, with `DISTINCT`, `DISTINCT ON (...)` or Snowflake `TOP n`) and to the `RETURNING` of PostgreSQL. The statement gets the form it has when it does not fit `line-width`, so its other clauses take their own lines too. A single column (`SELECT 1`) stays on one line. `GROUP BY`, `ORDER BY`, `UPDATE ... SET`, function arguments and the column list of an `INSERT` do not break because of this key.\n\n```sql\n-- auto, with the input on one line\nSELECT id, name FROM users;\n\n-- multiple\nSELECT\n  id,\n  name\nFROM\n  users;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-select-lines",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ColumnSelectLines"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "auto"
+        },
         "assignment-alignment": {
           "title": "Align UPDATE ... SET assignments",
           "description": "When the assignments of an `UPDATE ... SET` (or of an `INSERT ... ON CONFLICT DO UPDATE SET`) are written one per line, every `=` is aligned to the same column.\nThe `=` is placed as far right as the longest target needs. Only the space before `=` changes. A value that spans several lines keeps its layout, and the alignment continues through it to the next assignment.\n\nA statement that fits on one line, a target with several columns (`(a, b) = ...`), `MERGE` and `ALTER ... SET` are not aligned. With `indent-style = \"tab\"`, only the indentation is tabs; the alignment is spaces.\n\nThe inlay hints of an `INSERT ... VALUES` list line up their `=` in the same way, in a monospace font.\n\n```sql\nUPDATE orders\nSET\n  status       = 'done',\n  total_amount = 10,\n  updated_at   = NOW()\nWHERE\n  id = 1;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#assignment-alignment",
@@ -1502,6 +1515,21 @@
           "description": "Follow the input or `line-width` like any other list.",
           "type": "string",
           "const": "auto"
+        }
+      ]
+    },
+    "ColumnSelectLines": {
+      "title": "Lines of SELECT columns",
+      "oneOf": [
+        {
+          "description": "Follow the input or `line-width` like any other list (default).",
+          "type": "string",
+          "const": "auto"
+        },
+        {
+          "description": "One column per line when the list has two or more, even when it fits `line-width`.",
+          "type": "string",
+          "const": "multiple"
         }
       ]
     },
