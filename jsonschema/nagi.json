@@ -1966,7 +1966,7 @@
           "default": "warn"
         },
         "unknown-column": {
-          "description": "Reports a reference to a column that does not exist in the tables in scope. A column that an earlier `DROP COLUMN` dropped is reported by `dropped-column` instead.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-column",
+          "description": "Reports a reference to a column that does not exist in the tables in scope. A column that an earlier `DROP COLUMN` dropped is reported by `dropped-column` instead. Such a name may still exist in the database the SQL runs on (defined outside the loaded files), so the level is a warning by default; write `\"error\"` to raise it for a source.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-column",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1975,10 +1975,10 @@
               "type": "null"
             }
           ],
-          "default": "error"
+          "default": "warn"
         },
         "unknown-function": {
-          "description": "Reports a call to a function that is not built in and not defined in the loaded SQL files.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-function",
+          "description": "Reports a call to a function that is not built in and not defined in the loaded SQL files. Such a name may still exist in the database the SQL runs on (defined outside the loaded files), so the level is a warning by default; write `\"error\"` to raise it for a source.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-function",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1987,10 +1987,10 @@
               "type": "null"
             }
           ],
-          "default": "error"
+          "default": "warn"
         },
         "unknown-relation": {
-          "description": "Reports a reference to a table, view or other relation that is not defined in any of the loaded SQL files, in `FROM`, `INSERT INTO`, `DROP` or `ALTER`. A relation that an earlier statement dropped is reported by `dropped-relation`.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-relation",
+          "description": "Reports a reference to a table, view or other relation that is not defined in any of the loaded SQL files, in `FROM`, `INSERT INTO`, `DROP` or `ALTER`. A relation that an earlier statement dropped is reported by `dropped-relation`. Such a name may still exist in the database the SQL runs on (defined outside the loaded files), so the level is a warning by default; write `\"error\"` to raise it for a source.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-relation",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1999,7 +1999,7 @@
               "type": "null"
             }
           ],
-          "default": "error"
+          "default": "warn"
         },
         "unknown-type": {
           "description": "Reports a bind variable of a Snowflake source (`?`, `:name`) whose type nothing in the statement decides. Write an explicit cast to the type of the value (`:days::INTEGER`, `?::DATE`), declare a named one with `-- nagi: param :days INTEGER`, or state the type in a trailing `-- nagi: type DATE NOT NULL`. A bind variable the statement types (a cast, a comparison with a column, a function argument, an assignment) is not reported, and a named one is reported once in a statement. The statement still runs, so the level is a warning by default.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-type",
@@ -2696,7 +2696,7 @@
               "type": "null"
             }
           ],
-          "default": "error",
+          "default": "warn",
           "deprecated": true
         },
         "unknown-table": {
@@ -2710,7 +2710,7 @@
               "type": "null"
             }
           ],
-          "default": "error",
+          "default": "warn",
           "deprecated": true
         },
         "unsupported-alter-action": {
