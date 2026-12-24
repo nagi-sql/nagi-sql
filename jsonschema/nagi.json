@@ -1965,6 +1965,18 @@
           ],
           "default": "warn"
         },
+        "undetermined-type": {
+          "description": "Reports an output column of a query whose type cannot be determined when no other diagnostic of the statement gives the cause, such as an unknown relation, column or function. Write an explicit cast on the column or the expression (`c::INTEGER`). Also reports a bind variable of a Snowflake source (`?`, `:name`) whose type nothing in the statement decides. Write an explicit cast to the type of the value (`:days::INTEGER`, `?::DATE`), declare a named one with `-- nagi: param :days INTEGER`, or state the type in a trailing `-- nagi: type DATE NOT NULL`. A bind variable the statement types (a cast, a comparison with a column, a function argument, an assignment) is not reported, and a named one is reported once in a statement. The database accepts the statement but nagi cannot determine the type, so the level is a warning by default.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#undetermined-type",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
         "unknown-column": {
           "description": "Reports a reference to a column that does not exist in the tables in scope. A column that an earlier `DROP COLUMN` dropped is reported by `dropped-column` instead.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-column",
           "anyOf": [
@@ -2000,18 +2012,6 @@
             }
           ],
           "default": "error"
-        },
-        "unknown-type": {
-          "description": "Reports a bind variable of a Snowflake source (`?`, `:name`) whose type nothing in the statement decides. Write an explicit cast to the type of the value (`:days::INTEGER`, `?::DATE`), declare a named one with `-- nagi: param :days INTEGER`, or state the type in a trailing `-- nagi: type DATE NOT NULL`. A bind variable the statement types (a cast, a comparison with a column, a function argument, an assignment) is not reported, and a named one is reported once in a statement. The statement still runs, so the level is a warning by default.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-type",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
         },
         "aggregate-function-context-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
@@ -2056,8 +2056,8 @@
           "deprecated": true
         },
         "ambiguous-type": {
-          "description": "Deprecated: no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
-          "deprecationMessage": "no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
+          "description": "Deprecated: no longer needed since v0.3.0. The diagnostics are now `semantic.ambiguous-overload` and `semantic.ambiguous-parameter-type` (one code, `check.ambiguous-type`, through v0.3.2), which are always an `error` and are not rules, so their level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-overload` or `-- nagi: ignore semantic.ambiguous-parameter-type`.",
+          "deprecationMessage": "no longer needed since v0.3.0. The diagnostics are now `semantic.ambiguous-overload` and `semantic.ambiguous-parameter-type` (one code, `check.ambiguous-type`, through v0.3.2), which are always an `error` and are not rules, so their level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-overload` or `-- nagi: ignore semantic.ambiguous-parameter-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2280,8 +2280,8 @@
           "deprecated": true
         },
         "function-call-ambiguous": {
-          "description": "Deprecated: no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
-          "deprecationMessage": "no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
+          "description": "Deprecated: no longer needed since v0.3.0. The diagnostics are now `semantic.ambiguous-overload` and `semantic.ambiguous-parameter-type` (one code, `check.ambiguous-type`, through v0.3.2), which are always an `error` and are not rules, so their level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-overload` or `-- nagi: ignore semantic.ambiguous-parameter-type`.",
+          "deprecationMessage": "no longer needed since v0.3.0. The diagnostics are now `semantic.ambiguous-overload` and `semantic.ambiguous-parameter-type` (one code, `check.ambiguous-type`, through v0.3.2), which are always an `error` and are not rules, so their level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-overload` or `-- nagi: ignore semantic.ambiguous-parameter-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2476,8 +2476,8 @@
           "deprecated": true
         },
         "operator-ambiguous": {
-          "description": "Deprecated: no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
-          "deprecationMessage": "no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
+          "description": "Deprecated: no longer needed since v0.3.0. The diagnostics are now `semantic.ambiguous-overload` and `semantic.ambiguous-parameter-type` (one code, `check.ambiguous-type`, through v0.3.2), which are always an `error` and are not rules, so their level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-overload` or `-- nagi: ignore semantic.ambiguous-parameter-type`.",
+          "deprecationMessage": "no longer needed since v0.3.0. The diagnostics are now `semantic.ambiguous-overload` and `semantic.ambiguous-parameter-type` (one code, `check.ambiguous-type`, through v0.3.2), which are always an `error` and are not rules, so their level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-overload` or `-- nagi: ignore semantic.ambiguous-parameter-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2518,8 +2518,8 @@
           "deprecated": true
         },
         "parameter-type-undetermined": {
-          "description": "Deprecated: no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
-          "deprecationMessage": "no longer needed since v0.3.0. The diagnostic is now `check.ambiguous-type`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore check.ambiguous-type`.",
+          "description": "Deprecated: no longer needed since v0.3.0. The diagnostics are now `semantic.ambiguous-overload` and `semantic.ambiguous-parameter-type` (one code, `check.ambiguous-type`, through v0.3.2), which are always an `error` and are not rules, so their level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-overload` or `-- nagi: ignore semantic.ambiguous-parameter-type`.",
+          "deprecationMessage": "no longer needed since v0.3.0. The diagnostics are now `semantic.ambiguous-overload` and `semantic.ambiguous-parameter-type` (one code, `check.ambiguous-type`, through v0.3.2), which are always an `error` and are not rules, so their level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.ambiguous-overload` or `-- nagi: ignore semantic.ambiguous-parameter-type`.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2711,6 +2711,20 @@
             }
           ],
           "default": "error",
+          "deprecated": true
+        },
+        "unknown-type": {
+          "description": "Deprecated: renamed to `check.rules.undetermined-type` in the release after v0.3.2. The old name is read as the new one; write the new name.",
+          "deprecationMessage": "renamed to `check.rules.undetermined-type` in the release after v0.3.2. The old name is read as the new one; write the new name.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn",
           "deprecated": true
         },
         "unsupported-alter-action": {
