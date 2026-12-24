@@ -2714,8 +2714,8 @@
           "deprecated": true
         },
         "unknown-type": {
-          "description": "Deprecated: renamed to `check.rules.undetermined-type` in the release after v0.3.2. The old name is read as the new one; write the new name.",
-          "deprecationMessage": "renamed to `check.rules.undetermined-type` in the release after v0.3.2. The old name is read as the new one; write the new name.",
+          "description": "Deprecated: renamed to `check.rules.undetermined-type` in v0.4.0. The old name is read as the new one; write the new name.",
+          "deprecationMessage": "renamed to `check.rules.undetermined-type` in v0.4.0. The old name is read as the new one; write the new name.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
