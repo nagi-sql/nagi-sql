@@ -24,7 +24,7 @@ Configure `nagi.toml` in your repository, then run `nagi` CLI or open in your Ed
 ```toml
 [sources.app]
 dialect = "PostgreSQL"
-include = ["sql/**/*.sql"]
+include = ["sql/queries/**/*.sql"]
 connection = { database = "app" }
 migration = {
   include = ["sql/migrations/**/*.sql"],
