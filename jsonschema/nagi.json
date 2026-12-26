@@ -1714,6 +1714,18 @@
             }
           ],
           "default": "warn"
+        },
+        "no-empty-identifier": {
+          "description": "Reports a name of no character (`\"\"`) where it is given: to a table, a column, a role, an alias, a CTE and the like. Snowflake accepts such a name, and it is most often a missing name or an unfilled template. Reading the name is not reported. PostgreSQL refuses `\"\"`, which is a syntax error there and not this rule's.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-empty-identifier",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
         }
       },
       "additionalProperties": false,
@@ -3237,6 +3249,18 @@
         },
         "no-null-comparison": {
           "description": "Reports `=`, `<>` or `!=` with the constant `NULL` on one side (`x = NULL`), which never yields true; write `IS NULL` or `IS NOT NULL`. The diagnostic carries a suggested rewrite. A cast `NULL` (`NULL::int`), `NULL = NULL`, a row value, `IN`, `= ANY` and assignments are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-null-comparison",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-empty-identifier": {
+          "description": "Reports a name of no character (`\"\"`) where it is given: to a table, a column, a role, an alias, a CTE and the like. Snowflake accepts such a name, and it is most often a missing name or an unfilled template. Reading the name is not reported. PostgreSQL refuses `\"\"`, which is a syntax error there and not this rule's.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-empty-identifier",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
