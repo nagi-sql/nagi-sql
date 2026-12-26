@@ -941,7 +941,7 @@
         },
         "column-definition-lines": {
           "title": "Lines of column definitions",
-          "description": "Sets how a list of column definitions is laid out: `CREATE TABLE` (also `CREATE TABLE ... PARTITION OF` and `OF type`), `CREATE FOREIGN TABLE`, the attributes of `CREATE TYPE ... AS (...)` and the columns a Snowflake `ADD COLUMN` adds (two or more).\n\n- `multiple` (default): one definition per line, even when the list fits `line-width` and whatever the input was\n- `auto`: like any other bracketed list, the list keeps the input's one-line or multi-line form when there is no `line-width`, and breaks only when it does not fit `line-width`\n\nLists of names only (`CREATE VIEW v (a, b)`, `INSERT INTO t (a, b)`), `UPDATE ... SET`, `VALUES`, function arguments, `IN (...)` and `SELECT` columns are not affected. This is not `column-alignment`, which only aligns a list that is already broken.\n\n```sql\n-- multiple\nCREATE TABLE a (\n  a INT,\n  b INT,\n  c INT\n);\n\n-- auto, with the input on one line\nCREATE TABLE a (a INT, b INT, c INT);\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-definition-lines",
+          "description": "Sets how a list of column definitions is laid out: `CREATE TABLE` (also `CREATE TABLE ... PARTITION OF` and `OF type`), `CREATE FOREIGN TABLE`, the attributes of `CREATE TYPE ... AS (...)` and the columns a Snowflake `ADD COLUMN` adds.\n\n- `always` (default): one definition per line, even for a single one, even when the list fits `line-width` and whatever the input was\n- `auto`: like any other bracketed list, the list keeps the input's one-line or multi-line form when there is no `line-width`, and breaks only when it does not fit `line-width`\n\nA Snowflake `ADD COLUMN` that adds one column has no list and stays on one line. Lists of names only (`CREATE VIEW v (a, b)`, `INSERT INTO t (a, b)`), `UPDATE ... SET`, `VALUES`, function arguments, `IN (...)` and `SELECT` columns are not affected. This is not `column-alignment`, which only aligns a list that is already broken.\n\n```sql\n-- always\nCREATE TABLE a (\n  a INT,\n  b INT,\n  c INT\n);\n\n-- auto, with the input on one line\nCREATE TABLE a (a INT, b INT, c INT);\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-definition-lines",
           "anyOf": [
             {
               "$ref": "#/definitions/ColumnDefinitionLines"
@@ -950,11 +950,11 @@
               "type": "null"
             }
           ],
-          "default": "multiple"
+          "default": "always"
         },
         "column-select-lines": {
           "title": "Lines of SELECT columns",
-          "description": "Sets how the column list of a `SELECT` and of a `RETURNING` is laid out.\n\n- `auto` (default): like any other list, the list keeps the input's one-line or multi-line form when there is no `line-width`, and breaks only when it does not fit `line-width`\n- `multiple`: one column per line when the list has two or more columns, even when it fits `line-width` and whatever the input was\n\n`multiple` applies to every `SELECT` (subqueries, `WITH`, each side of a `UNION`, the body of a view, with `DISTINCT`, `DISTINCT ON (...)` or Snowflake `TOP n`) and to the `RETURNING` of PostgreSQL. The statement gets the form it has when it does not fit `line-width`, so its other clauses take their own lines too. A single column (`SELECT 1`) stays on one line. `GROUP BY`, `ORDER BY`, `UPDATE ... SET`, function arguments and the column list of an `INSERT` do not break because of this key.\n\n```sql\n-- auto, with the input on one line\nSELECT id, name FROM users;\n\n-- multiple\nSELECT\n  id,\n  name\nFROM\n  users;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-select-lines",
+          "description": "Sets how the column list of a `SELECT` and of a `RETURNING` is laid out.\n\n- `auto` (default): like any other list, the list keeps the input's one-line or multi-line form when there is no `line-width`, and breaks only when it does not fit `line-width`\n- `always`: one column per line, even for a single column, even when it fits `line-width` and whatever the input was\n\n`always` applies to every `SELECT` (subqueries, `WITH`, each side of a `UNION`, the body of a view, with `DISTINCT`, `DISTINCT ON (...)` or Snowflake `TOP n`) and to the `RETURNING` of PostgreSQL. The statement gets the form it has when it does not fit `line-width`, so its other clauses take their own lines too. `GROUP BY`, `ORDER BY`, `UPDATE ... SET`, function arguments and the column list of an `INSERT` do not break because of this key.\n\n```sql\n-- auto, with the input on one line\nSELECT id, name FROM users;\n\n-- always\nSELECT\n  id,\n  name\nFROM\n  users;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-select-lines",
           "anyOf": [
             {
               "$ref": "#/definitions/ColumnSelectLines"
@@ -1507,14 +1507,21 @@
       "title": "Lines of column definitions",
       "oneOf": [
         {
-          "description": "One definition per line, even when the list fits `line-width` (default).",
+          "description": "One definition per line, even for a single one and even when the list fits `line-width` (default).",
           "type": "string",
-          "const": "multiple"
+          "const": "always"
         },
         {
           "description": "Follow the input or `line-width` like any other list.",
           "type": "string",
           "const": "auto"
+        },
+        {
+          "description": "Deprecated: renamed to `always` after v0.4.0. `multiple` is read as `always` and gives a `config.deprecated-setting` warning; write `always` instead.",
+          "deprecationMessage": "renamed to `always` after v0.4.0. `multiple` is read as `always` and gives a `config.deprecated-setting` warning; write `always` instead.",
+          "deprecated": true,
+          "type": "string",
+          "const": "multiple"
         }
       ]
     },
@@ -1527,7 +1534,14 @@
           "const": "auto"
         },
         {
-          "description": "One column per line when the list has two or more, even when it fits `line-width`.",
+          "description": "One column per line, even for a single one and even when it fits `line-width`.",
+          "type": "string",
+          "const": "always"
+        },
+        {
+          "description": "Deprecated: renamed to `always` after v0.4.0. `multiple` is read as `always` and gives a `config.deprecated-setting` warning; write `always` instead.",
+          "deprecationMessage": "renamed to `always` after v0.4.0. `multiple` is read as `always` and gives a `config.deprecated-setting` warning; write `always` instead.",
+          "deprecated": true,
           "type": "string",
           "const": "multiple"
         }
