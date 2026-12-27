@@ -1090,6 +1090,19 @@
             }
           ],
           "default": "preserve"
+        },
+        "table-path-quoting": {
+          "title": "Table path quoting",
+          "description": "`table-path-quoting` writes one pair of backticks around a whole BigQuery table path. It has no effect in the other dialects. A quoted path gives no implicit alias and never reads an array of another item, so a table of `FROM`, `UPDATE`, `DELETE` or `MERGE` without a written alias, and a path that may start with the name of a row (`FROM d.t AS t, t.arr AS x`), are left alone. So are a name of one part, a path with `INFORMATION_SCHEMA`, and a path with a comment inside.\n\n- `preserve` (default): keep each path as written\n- `whole`: write one pair of backticks around the whole path\n\n```sql\n-- table-path-quoting = \"whole\"\nSELECT o.id FROM `my-project`.sales.orders AS o;\n-- becomes\nSELECT o.id FROM `my-project.sales.orders` AS o;\n```\n\nWith a value other than `preserve`, `nagi lint` and the editor also report each place this key would change, as the warning `format.table-path-quoting` with a fix.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#table-path-quoting",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TablePathQuoting"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "preserve"
         }
       },
       "additionalProperties": false,
@@ -1488,6 +1501,21 @@
           "description": "Write every `x::t` as `CAST(x AS t)`.",
           "type": "string",
           "const": "cast"
+        }
+      ]
+    },
+    "TablePathQuoting": {
+      "title": "Table path quoting",
+      "oneOf": [
+        {
+          "description": "Keep each path as written.",
+          "type": "string",
+          "const": "preserve"
+        },
+        {
+          "description": "Write one pair of backticks around the whole path.",
+          "type": "string",
+          "const": "whole"
         }
       ]
     },
