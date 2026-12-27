@@ -917,6 +917,19 @@
             }
           ]
         },
+        "trailing-comment-spaces": {
+          "title": "Spaces before a trailing comment",
+          "description": "Sets how many spaces go in front of a `--` comment that follows code on its line, whatever the input had there.\nA `--` comment on a line of its own, `#` comments and block comments (`/* ... */`) are not affected. The spaces count toward `line-width`.\n\n```sql\n-- trailing-comment-spaces = 1 (default)\nSELECT\n  id, -- key\n  name -- label\nFROM\n  users;\n\n-- trailing-comment-spaces = 2\nSELECT\n  id,  -- key\n  name  -- label\nFROM\n  users;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#trailing-comment-spaces",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TrailingCommentSpaces"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 1
+        },
         "trailing-comma": {
           "title": "Trailing comma policy",
           "description": "`trailing-comma` applies one policy to every place the dialect allows a trailing comma. Today that is only the Snowflake `SELECT` column list. Comments between the last column and `FROM` are left alone in every mode.\n\n- `preserve`: keep the input as written\n- `remove`: always drop the trailing comma\n- `multiline`: add it when the list is broken across lines, omit it on one line\n- `magic` (default): if the input has a trailing comma, keep the list broken; never add one\n\nDialect: Snowflake only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#trailing-comma",
@@ -1477,6 +1490,13 @@
           "const": "cast"
         }
       ]
+    },
+    "TrailingCommentSpaces": {
+      "description": "The number of spaces in front of a trailing `--` comment.",
+      "type": "integer",
+      "format": "uint8",
+      "minimum": 1,
+      "maximum": 255
     },
     "TrailingComma": {
       "title": "Trailing comma policy",
