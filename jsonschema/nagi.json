@@ -3656,7 +3656,7 @@
       "additionalProperties": false
     },
     "DeferredRules": {
-      "description": "One level for the seven rules of `check.rules.deferred`, or a table of some of them.",
+      "description": "One level for the eight rules of `check.rules.deferred`, or a table of some of them.",
       "anyOf": [
         {
           "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`.",
