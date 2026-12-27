@@ -3100,6 +3100,15 @@
             }
           ]
         },
+        "timeline": {
+          "title": "Timeline",
+          "description": "A migration file: the matching query files are checked against the schema as it is right after that file is applied, its own changes included. The path is written from the directory of this `nagi.toml` and has no glob. A file's `--! nagi: timeline` goes before it, the last matching entry wins, and the migration files the patterns also match are not changed by it. A path that `migration.include` does not select is a warning (`config.timeline-no-match`). A path that is absolute or climbs above the source root is a configuration error.",
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+          }
+        },
         "format": {
           "anyOf": [
             {
@@ -3371,6 +3380,15 @@
               "$ref": "#/definitions/SnowflakeParameterStyle"
             }
           ]
+        },
+        "timeline": {
+          "title": "Timeline",
+          "description": "A migration file: the matching query files are checked against the schema as it is right after that file is applied, its own changes included. The path is written from the directory of this `nagi.toml` and has no glob. A file's `--! nagi: timeline` goes before it, the last matching entry wins, and the migration files the patterns also match are not changed by it. A path that `migration.include` does not select is a warning (`config.timeline-no-match`). A path that is absolute or climbs above the source root is a configuration error.",
+          "type": "string",
+          "minLength": 1,
+          "not": {
+            "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+          }
         },
         "format": {
           "anyOf": [
