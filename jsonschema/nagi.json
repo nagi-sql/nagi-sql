@@ -1866,7 +1866,7 @@
       "type": "object",
       "properties": {
         "deferred": {
-          "description": "Reports a name that code which may not run reads, when no SQL file defines it or an earlier statement dropped it: a PL/pgSQL routine's body, which PostgreSQL resolves only when the routine is called, and the statements of a branch or a loop body of a `DO` block that no test of the catalog guards (`IF EXISTS (SELECT ... FROM information_schema.columns ...)` and the like are not read). nagi does not know whether that code runs, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body that always run and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the seven rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-relation`, `check.deferred.unknown-column`, `check.deferred.unknown-function`, `check.deferred.type-mismatch`, `check.deferred.dropped-relation`, `check.deferred.dropped-column` and `check.deferred.variable-conflict` (a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs); `-- nagi: ignore check.deferred` suppresses all seven.\n\nA Snowflake source runs `unknown-relation` and `unknown-column` only, for a statement nagi does not model in full (a `JOIN` after a comma in `FROM`, a `NATURAL JOIN`, a column list on an alias, an output with neither an alias nor a column name, a statement the replay does not model, a table of another database): a name nagi cannot find there may exist, so it is a warning by default. It runs `unknown-function` for a call of a name that no builtin the Snowflake function reference lists and no SQL file defines: the reference may not list every name Snowflake accepts, so it is a warning by default too. Write those three in the table form; the other four are PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
+          "description": "Reports a name that code which may not run reads, when no SQL file defines it or an earlier statement dropped it: a PL/pgSQL routine's body, which PostgreSQL resolves only when the routine is called, and the statements of a branch or a loop body of a `DO` block that no test of the catalog guards (`IF EXISTS (SELECT ... FROM information_schema.columns ...)` and the like are not read). nagi does not know whether that code runs, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body that always run and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the eight rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-relation`, `check.deferred.unknown-column`, `check.deferred.unknown-function`, `check.deferred.unknown-type` (a type the body casts to, which the SQL files create or drop after the routine), `check.deferred.type-mismatch`, `check.deferred.dropped-relation`, `check.deferred.dropped-column` and `check.deferred.variable-conflict` (a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs); `-- nagi: ignore check.deferred` suppresses all eight.\n\nA Snowflake source runs `unknown-relation` and `unknown-column` only, for a statement nagi does not model in full (a `JOIN` after a comma in `FROM`, a `NATURAL JOIN`, a column list on an alias, an output with neither an alias nor a column name, a statement the replay does not model, a table of another database): a name nagi cannot find there may exist, so it is a warning by default. It runs `unknown-function` for a call of a name that no builtin the Snowflake function reference lists and no SQL file defines: the reference may not list every name Snowflake accepts, so it is a warning by default too. Write those three in the table form; the other five are PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
           "anyOf": [
             {
               "$ref": "#/definitions/DeferredRules"
@@ -2049,6 +2049,18 @@
         },
         "unknown-relation": {
           "description": "Reports a reference to a table, view or other relation that is not defined in any of the loaded SQL files, in `FROM`, `INSERT INTO`, `DROP` or `ALTER`. A relation that an earlier statement dropped is reported by `dropped-relation`.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-relation",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "error"
+        },
+        "unknown-type": {
+          "description": "Reports a type name that no type has: not a built-in type of the dialect, not a type a loaded SQL file creates (`CREATE TYPE`, `CREATE DOMAIN`, the row type of a table or view) and not a type of a `.dsql` file, wherever a type is written: a cast, a column, a routine's argument or result, a domain, a variable of a PL/pgSQL body, `DROP TYPE`. The database refuses the statement (`type \"x\" does not exist`). A type that exists but that nagi cannot determine is reported by `undetermined-type`. Through v0.4.0 this diagnostic was `semantic.unknown-type`, whose level could not be set, and the key `unknown-type` was an old name of `undetermined-type`; to set the level of that rule, write `undetermined-type`.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-type",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2757,20 +2769,6 @@
             }
           ],
           "default": "error",
-          "deprecated": true
-        },
-        "unknown-type": {
-          "description": "Deprecated: renamed to `check.rules.undetermined-type` in v0.4.0. The old name is read as the new one; write the new name.",
-          "deprecationMessage": "renamed to `check.rules.undetermined-type` in v0.4.0. The old name is read as the new one; write the new name.",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn",
           "deprecated": true
         },
         "unsupported-alter-action": {
@@ -3658,7 +3656,7 @@
       "additionalProperties": false
     },
     "DeferredRules": {
-      "description": "One level for the seven rules of `check.rules.deferred`, or a table of some of them.",
+      "description": "One level for the eight rules of `check.rules.deferred`, or a table of some of them.",
       "anyOf": [
         {
           "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`.",
@@ -3708,6 +3706,18 @@
         },
         "unknown-function": {
           "description": "Reports a function or procedure that a statement in a branch or a loop body of a `DO` block calls and no catalog has by that name. A routine's body is not reported: a body that calls a function the source does not read is not read.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "unknown-type": {
+          "description": "Reports a type name in a cast of a PL/pgSQL routine's body (`x::mood`, `CAST(x AS mood)`) when the SQL files create, drop or rename the type after the routine: some calls find it and some do not. PostgreSQL looks the name up when the statement runs, not when the routine is created. A type no SQL file creates is `unknown-type` of `check.rules`, an error by default.\n\nDialect: PostgreSQL only.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
