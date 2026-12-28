@@ -919,7 +919,7 @@
         },
         "trailing-comment-spaces": {
           "title": "Spaces before a trailing comment",
-          "description": "Sets how many spaces go in front of a `--` comment that follows code on its line, whatever the input had there.\nA `--` comment on a line of its own, `#` comments and block comments (`/* ... */`) are not affected. The spaces count toward `line-width`.\n\n```sql\n-- trailing-comment-spaces = 1 (default)\nSELECT\n  id, -- key\n  name -- label\nFROM\n  users;\n\n-- trailing-comment-spaces = 2\nSELECT\n  id,  -- key\n  name  -- label\nFROM\n  users;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#trailing-comment-spaces",
+          "description": "Sets how many spaces go in front of a line comment (`--`, and `#` in MySQL and BigQuery) that follows code on its line, whatever the input had there.\nA comment on a line of its own and block comments (`/* ... */`) are not affected. The spaces count toward `line-width`.\n\n```sql\n-- trailing-comment-spaces = 1 (default)\nSELECT\n  id, -- key\n  name -- label\nFROM\n  users;\n\n-- trailing-comment-spaces = 2\nSELECT\n  id,  -- key\n  name  -- label\nFROM\n  users;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#trailing-comment-spaces",
           "anyOf": [
             {
               "$ref": "#/definitions/TrailingCommentSpaces"
