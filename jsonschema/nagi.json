@@ -1766,7 +1766,7 @@
           "default": "ignore"
         },
         "no-null-comparison": {
-          "description": "Reports `=`, `<>` or `!=` with the constant `NULL` on one side (`x = NULL`), which never yields true; write `IS NULL` or `IS NOT NULL`. The diagnostic carries a suggested rewrite. A cast `NULL` (`NULL::int`), `NULL = NULL`, a row value, `IN`, `= ANY` and assignments are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-null-comparison",
+          "description": "Reports `=`, `<>` or `!=` with the constant `NULL` on one side (`x = NULL`), which never yields true; write `IS NULL` or `IS NOT NULL`. The diagnostic carries a suggested rewrite. `NOT IN` with the constant `NULL` in its list (`x NOT IN (1, NULL)`), which never yields true either, is reported without one. A cast `NULL` (`NULL::int`), `NULL = NULL`, a row value, `= ANY` and assignments are not reported. `x < NULL` and the like, a bare `NULL` in the list of `IN` and `CASE x WHEN NULL` are reported without a rewrite.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-null-comparison",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1779,6 +1779,78 @@
         },
         "no-empty-identifier": {
           "description": "Reports a name of no character (`\"\"`) where it is given: to a table, a column, a role, an alias, a CTE and the like. Snowflake accepts such a name, and it is most often a missing name or an unfilled template. Reading the name is not reported. PostgreSQL refuses `\"\"`, which is a syntax error there and not this rule's.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-empty-identifier",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-constant-condition": {
+          "description": "Reports conditions on one column that cancel each other out, so the result does not depend on the row: `s = 'a' AND s = 'b'` and `q > 10 AND q < 5` never match, `s <> 'a' OR s <> 'b'` matches every row where the column is not null, and the lower bound of `q BETWEEN 100 AND 1` is greater than the upper one. Only comparisons of a column with constants are read. `1 = 1` and `TRUE` are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-constant-condition",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-self-comparison": {
+          "description": "Reports a column compared with itself (`x = x`, `x <> x`, `ON u.id = u.id`), which only says whether it is null. An assignment (`SET x = x`) is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-self-comparison",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-unreachable-case-branch": {
+          "description": "Reports a `WHEN` that an earlier `WHEN` of the same `CASE` always takes first: the same condition or value written twice, or `WHEN q > 100` after `WHEN q > 10`. A condition that calls a function or holds a parameter is not compared.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-unreachable-case-branch",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-condition-in-count": {
+          "description": "Reports `COUNT(s = 'paid')` and `COUNT(CASE WHEN ... THEN 1 ELSE 0 END)`. `COUNT` skips only null, so both count the rows that do not meet the condition too; write `COUNT(CASE WHEN ... THEN 1 END)`. `COUNT(DISTINCT ...)` is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-condition-in-count",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-aggregate-in-exists": {
+          "description": "Reports `EXISTS (SELECT COUNT(*) ...)` (`SUM`, `AVG`, `MIN` and `MAX` too). A query with an aggregate and no `GROUP BY` always returns one row, so `EXISTS` is always true. A query with `GROUP BY`, `HAVING`, a set operation or a row limit is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-aggregate-in-exists",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "last-value-requires-frame": {
+          "description": "PostgreSQL only: reports `LAST_VALUE(...) OVER (... ORDER BY ...)` without a frame clause. The default frame ends at the current row, so the result is the value of the current row and not of the last row of the partition. No other dialect's source reports it.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#last-value-requires-frame",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1893,6 +1965,18 @@
     "CheckRules": {
       "type": "object",
       "properties": {
+        "date-only-upper-bound": {
+          "description": "Reports `created_at BETWEEN '2026-01-01' AND '2026-01-31'` where `created_at` is a table column with a time of day. The upper bound is 00:00:00 of the date, so the rest of that day is left out; compare with `>=` and with `<` the next day. A `date` column and a bound with a time are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#date-only-upper-bound",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
         "deferred": {
           "description": "Reports a name that code which may not run reads, when no SQL file defines it or an earlier statement dropped it: a PL/pgSQL routine's body, which PostgreSQL resolves only when the routine is called, and the statements of a branch or a loop body of a `DO` block that no test of the catalog guards (`IF EXISTS (SELECT ... FROM information_schema.columns ...)` and the like are not read). nagi does not know whether that code runs, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body that always run and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the eight rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-relation`, `check.deferred.unknown-column`, `check.deferred.unknown-function`, `check.deferred.unknown-type` (a type the body casts to, which the SQL files create or drop after the routine), `check.deferred.type-mismatch`, `check.deferred.dropped-relation`, `check.deferred.dropped-column` and `check.deferred.variable-conflict` (a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs); `-- nagi: ignore check.deferred` suppresses all eight.\n\nA Snowflake source runs `unknown-relation` and `unknown-column` only, for a statement nagi does not model in full (a `JOIN` after a comma in `FROM`, a `NATURAL JOIN`, a column list on an alias, an output with neither an alias nor a column name, a statement the replay does not model, a table of another database): a name nagi cannot find there may exist, so it is a warning by default. It runs `unknown-function` for a call of a name that no builtin the Snowflake function reference lists and no SQL file defines: the reference may not list every name Snowflake accepts, so it is a warning by default too. Write those three in the table form; the other five are PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
           "anyOf": [
@@ -1941,6 +2025,18 @@
           ],
           "default": "error"
         },
+        "implicit-outer-reference": {
+          "description": "Reports `customer_id IN (SELECT customer_id FROM customers)` where `customers` has no `customer_id`: the subquery reads the column of the enclosing query, so every row where it is not null matches. A name with a qualifier is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#implicit-outer-reference",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
         "index-defeating-cast": {
           "description": "Reports a comparison or join whose implicit cast lands on the indexed column, so PostgreSQL cannot use the index. Here `integer` is compared with `numeric`: the column is converted, not the other side. Cast the other side, or give both columns the same type.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#index-defeating-cast",
           "anyOf": [
@@ -1977,10 +2073,46 @@
           ],
           "default": "warn"
         },
+        "lossy-integer-division": {
+          "description": "Reports a division of integers where the fraction is wanted: `COUNT(...) / COUNT(...)` and `ROUND(a / b, 2)` of integers. Cast one side to `numeric`. Any other division of integers is not reported.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#lossy-integer-division",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "nullable-not-in": {
+          "description": "Reports `id NOT IN (SELECT customer_id FROM orders)` where `customer_id` can be null: one null makes `NOT IN` match no row. Not reported when a condition of the subquery reads the column, or when the column is of a view, a CTE or a subquery. Use `NOT EXISTS`, or filter the nulls out. Off by default.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#nullable-not-in",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
+        },
         "nullable-parameter-comparison": {
           "description": "Deprecated: no longer needed since v0.2.0. This rule no longer reports anything, and the key is accepted only so that an existing nagi.toml keeps loading. A parameter whose every use compares it in the row filter (`WHERE email = :email`) is inferred NOT NULL, since passing NULL matches no row; write `:email::text IS NULL OR ...`, `IS NOT DISTINCT FROM` or `COALESCE` where NULL is meant to be accepted. Remove the key.",
           "deprecationMessage": "no longer needed since v0.2.0. This rule no longer reports anything, and the key is accepted only so that an existing nagi.toml keeps loading. A parameter whose every use compares it in the row filter (`WHERE email = :email`) is inferred NOT NULL, since passing NULL matches no row; write `:email::text IS NULL OR ...`, `IS NOT DISTINCT FROM` or `COALESCE` where NULL is meant to be accepted. Remove the key.",
           "deprecated": true,
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "outer-join-defeating-filter": {
+          "description": "Reports a `WHERE` condition that removes the rows an outer join adds, as in `c LEFT JOIN o ON ... WHERE o.status = 'paid'`, so the join works as an inner join (a `FULL JOIN` as a `LEFT JOIN` or a `RIGHT JOIN` when one side is filtered). `IS NULL`, `IS NOT NULL`, `COALESCE(...)` and a condition with `OR` are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#outer-join-defeating-filter",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2098,6 +2230,30 @@
             }
           ],
           "default": "error"
+        },
+        "unrelated-join-condition": {
+          "description": "Reports a join condition that compares two columns but reads only one side of the join, as in `o JOIN c ON o.customer_id = o.id`: each row it accepts is joined with every row of the other side.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unrelated-join-condition",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "zero-array-subscript": {
+          "description": "Reports the subscript `[0]` of an array, as in `(ARRAY['a', 'b'])[0]`. PostgreSQL arrays count from 1 unless the value says otherwise, so the result is null. `jsonb`, `point`, `int2vector` and `oidvector`, a slice, an assignment and an array that a view, a CTE or a subquery gives are not reported.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#zero-array-subscript",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
         },
         "aggregate-function-context-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
@@ -3317,7 +3473,7 @@
           "default": "ignore"
         },
         "no-null-comparison": {
-          "description": "Reports `=`, `<>` or `!=` with the constant `NULL` on one side (`x = NULL`), which never yields true; write `IS NULL` or `IS NOT NULL`. The diagnostic carries a suggested rewrite. A cast `NULL` (`NULL::int`), `NULL = NULL`, a row value, `IN`, `= ANY` and assignments are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-null-comparison",
+          "description": "Reports `=`, `<>` or `!=` with the constant `NULL` on one side (`x = NULL`), which never yields true; write `IS NULL` or `IS NOT NULL`. The diagnostic carries a suggested rewrite. `NOT IN` with the constant `NULL` in its list (`x NOT IN (1, NULL)`), which never yields true either, is reported without one. A cast `NULL` (`NULL::int`), `NULL = NULL`, a row value, `= ANY` and assignments are not reported. `x < NULL` and the like, a bare `NULL` in the list of `IN` and `CASE x WHEN NULL` are reported without a rewrite.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-null-comparison",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -3330,6 +3486,78 @@
         },
         "no-empty-identifier": {
           "description": "Reports a name of no character (`\"\"`) where it is given: to a table, a column, a role, an alias, a CTE and the like. Snowflake accepts such a name, and it is most often a missing name or an unfilled template. Reading the name is not reported. PostgreSQL refuses `\"\"`, which is a syntax error there and not this rule's.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-empty-identifier",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-constant-condition": {
+          "description": "Reports conditions on one column that cancel each other out, so the result does not depend on the row: `s = 'a' AND s = 'b'` and `q > 10 AND q < 5` never match, `s <> 'a' OR s <> 'b'` matches every row where the column is not null, and the lower bound of `q BETWEEN 100 AND 1` is greater than the upper one. Only comparisons of a column with constants are read. `1 = 1` and `TRUE` are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-constant-condition",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-self-comparison": {
+          "description": "Reports a column compared with itself (`x = x`, `x <> x`, `ON u.id = u.id`), which only says whether it is null. An assignment (`SET x = x`) is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-self-comparison",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-unreachable-case-branch": {
+          "description": "Reports a `WHEN` that an earlier `WHEN` of the same `CASE` always takes first: the same condition or value written twice, or `WHEN q > 100` after `WHEN q > 10`. A condition that calls a function or holds a parameter is not compared.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-unreachable-case-branch",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-condition-in-count": {
+          "description": "Reports `COUNT(s = 'paid')` and `COUNT(CASE WHEN ... THEN 1 ELSE 0 END)`. `COUNT` skips only null, so both count the rows that do not meet the condition too; write `COUNT(CASE WHEN ... THEN 1 END)`. `COUNT(DISTINCT ...)` is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-condition-in-count",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "no-aggregate-in-exists": {
+          "description": "Reports `EXISTS (SELECT COUNT(*) ...)` (`SUM`, `AVG`, `MIN` and `MAX` too). A query with an aggregate and no `GROUP BY` always returns one row, so `EXISTS` is always true. A query with `GROUP BY`, `HAVING`, a set operation or a row limit is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-aggregate-in-exists",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "last-value-requires-frame": {
+          "description": "PostgreSQL only: reports `LAST_VALUE(...) OVER (... ORDER BY ...)` without a frame clause. The default frame ends at the current row, so the result is the value of the current row and not of the last row of the partition. No other dialect's source reports it.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#last-value-requires-frame",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
