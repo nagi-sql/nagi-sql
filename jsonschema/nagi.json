@@ -60,10 +60,10 @@
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
             }
           },
-          "description": "Glob patterns of the directories left out of `members`, relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling; a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above this directory (`../m`) is a configuration error."
+          "description": "Glob patterns of the directories left out of `members`, relative to this `nagi.toml`'s directory. `.` segments are read by their spelling; a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./m/../m`), is a configuration error."
         },
         "sources": {
           "anyOf": [
@@ -128,10 +128,10 @@
               "items": {
                 "type": "string",
                 "not": {
-                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "exclude": {
               "type": [
@@ -141,10 +141,10 @@
               "items": {
                 "type": "string",
                 "not": {
-                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "respect-ignore-files": {
               "description": "Respect `.gitignore` / `.ignore` and hidden-file filters while\ndiscovering this source's files.",
@@ -262,10 +262,10 @@
               "items": {
                 "type": "string",
                 "not": {
-                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "exclude": {
               "type": [
@@ -275,10 +275,10 @@
               "items": {
                 "type": "string",
                 "not": {
-                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "respect-ignore-files": {
               "description": "Respect `.gitignore` / `.ignore` and hidden-file filters while\ndiscovering this source's files.",
@@ -3117,19 +3117,19 @@
       "properties": {
         "include": {
           "title": "A list of migration files to include for DDL collection.",
-          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.\n\nA `.dsql` file cannot be listed: it declares and has no place in the order of the\nmigrations. A pattern that matches one is a configuration error\n(`config.dsql-in-migration`) and the file is not read as a migration; list it\nin the source's `include` instead.",
+          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.\n\nA `.dsql` file cannot be listed: it declares and has no place in the order of the\nmigrations. A pattern that matches one is a configuration error\n(`config.dsql-in-migration`) and the file is not read as a migration; list it\nin the source's `include` instead.",
           "type": "array",
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
             }
           },
           "default": []
         },
         "exclude": {
           "title": "A list of migration files to exclude from DDL collection.",
-          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": [
             "array",
             "null"
@@ -3137,7 +3137,7 @@
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
             }
           }
         }
@@ -3146,21 +3146,28 @@
     },
     "DbtOptions": {
       "title": "dbt Relation Catalog",
-      "description": "Reads the relations of one dbt project contained by the source root\nfrom the manifest dbt generates. `project-root` is relative to the\nsurrounding source root and `target-path` to `project-root`; each is read by its\nspelling (`.` and `..` are accepted) and must stay inside the directory it\nis relative to after that: the dbt project's models are files of the source. Profiles, credentials and\nenvironment variables are not configuration inputs.",
+      "description": "Reads the relations of one dbt project contained by the source root\nfrom the manifest dbt generates. `project-root` is relative to the\nsurrounding source root and `target-path` to `project-root`; each is below the directory it\nis relative to, because the dbt project's models are files of the source: an absolute path or a\n`..` segment, even one that stays inside, is a configuration error. Profiles, credentials and\nenvironment variables are not configuration inputs.",
       "type": "object",
       "properties": {
         "project-root": {
           "description": "Path to the dbt project root, relative to the surrounding source root.",
-          "type": "string"
+          "type": "string",
+          "not": {
+            "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+          }
         },
         "target-path": {
-          "description": "Directory dbt writes `manifest.json` to, relative to `project-root`\n(not empty, not absolute, no `..` that climbs out of `project-root`). Mirrors dbt's own\n`target-path`. Defaults to `target`, so the manifest is read from\n`<project-root>/target/manifest.json`.",
+          "description": "Directory dbt writes `manifest.json` to, relative to `project-root`\n(not empty, not absolute, no `..` segment). Mirrors dbt's own\n`target-path`. Defaults to `target`, so the manifest is read from\n`<project-root>/target/manifest.json`.",
           "type": [
             "string",
             "null"
           ],
           "minLength": 1,
-          "default": null
+          "default": null,
+          "not": {
+            "type": "string",
+            "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+          }
         }
       },
       "additionalProperties": false,
@@ -3185,19 +3192,25 @@
       "type": "object",
       "properties": {
         "output-file": {
-          "description": "One path of a `.json` file, or an array of paths, that `nagi lineage` writes this source's document to,\neach relative to the `nagi.toml` that declares it. Every file gets the\nsame content, so clients in several languages can read one source's\nlineage. Several sources may list the same file: it is written once and\nholds every source that lists it. Each file at most once per source; empty (the default) writes no file. `nagi lineage` analyses only the sources that set this, so a source without it is not analysed (use `nagi check` for every source).\n\n```toml\nlineage.output-file = \"lineage.json\"\n# or\nlineage.output-file = [\"app1/lineage.json\", \"app2/lineage.json\"]\n```",
+          "description": "One path of a `.json` file, or an array of paths, that `nagi lineage` writes this source's document to,\neach relative to the `nagi.toml` that declares it. `.` and `..` segments are accepted, an absolute path is a configuration error. Every file gets the\nsame content, so clients in several languages can read one source's\nlineage. Several sources may list the same file: it is written once and\nholds every source that lists it. Each file at most once per source; empty (the default) writes no file. `nagi lineage` analyses only the sources that set this, so a source without it is not analysed (use `nagi check` for every source).\n\n```toml\nlineage.output-file = \"lineage.json\"\n# or\nlineage.output-file = [\"app1/lineage.json\", \"app2/lineage.json\"]\n```",
           "oneOf": [
             {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\.json$"
+              "pattern": "\\.json$",
+              "not": {
+                "pattern": "^([/\\\\]|[A-Za-z]:)"
+              }
             },
             {
               "type": "array",
               "items": {
                 "type": "string",
                 "minLength": 1,
-                "pattern": "\\.json$"
+                "pattern": "\\.json$",
+                "not": {
+                  "pattern": "^([/\\\\]|[A-Za-z]:)"
+                }
               },
               "uniqueItems": true
             }
@@ -3210,7 +3223,10 @@
           "items": {
             "type": "string",
             "minLength": 1,
-            "pattern": "\\.json$"
+            "pattern": "\\.json$",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)"
+            }
           },
           "default": [],
           "uniqueItems": true
@@ -3245,17 +3261,17 @@
       "type": "object",
       "properties": {
         "include": {
-          "description": "Glob patterns matched relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "description": "Glob patterns matched relative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": "array",
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
             }
           }
         },
         "exclude": {
-          "description": "Glob patterns excluded relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "description": "Glob patterns excluded relative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": [
             "array",
             "null"
@@ -3263,7 +3279,7 @@
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
             }
           }
         },
@@ -3278,11 +3294,11 @@
         },
         "timeline": {
           "title": "Timeline",
-          "description": "A migration file: the matching query files are checked against the schema as it is right after that file is applied, its own changes included. The path is written from the directory of this `nagi.toml` and has no glob. A file's `--! nagi: timeline` goes before it, the last matching entry wins, and the migration files the patterns also match are not changed by it. A path that `migration.include` does not select is a warning (`config.timeline-no-match`). A path that is absolute or climbs above the source root is a configuration error.",
+          "description": "A migration file: the matching query files are checked against the schema as it is right after that file is applied, its own changes included. The path is written from the directory of this `nagi.toml` and has no glob. A file's `--! nagi: timeline` goes before it, the last matching entry wins, and the migration files the patterns also match are not changed by it. A path that `migration.include` does not select is a warning (`config.timeline-no-match`). A path that is absolute or has a `..` segment, even one that stays inside, is a configuration error.",
           "type": "string",
           "minLength": 1,
           "not": {
-            "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+            "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
           }
         },
         "format": {
@@ -3598,17 +3614,17 @@
       "type": "object",
       "properties": {
         "include": {
-          "description": "Glob patterns matched relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "description": "Glob patterns matched relative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": "array",
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
             }
           }
         },
         "exclude": {
-          "description": "Glob patterns excluded relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "description": "Glob patterns excluded relative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": [
             "array",
             "null"
@@ -3616,7 +3632,7 @@
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
             }
           }
         },
@@ -3631,11 +3647,11 @@
         },
         "timeline": {
           "title": "Timeline",
-          "description": "A migration file: the matching query files are checked against the schema as it is right after that file is applied, its own changes included. The path is written from the directory of this `nagi.toml` and has no glob. A file's `--! nagi: timeline` goes before it, the last matching entry wins, and the migration files the patterns also match are not changed by it. A path that `migration.include` does not select is a warning (`config.timeline-no-match`). A path that is absolute or climbs above the source root is a configuration error.",
+          "description": "A migration file: the matching query files are checked against the schema as it is right after that file is applied, its own changes included. The path is written from the directory of this `nagi.toml` and has no glob. A file's `--! nagi: timeline` goes before it, the last matching entry wins, and the migration files the patterns also match are not changed by it. A path that `migration.include` does not select is a warning (`config.timeline-no-match`). A path that is absolute or has a `..` segment, even one that stays inside, is a configuration error.",
           "type": "string",
           "minLength": 1,
           "not": {
-            "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
+            "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
           }
         },
         "format": {
@@ -3800,19 +3816,25 @@
       "type": "object",
       "properties": {
         "output-file": {
-          "description": "One path of a `.json` file, or an array of paths, that `nagi lineage` writes this layer's scope of the source to, each relative to the `nagi.toml` that declares it (this project's directory). When written, the scope writes these files and not the definition's `output-file`. An item that names a file outside this project is dropped. Each file at most once; empty writes no file.",
+          "description": "One path of a `.json` file, or an array of paths, that `nagi lineage` writes this layer's scope of the source to, each relative to the `nagi.toml` that declares it (this project's directory). `.` and `..` segments are accepted, so a file outside this project can be named; an absolute path is a configuration error. When written, the scope writes these files and not the definition's `output-file`. Each file at most once; empty writes no file.",
           "oneOf": [
             {
               "type": "string",
               "minLength": 1,
-              "pattern": "\\.json$"
+              "pattern": "\\.json$",
+              "not": {
+                "pattern": "^([/\\\\]|[A-Za-z]:)"
+              }
             },
             {
               "type": "array",
               "items": {
                 "type": "string",
                 "minLength": 1,
-                "pattern": "\\.json$"
+                "pattern": "\\.json$",
+                "not": {
+                  "pattern": "^([/\\\\]|[A-Za-z]:)"
+                }
               },
               "uniqueItems": true
             }
@@ -3820,12 +3842,15 @@
           "default": []
         },
         "output-files": {
-          "description": "The `.json` files that `nagi lineage` writes this layer's scope of the source to, each relative to the `nagi.toml` that declares it (this project's directory). When written, the scope writes these files and not the definition's `output-files`. An item that names a file outside this project is dropped. Each file at most once; empty writes no file.",
+          "description": "The `.json` files that `nagi lineage` writes this layer's scope of the source to, each relative to the `nagi.toml` that declares it (this project's directory). When written, the scope writes these files and not the definition's `output-files`. `.` and `..` segments are accepted, so a file outside this project can be named; an absolute path is a configuration error. Each file at most once; empty writes no file.",
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1,
-            "pattern": "\\.json$"
+            "pattern": "\\.json$",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)"
+            }
           },
           "default": [],
           "uniqueItems": true
