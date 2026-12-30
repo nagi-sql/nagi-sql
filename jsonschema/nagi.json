@@ -1794,7 +1794,7 @@
           "default": "ignore"
         },
         "insert-requires-column-list": {
-          "description": "Reports an `INSERT` without a list of target columns, which fills the columns in the table's declared order. `DEFAULT VALUES` is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#insert-requires-column-list",
+          "description": "Reports an `INSERT` without a list of target columns, which fills the columns in the table's declared order: also the `INSERT` of a `MERGE`, and each such `INTO` of an `INSERT ALL` or `INSERT FIRST` (Snowflake and Oracle). `DEFAULT VALUES`, and the forms that give the columns by name (`BY NAME`, `ALL BY NAME`, `SET`), are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#insert-requires-column-list",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -3673,7 +3673,7 @@
           "default": "ignore"
         },
         "insert-requires-column-list": {
-          "description": "Reports an `INSERT` without a list of target columns, which fills the columns in the table's declared order. `DEFAULT VALUES` is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#insert-requires-column-list",
+          "description": "Reports an `INSERT` without a list of target columns, which fills the columns in the table's declared order: also the `INSERT` of a `MERGE`, and each such `INTO` of an `INSERT ALL` or `INSERT FIRST` (Snowflake and Oracle). `DEFAULT VALUES`, and the forms that give the columns by name (`BY NAME`, `ALL BY NAME`, `SET`), are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#insert-requires-column-list",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
