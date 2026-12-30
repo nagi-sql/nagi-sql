@@ -2683,7 +2683,7 @@
       "default": "warn"
     },
     "CheckRuleNullableNotIn": {
-      "description": "Reports `id NOT IN (SELECT customer_id FROM orders)` where `customer_id` can be null: one null makes `NOT IN` match no row. Not reported when a condition of the subquery reads the column, or when the column is of a view, a CTE or a subquery. Use `NOT EXISTS`, or filter the nulls out. Off by default.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#nullable-not-in",
+      "description": "Reports `id NOT IN (SELECT customer_id FROM orders)` where `customer_id` can be null: one null makes `NOT IN` match no row. `NOT (id IN (...))` and `id <> ALL (...)` are read the same way. The column is followed through CTEs, subqueries, set operations and views, and a column of the side that an outer join fills with nulls is reported even if it is `NOT NULL`. Not reported when a condition on the way may remove the nulls, when a `CHECK` with `customer_id IS NOT NULL` proves that it is never null, or when the column cannot be followed. Use `NOT EXISTS`, or filter the nulls out.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#nullable-not-in",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2692,7 +2692,7 @@
           "type": "null"
         }
       ],
-      "default": "ignore"
+      "default": "warn"
     },
     "CheckRuleNullableParameterComparison": {
       "description": "Deprecated: no longer needed since v0.2.0. This rule no longer reports anything, and the key is accepted only so that an existing nagi.toml keeps loading. A parameter whose every use compares it in the row filter (`WHERE email = :email`) is inferred NOT NULL, since passing NULL matches no row; write `:email::text IS NULL OR ...`, `IS NOT DISTINCT FROM` or `COALESCE` where NULL is meant to be accepted. Remove the key.",
