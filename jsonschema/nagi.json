@@ -3052,6 +3052,66 @@
           ],
           "default": "error",
           "deprecated": true
+        },
+        "column-shadows-argument": {
+          "description": "Reports a name in the body of a `LANGUAGE sql` function that reads a column of the query although an argument of the function has the same name (`CREATE FUNCTION f(id integer) ... SELECT name FROM users WHERE id = id`). PostgreSQL takes the column. Write the function's name before the argument (`f.id`) or its number (`$1`), or qualify the column.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#column-shadows-argument",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "cross-category-cast": {
+          "description": "Reports a value of another kind of type than the column an `INSERT`, `UPDATE`, `MERGE` or upsert assigns it to, such as text into an `INTEGER` column or a date into a `TEXT` column, and a comparison of two values of different kinds, such as `age = 'abc'` or `name = age`, where no error is reported for it. The database converts the value without being asked to, and Snowflake fails on a value it cannot convert. A constant that reads as a value of the other type (`'123'`), a number assigned to a text column, and an explicit `CAST` are not reported.\n\nDialect: PostgreSQL and Snowflake.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#cross-category-cast",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "deprecated-routine": {
+          "description": "Reports a call of a routine whose `.dsql` declaration has a `-- @deprecated` tag. The message is the text of the tag, which says what to use instead.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deprecated-routine",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "maybe-called": {
+          "description": "Reports a call of a PL/pgSQL routine that the statement may not reach, as in `SELECT f(1) FROM orders`, `WHERE` or a later `CASE` branch, when the body of the routine always fails: it reads a table or a column that is missing at the call, or the routine is a trigger function. PostgreSQL fails when it reaches the call and accepts the statement when it does not, so the call is a warning even when the statement reads a table that is always empty. A call that surely runs is reported by `unknown-relation`, `unknown-column`, `dropped-relation` and `dropped-column`, or, for a trigger function, by `semantic.function-context-mismatch`.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#maybe-called",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "uncast-variant-null-test": {
+          "description": "Reports a null test on an element of a VARIANT, OBJECT or ARRAY that nothing casts (`data:key IS NULL`, `data['k'] IS NOT NULL`). A JSON `null` is not the SQL NULL, so the test finds only the rows without the key. Write `data:key::VARCHAR IS NULL` to include a JSON `null`, or `IS_NULL_VALUE(data:key)` to find it alone. Testing for the key alone is valid SQL, so the rule is off unless it is set.\n\nDialect: Snowflake only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#uncast-variant-null-test",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
         }
       },
       "additionalProperties": false,
