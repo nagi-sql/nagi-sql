@@ -2138,6 +2138,12 @@
         "outer-join-defeating-filter": {
           "$ref": "#/definitions/CheckRuleOuterJoinDefeatingFilter"
         },
+        "overlong-char-pattern": {
+          "$ref": "#/definitions/CheckRuleOverlongCharPattern"
+        },
+        "short-char-pattern": {
+          "$ref": "#/definitions/CheckRuleShortCharPattern"
+        },
         "prefer-timestamptz": {
           "$ref": "#/definitions/CheckRulePreferTimestamptz"
         },
@@ -2395,6 +2401,9 @@
         },
         "outer-join-defeating-filter": {
           "$ref": "#/definitions/CheckRuleOuterJoinDefeatingFilter"
+        },
+        "overlong-char-pattern": {
+          "$ref": "#/definitions/CheckRuleOverlongCharPattern"
         },
         "procedural": {
           "$ref": "#/definitions/CheckRuleProceduralCommon"
@@ -2765,6 +2774,18 @@
       ],
       "default": "warn"
     },
+    "CheckRuleOverlongCharPattern": {
+      "description": "Reports `c LIKE 'ABCDEF'` where `c` is a table column whose type is written with a shorter length, such as `VARCHAR(5)` or `CHAR(5)`: no value of it has as many characters as the pattern needs, so the condition does not match (unless a collation of the column or the session makes one character equal two, such as `ß` and `ss`). A `_` counts as one character and a `%` as none (`'ABCDEF%'` is reported too). `ILIKE` is read in the same way. A pattern with `ESCAPE` or a backslash is not read. Shorten the pattern.\n\nDialect: PostgreSQL and Snowflake.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
     "CheckRulePreferTimestamptz": {
       "description": "Reports `timestamp` (without time zone) columns and casts. It does not record a time zone, so the value is ambiguous when the session time zone changes; PostgreSQL's wiki recommends `timestamptz`.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#prefer-timestamptz",
       "anyOf": [
@@ -2815,6 +2836,18 @@
     },
     "CheckRuleSessionDependentCast": {
       "description": "Reports a comparison that converts between `timestamp` and `timestamptz` (or `date` and `timestamptz`) implicitly. The conversion uses the session `TimeZone` setting, so the same query can match different rows in another session. State the time zone with `AT TIME ZONE`.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#session-dependent-cast",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
+    "CheckRuleShortCharPattern": {
+      "description": "Reports `c LIKE 'ABC'` where `c` is a table column of type `CHAR(5)`: the value is padded with blanks to five characters, so a shorter pattern without `%` does not match, a `_` counting as one character. Compare with `=`, or match `RTRIM(c)`.\n\nDialect: PostgreSQL only.",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
