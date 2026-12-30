@@ -1,4 +1,4 @@
-nagi SQL Commercial License v1.0
+nagi SQL Commercial License v1.1
 
 Copyright (c) 2026 nagi-sql
 
@@ -16,16 +16,23 @@ artifacts, including JavaScript that is the output of a bundler or minifier
 (such as the Visual Studio Code extension's dist/main.js), distributed as part
 of the Software.
 
-"Maintainer" means the copyright holder or an authorized seller of commercial
-licenses for the Software.
+"Maintainer" means the copyright holder of the Software.
+
+"Authorized Seller" means a person or entity that the Maintainer has authorized
+to sell commercial licenses for the Software. An Authorized Seller does not own
+the Software and may not change this license or enforce it on the Maintainer's
+behalf, unless the Maintainer agrees in writing.
+
+"Third-Party Components" means software and other materials that are included in
+the Software and in which someone other than the Maintainer holds the rights.
 
 "Free Functionality" means any functionality of the Software that the Maintainer
 makes available at no charge, including evaluation, community, or
 feature-limited use.
 
 "Crew Plan" means an active paid entitlement (such as a subscription) obtained
-from the Maintainer that unlocks additional or full functionality of the
-Software.
+from the Maintainer or an Authorized Seller that unlocks additional or full
+functionality of the Software.
 
 "Plan Terms" means the then-current terms published by the Maintainer that
 describe each Crew Plan, including who is covered, activation and device limits,
@@ -42,8 +49,8 @@ non-exclusive, non-transferable, revocable right to:
 - distribute and publish unmodified copies of the Software, including through
   package managers, registries, and marketplaces such as Homebrew, apt, Scoop,
   winget, Nix, Docker, the Visual Studio Marketplace, the Open VSX Registry,
-  npm, and PyPI, only when this license file and all copyright notices are
-  included;
+  npm, and PyPI, only when this license file, all copyright notices, and all
+  third-party notices are included;
 - obtain, install, and update the Software through any of them.
 
 A package definition, formula, manifest, or wrapper that only obtains and
@@ -96,22 +103,39 @@ You may not:
 - misrepresent the origin of the Software or remove copyright, trademark, or
   license notices.
 
-5. Ownership
+5. Ownership And Third-Party Components
 
-The Software is owned by the Maintainer. Except for the limited rights
-expressly granted above, all rights are reserved.
+Except for the Third-Party Components, the Software is owned by the Maintainer.
+Except for the limited rights expressly granted above, all rights are reserved.
+
+Each Third-Party Component is licensed to you under its own license terms, which
+are given in the third-party notices distributed with the Software. Nothing in
+this license, including Section 4, limits the rights those terms grant you in
+that Third-Party Component, or imposes further restrictions on it.
 
 6. Contributions
 
-Unless otherwise agreed in writing, any contribution intentionally submitted to
-the Maintainer or its repositories may be used, modified, relicensed, and
-distributed by the Maintainer without restriction or compensation.
+You keep the copyright in any contribution you submit. Unless otherwise agreed
+in writing, by intentionally submitting a contribution to the Maintainer or its
+repositories, you:
+
+- grant the Maintainer a perpetual, irrevocable, worldwide, non-exclusive,
+  royalty-free, transferable, and sublicensable right to use, reproduce, modify,
+  adapt, translate, relicense, and distribute the contribution and works derived
+  from it, for any purpose, including the rights provided in Articles 27 and 28
+  of the Copyright Act of Japan;
+- agree not to exercise moral rights in the contribution against the Maintainer
+  or anyone who receives the contribution from the Maintainer;
+- confirm that you have the right to submit the contribution on these terms.
 
 7. Termination
 
 This license terminates automatically if you violate its terms. Upon
 termination, you must stop using and distributing the Software, except where a
 separate Crew Plan or written agreement allows otherwise.
+
+Sections 1, 4, 5, 6, 8, 9, 10, 11, and 12, and this paragraph, survive
+termination of this license.
 
 8. Disclaimer
 
@@ -126,10 +150,20 @@ applying it to any system.
 
 9. Limitation Of Liability
 
-TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE MAINTAINER WILL NOT BE LIABLE FOR
-ANY INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES, OR FOR
-ANY LOSS OF DATA, REVENUE, PROFITS, GOODWILL, OR BUSINESS INTERRUPTION, ARISING
-OUT OF OR RELATING TO THE SOFTWARE OR THIS LICENSE.
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, NEITHER THE MAINTAINER NOR ANY
+AUTHORIZED SELLER WILL BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES, OR FOR ANY LOSS OF DATA, REVENUE, PROFITS,
+GOODWILL, OR BUSINESS INTERRUPTION, ARISING OUT OF OR RELATING TO THE SOFTWARE
+OR THIS LICENSE.
+
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE TOTAL LIABILITY OF THE MAINTAINER
+AND ALL AUTHORIZED SELLERS ARISING OUT OF OR RELATING TO THE SOFTWARE OR THIS
+LICENSE WILL NOT EXCEED THE AMOUNT YOU PAID FOR YOUR CREW PLAN IN THE 12 MONTHS
+BEFORE THE EVENT THAT GAVE RISE TO THE LIABILITY.
+
+The exclusions and the limit in this section apply only where the liable party
+was not at fault or was only ordinarily negligent. They do not apply to damages
+caused by willful misconduct or gross negligence.
 
 10. Equitable Relief
 
@@ -165,8 +199,7 @@ extent permitted by applicable law, claim from you:
 These claims are cumulative, and do not limit any other right or remedy
 available to the Maintainer, including any presumption or calculation of damages
 provided by the Copyright Act of Japan or other applicable law, except that the
-Maintainer may not recover more than once for the same loss. This section and
-Section 10 survive termination of this license.
+Maintainer may not recover more than once for the same loss.
 
 12. Governing Law And Jurisdiction
 
@@ -178,7 +211,14 @@ out of or relating to the Software or this license, except that the Maintainer
 may seek injunctive or other equitable relief in any court of competent
 jurisdiction.
 
-13. Commercial Licensing Contact
+13. Versions Of This License
+
+Each copy of the Software is licensed under the version of this license that is
+distributed with it. The Maintainer may revise this license for later releases
+of the Software. A revision does not change the terms for a copy that you
+already obtained.
+
+14. Commercial Licensing Contact
 
 For Crew Plans, the Plan Terms, and other commercial terms, contact:
 
