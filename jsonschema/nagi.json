@@ -2082,7 +2082,7 @@
           "default": "warn"
         },
         "lossy-implicit-cast": {
-          "description": "Reports an `INSERT` or `UPDATE` that assigns a value to a column of a narrower type through an implicit assignment cast, such as `bigint` into `integer`. The statement runs, but it fails at run time for a value out of range, and `numeric` into `integer` rounds. Write the cast to show the narrowing is intended.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#lossy-implicit-cast",
+          "description": "Reports an `INSERT`, `UPDATE`, `MERGE` or upsert that assigns a column or a constant to a column whose type does not hold all of the value: a decimal or a float into an integer column, `bigint` into `integer`, or a timestamp into a `DATE` column. The database converts the value without being asked to: PostgreSQL, MySQL, Oracle, DuckDB and Snowflake round a fraction, SQL Server drops it, and a value out of range fails at run time. SQLite rounds nothing, so an `INTEGER` column keeps `1.5` as a `REAL`. Oracle's `DATE` has a time of day, so only the fraction of the second and the time zone are lost. A value that always fits, a computed value and an explicit `CAST` are not reported.\n\nDialect: PostgreSQL, Snowflake, DuckDB, SQLite, MySQL, Oracle and SQL Server. BigQuery refuses these assignments, which is an error.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#lossy-implicit-cast",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
