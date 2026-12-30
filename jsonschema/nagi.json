@@ -131,7 +131,7 @@
                   "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns of the source's SQL files, relative to this `nagi.toml`'s directory. Every file a pattern matches is read as SQL of this source's dialect, whatever its extension (`sql/**/*.ddl`). A `.dsql` file is not a SQL file: list it in `dsql.include`; a pattern here that matches one is a configuration error (`config.dsql-in-include`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "exclude": {
               "type": [
@@ -144,7 +144,7 @@
                   "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns of files left out of `include`, relative to this `nagi.toml`'s directory. They do not apply to the `.dsql` files (`dsql.exclude`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "respect-ignore-files": {
               "description": "Respect `.gitignore` / `.ignore` and hidden-file filters while\ndiscovering this source's files.",
@@ -169,6 +169,16 @@
             },
             "connection": {
               "$ref": "#/definitions/PostgresSourceConnection"
+            },
+            "dsql": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/DsqlOptions"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "migration": {
               "anyOf": [
@@ -265,7 +275,7 @@
                   "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns of the source's SQL files, relative to this `nagi.toml`'s directory. Every file a pattern matches is read as SQL of this source's dialect, whatever its extension (`sql/**/*.ddl`). A `.dsql` file is not a SQL file: list it in `dsql.include`; a pattern here that matches one is a configuration error (`config.dsql-in-include`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "exclude": {
               "type": [
@@ -278,7 +288,7 @@
                   "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns of files left out of `include`, relative to this `nagi.toml`'s directory. They do not apply to the `.dsql` files (`dsql.exclude`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "respect-ignore-files": {
               "description": "Respect `.gitignore` / `.ignore` and hidden-file filters while\ndiscovering this source's files.",
@@ -303,6 +313,16 @@
             },
             "connection": {
               "$ref": "#/definitions/SnowflakeSourceConnection"
+            },
+            "dsql": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/DsqlOptions"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "migration": {
               "anyOf": [
@@ -3170,6 +3190,82 @@
       "additionalProperties": false,
       "x-tombi-table-keys-order": "schema"
     },
+    "DsqlOptions": {
+      "title": "DSQL Files Configuration",
+      "description": "The source's `.dsql` files, which declare the objects its SQL uses and no SQL file of the project creates. A source without `dsql` reads no `.dsql` file. The source's own `include` and `exclude` are about its SQL files only.\n\n```toml\ndsql.include = [\"sql/**/*.dsql\"]\n```",
+      "type": "object",
+      "properties": {
+        "include": {
+          "title": "A list of .dsql files to read.",
+          "description": "Glob patterns relative to this `nagi.toml`'s directory. Each pattern ends in `.dsql`. `.` segments are read by their spelling (`./sql/*.dsql` is `sql/*.dsql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.dsql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\.[dD][sS][qQ][lL]$",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+            }
+          }
+        },
+        "exclude": {
+          "title": "A list of .dsql files to leave out.",
+          "description": "Glob patterns of files left out of `dsql.include`, relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.dsql` is `sql/*.dsql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.dsql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+            }
+          }
+        }
+      },
+      "required": [
+        "include"
+      ],
+      "additionalProperties": false
+    },
+    "LayerDsqlOptions": {
+      "title": "Layer DSQL Files Configuration",
+      "description": "The `dsql` of a `workspace = true` source (a layer): `.dsql` files below the directory of the `nagi.toml` that writes it, added to the `dsql.include` of the inherited definition, and files below it left out.",
+      "type": "object",
+      "properties": {
+        "include": {
+          "title": "A list of .dsql files to read.",
+          "description": "Glob patterns relative to this `nagi.toml`'s directory. Each pattern ends in `.dsql`. `.` segments are read by their spelling (`./sql/*.dsql` is `sql/*.dsql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.dsql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\.[dD][sS][qQ][lL]$",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+            }
+          }
+        },
+        "exclude": {
+          "title": "A list of .dsql files to leave out.",
+          "description": "Glob patterns of files left out of `dsql.include`, relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.dsql` is `sql/*.dsql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.dsql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "not": {
+              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+            }
+          }
+        }
+      },
+      "additionalProperties": false,
+      "minProperties": 1
+    },
     "MigrationOptions": {
       "title": "Migration Files Configuration",
       "description": "Narrows the set of source files that contribute DDL (CREATE/ALTER/DROP\nTABLE, CREATE VIEW, CREATE FUNCTION, CREATE TYPE, CREATE INDEX, COMMENT)\nto the schema registry. Files that do not match `include`/`exclude` are\nstill parsed and type-checked as queries, but any DDL they contain is\nignored.\n\nWhen `include` is empty, the migration filter is disabled and every file\nmatched by the surrounding `sources.*.include`/`sources.*.exclude`\nbecomes a DDL source, preserving the previous behavior.",
@@ -3177,7 +3273,7 @@
       "properties": {
         "include": {
           "title": "A list of migration files to include for DDL collection.",
-          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.\n\nA `.dsql` file cannot be listed: it declares and has no place in the order of the\nmigrations. A pattern that matches one is a configuration error\n(`config.dsql-in-migration`) and the file is not read as a migration; list it\nin the source's `include` instead.",
+          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.\n\nA `.dsql` file cannot be listed: it declares and has no place in the order of the\nmigrations. A pattern that matches one is a configuration error\n(`config.dsql-in-migration`) and the file is not read as a migration; list it\nin the source's `dsql.include` instead.",
           "type": "array",
           "items": {
             "type": "string",
@@ -3784,7 +3880,7 @@
     },
     "InheritWorkspaceSource": {
       "title": "Inherit Workspace Data Source",
-      "description": "Uses `[workspace.sources.<name>]` as is, or layers this project's own files on it.\nA layer can write `migration`, `include` and `exclude` (and `lineage.output-file` with a `migration`).\nEvery layer file is added on top of the definition: `migration.include` on the catalog the\ndefinition's migrations end with, and `include` to the definition's `include`. The dialect, the\nconnection and the rules stay those of the definition.\nNo other key is allowed; write the other settings in the workspace definition.",
+      "description": "Uses `[workspace.sources.<name>]` as is, or layers this project's own files on it.\nA layer can write `include`, `exclude`, `dsql` and `migration` (and `lineage.output-file` with a `migration`).\nEvery layer file is added on top of the definition: `migration.include` on the catalog the\ndefinition's migrations end with, and `include` and `dsql.include` to the definition's. The dialect, the\nconnection and the rules stay those of the definition.\nNo other key is allowed; write the other settings in the workspace definition.",
       "type": "object",
       "properties": {
         "workspace": {
@@ -3817,6 +3913,14 @@
               "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
             }
           }
+        },
+        "dsql": {
+          "description": "This project's own `.dsql` files, added to the ones the inherited definition's `dsql.include` selects; `dsql.exclude` leaves files of this project out. Only the files of this project see the declarations of the layer. Paths start at this project's `nagi.toml` directory, and a pattern cannot leave it (no absolute path, no `..`).",
+          "allOf": [
+            {
+              "$ref": "#/definitions/LayerDsqlOptions"
+            }
+          ]
         },
         "migration": {
           "description": "Migration files layered on top of the inherited definition: they are applied after the catalog that the definition's migrations end with, so this is the place for this project's own temporary or analysis tables. Only the files of this project see the layer; relative paths start at this project's directory. A pattern writes no absolute path and no `..` segment.",
