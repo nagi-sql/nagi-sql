@@ -44,3 +44,4 @@ Free to try with limits on type checking. [Crew plan](https://nagi-sql.dev/prici
 [nagi SQL Commercial License](https://raw.githubusercontent.com/nagi-sql/nagi-sql/refs/heads/main/LICENSE)
 
 </div>
+
