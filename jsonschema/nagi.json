@@ -2376,7 +2376,7 @@
           "$ref": "#/definitions/CheckRuleDateOnlyUpperBound"
         },
         "deferred": {
-          "$ref": "#/definitions/CheckRuleDeferred"
+          "$ref": "#/definitions/CheckRuleDeferredCommon"
         },
         "dropped-column": {
           "$ref": "#/definitions/CheckRuleDroppedColumn"
@@ -2629,10 +2629,22 @@
       "default": "warn"
     },
     "CheckRuleDeferred": {
-      "description": "Reports a name that code which may not run reads, when no SQL file defines it or an earlier statement dropped it: a PL/pgSQL routine's body, which PostgreSQL resolves only when the routine is called, and the statements of a branch or a loop body of a `DO` block that no test of the catalog guards (`IF EXISTS (SELECT ... FROM information_schema.columns ...)` and the like are not read). nagi does not know whether that code runs, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body that always run and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the eight rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-relation`, `check.deferred.unknown-column`, `check.deferred.unknown-function`, `check.deferred.unknown-type` (a type the body casts to, which the SQL files create or drop after the routine), `check.deferred.type-mismatch`, `check.deferred.dropped-relation`, `check.deferred.dropped-column` and `check.deferred.variable-conflict` (a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs); `-- nagi: ignore check.deferred` suppresses all eight.\n\nA Snowflake source runs `unknown-relation` and `unknown-column` only, for a statement nagi does not model in full (a `JOIN` after a comma in `FROM`, a `NATURAL JOIN`, a column list on an alias, an output with neither an alias nor a column name, a statement the replay does not model, a table of another database): a name nagi cannot find there may exist, so it is a warning by default. It runs `unknown-function` for a call of a name that no builtin the Snowflake function reference lists and no SQL file defines: the reference may not list every name Snowflake accepts, so it is a warning by default too. Write those three in the table form; the other five are PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
+      "description": "Reports a name that the body of a routine, a trigger or other stored code reads and that is there at some of its runs and not at others: the SQL files drop or rename it after the body is made. Such a name is a warning by default. A name that is there at no time is an error by default, of `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `dropped-relation` or `dropped-column` of `check.rules`, in a body too. Write one level for the eight rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.` and the name of the rule. `check.deferred.unknown-type` is of a type the body casts to, which the SQL files drop or rename after the routine; `check.deferred.variable-conflict` of a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs. `-- nagi: ignore check.deferred` suppresses all eight.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
       "anyOf": [
         {
           "$ref": "#/definitions/DeferredRules"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
+    "CheckRuleDeferredCommon": {
+      "description": "Reports a name that the body of a routine, a trigger or other stored code reads and that is there at some of its runs and not at others: the SQL files drop or rename it after the body is made. Such a name is a warning by default. A name that is there at no time is an error by default, of `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` or `dropped-column` of `check.rules`, in a body too. Write one level for all of them, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation` and `dropped-column`; a rule the table leaves out keeps its default. The other rules of the group are for a PostgreSQL source.\n\n```toml\n[sources.app.check.rules]\ndeferred = \"error\"\n```\n\nThe diagnostics' codes are `check.deferred.` and the name of the rule; `-- nagi: ignore check.deferred` suppresses all six.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CommonDeferredRules"
         },
         {
           "type": "null"
@@ -2883,7 +2895,7 @@
       "default": "error"
     },
     "CheckRuleUnknownFunction": {
-      "description": "Reports a call to a function that is not built in and not defined in the loaded SQL files.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-function",
+      "description": "Reports a call to a function or procedure that is there at no time: it is not built in, no `.dsql` file declares it, and no SQL file defines it, or the call comes before its `CREATE` or after its `DROP`. The body of a routine is read the same way. Declare a function an extension or the application adds in a `.dsql` file (`dsql.include`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-function",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -4881,7 +4893,7 @@
       "description": "One level for the eight rules of `check.rules.deferred`, or a table of some of them.",
       "anyOf": [
         {
-          "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`.",
+          "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`.",
           "allOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4898,12 +4910,33 @@
         }
       ]
     },
+    "CommonDeferredRules": {
+      "description": "One level for the rules of `check.rules.deferred` that the dialect has, or a table of some of them.",
+      "anyOf": [
+        {
+          "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation` and `dropped-column`.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            }
+          ]
+        },
+        {
+          "description": "Levels of some of the rules; a rule left out keeps its default.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CommonDeferredRulesTable"
+            }
+          ]
+        }
+      ]
+    },
     "DeferredRulesTable": {
       "type": "object",
       "minProperties": 1,
       "properties": {
         "unknown-relation": {
-          "description": "Reports a table, view or other relation that a statement in a branch or a loop body of a `DO` block reads and no SQL file defines. A routine's body is not reported: a caller may make a temporary table of the name before the call. On a Snowflake source, a relation of a statement nagi does not model in full, or of another database.",
+          "description": "Reports a table, view or other relation that the body of a routine, a trigger or other stored code reads, when the SQL files rename it after the body is made, or nagi cannot tell from the SQL files whether it is there when the body runs (another SQL file changes it, or the caller's `search_path` decides). A relation that is there at no time is `unknown-relation` of `check.rules`, an error by default, in a body too.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4915,7 +4948,7 @@
           "default": "warn"
         },
         "unknown-column": {
-          "description": "Reports a column of a known relation that a routine's body or a statement in a branch or a loop body of a `DO` block reads and the relation does not have. On a Snowflake source, a column of a statement whose columns nagi may scope otherwise than Snowflake does.",
+          "description": "Reports a column of a known relation that the body of a routine, a trigger or other stored code reads, when the SQL files rename it after the body is made, or nagi cannot tell from the SQL files whether it is there when the body runs (another SQL file adds it, for one). A column that is there at no time is `unknown-column` of `check.rules`, an error by default, in a body too.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4927,7 +4960,7 @@
           "default": "warn"
         },
         "unknown-function": {
-          "description": "Reports a function or procedure that a statement in a branch or a loop body of a `DO` block calls and no catalog has by that name. A routine's body is not reported: a body that calls a function the source does not read is not read.",
+          "description": "Reports a call to a function or procedure that is there when the routine is created and may be gone when its body runs: the SQL files drop or rename it after the routine, or the `search_path` it is found in is the caller's. A function that is there at no time is `unknown-function` of `check.rules`, an error by default, in a routine's body too.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4939,7 +4972,7 @@
           "default": "warn"
         },
         "unknown-type": {
-          "description": "Reports a type name in a cast of a PL/pgSQL routine's body (`x::mood`, `CAST(x AS mood)`) when the SQL files create, drop or rename the type after the routine: some calls find it and some do not. PostgreSQL looks the name up when the statement runs, not when the routine is created. A type no SQL file creates is `unknown-type` of `check.rules`, an error by default.\n\nDialect: PostgreSQL only.",
+          "description": "Reports a type name in a cast of a PL/pgSQL routine's body (`x::mood`, `CAST(x AS mood)`) when the SQL files drop or rename the type after the routine: some calls find it and some do not. PostgreSQL looks the name up when the statement runs, not when the routine is created, so a type made after the routine is not reported. A type no SQL file creates is `unknown-type` of `check.rules`, an error by default.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4951,7 +4984,7 @@
           "default": "warn"
         },
         "type-mismatch": {
-          "description": "Reports a value that a statement in a branch or a loop body of a `DO` block uses where PostgreSQL refuses its type (a comparison, an assignment, an operator or a call no overload accepts).",
+          "description": "Reports a value that a statement in a branch or a loop body of a `DO` block, or in the body of a routine that reads a table the SQL files change after it, uses where PostgreSQL refuses its type (a comparison, an assignment, an operator or a call no overload accepts).",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4963,7 +4996,7 @@
           "default": "warn"
         },
         "dropped-relation": {
-          "description": "Reports a table, view or other relation that a routine's body or a statement in a branch of a `DO` block reads after an earlier statement dropped it. A body that reads a name the source made more than once or renamed is not checked.",
+          "description": "Reports a table, view or other relation that the body of a routine, a trigger or other stored code reads and the SQL files drop after the body is made: the body works until then and fails after it. A relation dropped before the body is made is `dropped-relation` of `check.rules`, an error by default. One that is made again, and a body that is dropped or replaced later too, are not reported.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4975,7 +5008,7 @@
           "default": "warn"
         },
         "dropped-column": {
-          "description": "Reports a column that a routine's body reads after an earlier `ALTER TABLE ... DROP COLUMN` dropped it. A column that was added again is not reported.",
+          "description": "Reports a column that the body of a routine, a trigger or other stored code reads and an `ALTER TABLE ... DROP COLUMN` drops after the body is made: the body works until then and fails after it. A column dropped before the body is made is `dropped-column` of `check.rules`, an error by default. One that is added again, and a body that is dropped or replaced later too, are not reported.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4988,6 +5021,86 @@
         },
         "variable-conflict": {
           "description": "Reports a name of a PL/pgSQL routine's body (a parameter or a declared variable) that is also a column of the same statement. With `plpgsql.variable_conflict = error`, the default, PostgreSQL refuses it as `column reference \"x\" is ambiguous` when the statement runs, not when the routine is created. Not reported with `#variable_conflict use_variable` or `use_column`, or when the name is qualified (`routine.x`, `block.x`, `table.x`).",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        }
+      },
+      "additionalProperties": false,
+      "x-tombi-table-keys-order": "schema"
+    },
+    "CommonDeferredRulesTable": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "unknown-relation": {
+          "description": "Reports a table, view or other relation that the body of a routine, a trigger or other stored code reads, when the SQL files rename it after the body is made, or nagi cannot tell from the SQL files whether it is there when the body runs (another SQL file changes it, for one). A relation that is there at no time is `unknown-relation` of `check.rules`, an error by default, in a body too.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "unknown-column": {
+          "description": "Reports a column of a known relation that the body of a routine, a trigger or other stored code reads, when the SQL files rename it after the body is made, or nagi cannot tell from the SQL files whether it is there when the body runs (another SQL file adds it, for one). A column that is there at no time is `unknown-column` of `check.rules`, an error by default, in a body too.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "unknown-function": {
+          "description": "Reports a call to a function or procedure that is there when the routine is created and may be gone when its body runs: the SQL files drop or rename it after the routine. A function that is there at no time is `unknown-function` of `check.rules`, an error by default, in a routine's body too.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "type-mismatch": {
+          "description": "Reports a value of a type that a statement of a body refuses (a comparison, an assignment, an operator or a call no overload accepts) at some of its runs: the statement reads a table that the SQL files make, change or drop after the body is made. A statement that is refused at every run is `semantic.type-mismatch`, an error, in a body too.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "dropped-relation": {
+          "description": "Reports a table, view or other relation that the body of a routine, a trigger or other stored code reads and the SQL files drop after the body is made: the body works until then and fails after it. A relation dropped before the body is made is `dropped-relation` of `check.rules`, an error by default. One that is made again, and a body that is dropped or replaced later too, are not reported.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "dropped-column": {
+          "description": "Reports a column that the body of a routine, a trigger or other stored code reads and an `ALTER TABLE ... DROP COLUMN` drops after the body is made: the body works until then and fails after it. A column dropped before the body is made is `dropped-column` of `check.rules`, an error by default. One that is added again, and a body that is dropped or replaced later too, are not reported.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
