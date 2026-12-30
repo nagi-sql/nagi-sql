@@ -1913,8 +1913,32 @@
           ],
           "default": "warn"
         },
+        "unjoined-target": {
+          "description": "Reports an `UPDATE` or a `DELETE` that reads other tables and has no condition that ties the target to them, such as `UPDATE t SET b = 9 FROM u WHERE u.n = 2`, where one row of `u` changes every row of `t`. Also reported: `EXISTS` with a subquery that reads the target's table again and does not compare it with the row being changed. Not reported: a join with a query that gives one row (an aggregate, `LIMIT 1`), a statement without `WHERE`, and a name without its table, which may be a column of the target.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
         "unsafe-division": {
           "description": "Reports `x / y`, which fails the whole query when `y` is zero; write `x / NULLIF(y, 0)`. Not reported: a divisor that is a number other than zero or `NULLIF(...)`, and a division in a branch of `CASE` that is chosen only where the divisor is not zero (`CASE WHEN y <> 0 THEN x / y END`).\n\nDialect: BigQuery, PostgreSQL, Snowflake, SQL Server and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#unsafe-division",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
+        },
+        "row-dropping-unnest": {
+          "description": "Reports a comma, `CROSS JOIN` or `INNER JOIN` before the elements of an array of the row, which drops the rows whose array is empty or `NULL`. Read are `unnest(t.arr)` in PostgreSQL (write `LEFT JOIN unnest(...) ON TRUE` to keep them) and `FLATTEN` in Snowflake (write `OUTER => TRUE`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#row-dropping-unnest",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4362,8 +4386,32 @@
           ],
           "default": "warn"
         },
+        "unjoined-target": {
+          "description": "Reports an `UPDATE` or a `DELETE` that reads other tables and has no condition that ties the target to them, such as `UPDATE t SET b = 9 FROM u WHERE u.n = 2`, where one row of `u` changes every row of `t`. Also reported: `EXISTS` with a subquery that reads the target's table again and does not compare it with the row being changed. Not reported: a join with a query that gives one row (an aggregate, `LIMIT 1`), a statement without `WHERE`, and a name without its table, which may be a column of the target.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
         "unsafe-division": {
           "description": "Reports `x / y`, which fails the whole query when `y` is zero; write `x / NULLIF(y, 0)`. Not reported: a divisor that is a number other than zero or `NULLIF(...)`, and a division in a branch of `CASE` or `IFF` that is chosen only where the divisor is not zero (`CASE WHEN y <> 0 THEN x / y END`).\n\nDialect: BigQuery, PostgreSQL, Snowflake, SQL Server and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#unsafe-division",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
+        },
+        "row-dropping-unnest": {
+          "description": "Reports a comma, `CROSS JOIN` or `INNER JOIN` before the elements of an array of the row, which drops the rows whose array is empty or `NULL`. Read are `unnest(t.arr)` in PostgreSQL (write `LEFT JOIN unnest(...) ON TRUE` to keep them) and `FLATTEN` in Snowflake (write `OUTER => TRUE`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#row-dropping-unnest",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
