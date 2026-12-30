@@ -2,19 +2,15 @@
 # changes jsonschema/ fails unless it has the label `release-schema`. Unreleased changes go to `next` (see AGENTS.md).
 name: released-schema
 
-# pull_request_target runs the workflow of the default branch, so a pull request cannot switch off its own check.
-# Nothing of the pull request is checked out or run.
+# GitHub refuses pull_request_target in public repositories by default, so this is pull_request: a pull request that edits
+# this file changes its own check. Review such a change with care.
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, reopened, synchronize, edited, labeled, unlabeled]
 
 permissions:
   pull-requests: read
-
-concurrency:
-  group: released-schema-${{ github.event.pull_request.number }}
-  cancel-in-progress: false
 
 jobs:
   released-schema:
