@@ -60,10 +60,10 @@
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
             }
           },
-          "description": "Glob patterns of the directories left out of `members`, relative to this `nagi.toml`'s directory. `.` segments are read by their spelling; a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./m/../m`), is a configuration error."
+          "description": "Glob patterns of the directories left out of `members`, relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling; a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above this directory (`../m`) is a configuration error."
         },
         "sources": {
           "anyOf": [
@@ -128,10 +128,10 @@
               "items": {
                 "type": "string",
                 "not": {
-                  "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns of the source's SQL files, relative to this `nagi.toml`'s directory. Every file a pattern matches is read as SQL of this source's dialect, whatever its extension (`sql/**/*.ddl`). A `.dsql` file is not a SQL file: list it in `dsql.include`; a pattern here that matches one is a configuration error (`config.dsql-in-include`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "exclude": {
               "type": [
@@ -141,10 +141,10 @@
               "items": {
                 "type": "string",
                 "not": {
-                  "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns of files left out of `include`, relative to this `nagi.toml`'s directory. They do not apply to the `.dsql` files (`dsql.exclude`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "respect-ignore-files": {
               "description": "Respect `.gitignore` / `.ignore` and hidden-file filters while\ndiscovering this source's files.",
@@ -169,16 +169,6 @@
             },
             "connection": {
               "$ref": "#/definitions/PostgresSourceConnection"
-            },
-            "dsql": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/DsqlOptions"
-                },
-                {
-                  "type": "null"
-                }
-              ]
             },
             "migration": {
               "anyOf": [
@@ -272,10 +262,10 @@
               "items": {
                 "type": "string",
                 "not": {
-                  "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns of the source's SQL files, relative to this `nagi.toml`'s directory. Every file a pattern matches is read as SQL of this source's dialect, whatever its extension (`sql/**/*.ddl`). A `.dsql` file is not a SQL file: list it in `dsql.include`; a pattern here that matches one is a configuration error (`config.dsql-in-include`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "exclude": {
               "type": [
@@ -285,10 +275,10 @@
               "items": {
                 "type": "string",
                 "not": {
-                  "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+                  "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
                 }
               },
-              "description": "Glob patterns of files left out of `include`, relative to this `nagi.toml`'s directory. They do not apply to the `.dsql` files (`dsql.exclude`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns relative to this `nagi.toml`'s directory. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "respect-ignore-files": {
               "description": "Respect `.gitignore` / `.ignore` and hidden-file filters while\ndiscovering this source's files.",
@@ -313,16 +303,6 @@
             },
             "connection": {
               "$ref": "#/definitions/SnowflakeSourceConnection"
-            },
-            "dsql": {
-              "anyOf": [
-                {
-                  "$ref": "#/definitions/DsqlOptions"
-                },
-                {
-                  "type": "null"
-                }
-              ]
             },
             "migration": {
               "anyOf": [
@@ -937,19 +917,6 @@
             }
           ]
         },
-        "trailing-comment-spaces": {
-          "title": "Spaces before a trailing comment",
-          "description": "Sets how many spaces go in front of a line comment (`--`, and `#` in MySQL and BigQuery) that follows code on its line, whatever the input had there.\nA comment on a line of its own and block comments (`/* ... */`) are not affected. The spaces count toward `line-width`.\n\n```sql\n-- trailing-comment-spaces = 1 (default)\nSELECT\n  id, -- key\n  name -- label\nFROM\n  users;\n\n-- trailing-comment-spaces = 2\nSELECT\n  id,  -- key\n  name  -- label\nFROM\n  users;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#trailing-comment-spaces",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/TrailingCommentSpaces"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": 1
-        },
         "trailing-comma": {
           "title": "Trailing comma policy",
           "description": "`trailing-comma` applies one policy to every place the dialect allows a trailing comma. Today that is only the Snowflake `SELECT` column list. Comments between the last column and `FROM` are left alone in every mode.\n\n- `preserve`: keep the input as written\n- `remove`: always drop the trailing comma\n- `multiline`: add it when the list is broken across lines, omit it on one line\n- `magic` (default): if the input has a trailing comma, keep the list broken; never add one\n\nDialect: Snowflake only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#trailing-comma",
@@ -974,7 +941,7 @@
         },
         "column-definition-lines": {
           "title": "Lines of column definitions",
-          "description": "Sets how a list of column definitions is laid out: `CREATE TABLE` (also `CREATE TABLE ... PARTITION OF` and `OF type`), `CREATE FOREIGN TABLE`, the attributes of `CREATE TYPE ... AS (...)` and the columns a Snowflake `ADD COLUMN` adds.\n\n- `multiline` (default): one definition per line, even for a single one, even when the list fits `line-width` and whatever the input was\n- `auto`: like any other bracketed list, the list keeps the input's one-line or multi-line form when there is no `line-width`, and breaks only when it does not fit `line-width`\n\nA Snowflake `ADD COLUMN` that adds one column has no list and stays on one line. Lists of names only (`CREATE VIEW v (a, b)`, `INSERT INTO t (a, b)`), `UPDATE ... SET`, `VALUES`, function arguments, `IN (...)` and `SELECT` columns are not affected. This is not `column-alignment`, which only aligns a list that is already broken.\n\n```sql\n-- multiline\nCREATE TABLE a (\n  a INT,\n  b INT,\n  c INT\n);\n\n-- auto, with the input on one line\nCREATE TABLE a (a INT, b INT, c INT);\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-definition-lines",
+          "description": "Sets how a list of column definitions is laid out: `CREATE TABLE` (also `CREATE TABLE ... PARTITION OF` and `OF type`), `CREATE FOREIGN TABLE`, the attributes of `CREATE TYPE ... AS (...)` and the columns a Snowflake `ADD COLUMN` adds (two or more).\n\n- `multiple` (default): one definition per line, even when the list fits `line-width` and whatever the input was\n- `auto`: like any other bracketed list, the list keeps the input's one-line or multi-line form when there is no `line-width`, and breaks only when it does not fit `line-width`\n\nLists of names only (`CREATE VIEW v (a, b)`, `INSERT INTO t (a, b)`), `UPDATE ... SET`, `VALUES`, function arguments, `IN (...)` and `SELECT` columns are not affected. This is not `column-alignment`, which only aligns a list that is already broken.\n\n```sql\n-- multiple\nCREATE TABLE a (\n  a INT,\n  b INT,\n  c INT\n);\n\n-- auto, with the input on one line\nCREATE TABLE a (a INT, b INT, c INT);\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-definition-lines",
           "anyOf": [
             {
               "$ref": "#/definitions/ColumnDefinitionLines"
@@ -983,11 +950,11 @@
               "type": "null"
             }
           ],
-          "default": "multiline"
+          "default": "multiple"
         },
         "column-select-lines": {
           "title": "Lines of SELECT columns",
-          "description": "Sets how the column list of a `SELECT` and of a `RETURNING` is laid out.\n\n- `auto` (default): like any other list, the list keeps the input's one-line or multi-line form when there is no `line-width`, and breaks only when it does not fit `line-width`\n- `multiline`: one column per line, even for a single column, even when it fits `line-width` and whatever the input was\n\n`multiline` applies to every `SELECT` (subqueries, `WITH`, each side of a `UNION`, the body of a view, with `DISTINCT`, `DISTINCT ON (...)` or Snowflake `TOP n`) and to the `RETURNING` of PostgreSQL. The statement gets the form it has when it does not fit `line-width`, so its other clauses take their own lines too. `GROUP BY`, `ORDER BY`, `UPDATE ... SET`, function arguments and the column list of an `INSERT` do not break because of this key.\n\n```sql\n-- auto, with the input on one line\nSELECT id, name FROM users;\n\n-- multiline\nSELECT\n  id,\n  name\nFROM\n  users;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-select-lines",
+          "description": "Sets how the column list of a `SELECT` and of a `RETURNING` is laid out.\n\n- `auto` (default): like any other list, the list keeps the input's one-line or multi-line form when there is no `line-width`, and breaks only when it does not fit `line-width`\n- `multiple`: one column per line when the list has two or more columns, even when it fits `line-width` and whatever the input was\n\n`multiple` applies to every `SELECT` (subqueries, `WITH`, each side of a `UNION`, the body of a view, with `DISTINCT`, `DISTINCT ON (...)` or Snowflake `TOP n`) and to the `RETURNING` of PostgreSQL. The statement gets the form it has when it does not fit `line-width`, so its other clauses take their own lines too. A single column (`SELECT 1`) stays on one line. `GROUP BY`, `ORDER BY`, `UPDATE ... SET`, function arguments and the column list of an `INSERT` do not break because of this key.\n\n```sql\n-- auto, with the input on one line\nSELECT id, name FROM users;\n\n-- multiple\nSELECT\n  id,\n  name\nFROM\n  users;\n```\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#column-select-lines",
           "anyOf": [
             {
               "$ref": "#/definitions/ColumnSelectLines"
@@ -1104,19 +1071,6 @@
           "anyOf": [
             {
               "$ref": "#/definitions/CastStyle"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "preserve"
-        },
-        "table-path-quoting": {
-          "title": "Table path quoting",
-          "description": "`table-path-quoting` writes one pair of backticks around a whole BigQuery table path. It has no effect in the other dialects. A quoted path gives no implicit alias and never reads an array of another item, so a table of `FROM`, `UPDATE`, `DELETE` or `MERGE` without a written alias, and a path that may start with the name of a row (`FROM d.t AS t, t.arr AS x`), are left alone. So are a name of one part, a path with `INFORMATION_SCHEMA`, and a path with a comment inside.\n\n- `preserve` (default): keep each path as written\n- `whole`: write one pair of backticks around the whole path\n\n```sql\n-- table-path-quoting = \"whole\"\nSELECT o.id FROM `my-project`.sales.orders AS o;\n-- becomes\nSELECT o.id FROM `my-project.sales.orders` AS o;\n```\n\nWith a value other than `preserve`, `nagi lint` and the editor also report each place this key would change, as the warning `format.table-path-quoting` with a fix.\n\nDocumentation: https://nagi-sql.dev/docs/latest/format-rules#table-path-quoting",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/TablePathQuoting"
             },
             {
               "type": "null"
@@ -1524,28 +1478,6 @@
         }
       ]
     },
-    "TablePathQuoting": {
-      "title": "Table path quoting",
-      "oneOf": [
-        {
-          "description": "Keep each path as written.",
-          "type": "string",
-          "const": "preserve"
-        },
-        {
-          "description": "Write one pair of backticks around the whole path.",
-          "type": "string",
-          "const": "whole"
-        }
-      ]
-    },
-    "TrailingCommentSpaces": {
-      "description": "The number of spaces in front of a trailing `--` comment.",
-      "type": "integer",
-      "format": "uint8",
-      "minimum": 1,
-      "maximum": 255
-    },
     "TrailingComma": {
       "title": "Trailing comma policy",
       "oneOf": [
@@ -1575,21 +1507,14 @@
       "title": "Lines of column definitions",
       "oneOf": [
         {
-          "description": "One definition per line, even for a single one and even when the list fits `line-width` (default).",
+          "description": "One definition per line, even when the list fits `line-width` (default).",
           "type": "string",
-          "const": "multiline"
+          "const": "multiple"
         },
         {
           "description": "Follow the input or `line-width` like any other list.",
           "type": "string",
           "const": "auto"
-        },
-        {
-          "description": "Deprecated: renamed to `multiline` after v0.4.0. `multiple` is read as `multiline` and gives a `config.deprecated-setting` warning; write `multiline` instead.",
-          "deprecationMessage": "renamed to `multiline` after v0.4.0. `multiple` is read as `multiline` and gives a `config.deprecated-setting` warning; write `multiline` instead.",
-          "deprecated": true,
-          "type": "string",
-          "const": "multiple"
         }
       ]
     },
@@ -1602,14 +1527,7 @@
           "const": "auto"
         },
         {
-          "description": "One column per line, even for a single one and even when it fits `line-width`.",
-          "type": "string",
-          "const": "multiline"
-        },
-        {
-          "description": "Deprecated: renamed to `multiline` after v0.4.0. `multiple` is read as `multiline` and gives a `config.deprecated-setting` warning; write `multiline` instead.",
-          "deprecationMessage": "renamed to `multiline` after v0.4.0. `multiple` is read as `multiline` and gives a `config.deprecated-setting` warning; write `multiline` instead.",
-          "deprecated": true,
+          "description": "One column per line when the list has two or more, even when it fits `line-width`.",
           "type": "string",
           "const": "multiple"
         }
@@ -1786,91 +1704,7 @@
           "default": "ignore"
         },
         "no-null-comparison": {
-          "description": "Reports `=`, `<>` or `!=` with the constant `NULL` on one side (`x = NULL`), which never yields true; write `IS NULL` or `IS NOT NULL`. The diagnostic carries a suggested rewrite. `NOT IN` with the constant `NULL` in its list (`x NOT IN (1, NULL)`), which never yields true either, is reported without one. A cast `NULL` (`NULL::int`), `NULL = NULL`, a row value, `= ANY` and assignments are not reported. `x < NULL` and the like, a bare `NULL` in the list of `IN` and `CASE x WHEN NULL` are reported without a rewrite.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-null-comparison",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-empty-identifier": {
-          "description": "Reports a name of no character (`\"\"`) where it is given: to a table, a column, a role, an alias, a CTE and the like. Snowflake accepts such a name, and it is most often a missing name or an unfilled template. Reading the name is not reported. PostgreSQL refuses `\"\"`, which is a syntax error there and not this rule's.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-empty-identifier",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-constant-condition": {
-          "description": "Reports conditions on one column that cancel each other out, so the result does not depend on the row: `s = 'a' AND s = 'b'` and `q > 10 AND q < 5` never match, `s <> 'a' OR s <> 'b'` matches every row where the column is not null, and the lower bound of `q BETWEEN 100 AND 1` is greater than the upper one. Only comparisons of a column with constants are read. `1 = 1` and `TRUE` are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-constant-condition",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-self-comparison": {
-          "description": "Reports a column compared with itself (`x = x`, `x <> x`, `ON u.id = u.id`), which only says whether it is null. An assignment (`SET x = x`) is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-self-comparison",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-unreachable-case-branch": {
-          "description": "Reports a `WHEN` that an earlier `WHEN` of the same `CASE` always takes first: the same condition or value written twice, or `WHEN q > 100` after `WHEN q > 10`. A condition that calls a function or holds a parameter is not compared.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-unreachable-case-branch",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-condition-in-count": {
-          "description": "Reports `COUNT(s = 'paid')` and `COUNT(CASE WHEN ... THEN 1 ELSE 0 END)`. `COUNT` skips only null, so both count the rows that do not meet the condition too; write `COUNT(CASE WHEN ... THEN 1 END)`. `COUNT(DISTINCT ...)` is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-condition-in-count",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-aggregate-in-exists": {
-          "description": "Reports `EXISTS (SELECT COUNT(*) ...)` (`SUM`, `AVG`, `MIN` and `MAX` too). A query with an aggregate and no `GROUP BY` always returns one row, so `EXISTS` is always true. A query with `GROUP BY`, `HAVING`, a set operation or a row limit is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-aggregate-in-exists",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "last-value-requires-frame": {
-          "description": "PostgreSQL only: reports `LAST_VALUE(...) OVER (... ORDER BY ...)` without a frame clause. The default frame ends at the current row, so the result is the value of the current row and not of the last row of the partition. No other dialect's source reports it.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#last-value-requires-frame",
+          "description": "Reports `=`, `<>` or `!=` with the constant `NULL` on one side (`x = NULL`), which never yields true; write `IS NULL` or `IS NOT NULL`. The diagnostic carries a suggested rewrite. A cast `NULL` (`NULL::int`), `NULL = NULL`, a row value, `IN`, `= ANY` and assignments are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-null-comparison",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1985,20 +1819,8 @@
     "CheckRules": {
       "type": "object",
       "properties": {
-        "date-only-upper-bound": {
-          "description": "Reports `created_at BETWEEN '2026-01-01' AND '2026-01-31'` where `created_at` is a table column with a time of day. The upper bound is 00:00:00 of the date, so the rest of that day is left out; compare with `>=` and with `<` the next day. A `date` column and a bound with a time are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#date-only-upper-bound",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
         "deferred": {
-          "description": "Reports a name that code which may not run reads, when no SQL file defines it or an earlier statement dropped it: a PL/pgSQL routine's body, which PostgreSQL resolves only when the routine is called, and the statements of a branch or a loop body of a `DO` block that no test of the catalog guards (`IF EXISTS (SELECT ... FROM information_schema.columns ...)` and the like are not read). nagi does not know whether that code runs, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body that always run and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the eight rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-relation`, `check.deferred.unknown-column`, `check.deferred.unknown-function`, `check.deferred.unknown-type` (a type the body casts to, which the SQL files create or drop after the routine), `check.deferred.type-mismatch`, `check.deferred.dropped-relation`, `check.deferred.dropped-column` and `check.deferred.variable-conflict` (a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs); `-- nagi: ignore check.deferred` suppresses all eight.\n\nA Snowflake source runs `unknown-relation` and `unknown-column` only, for a statement nagi does not model in full (a `JOIN` after a comma in `FROM`, a `NATURAL JOIN`, a column list on an alias, an output with neither an alias nor a column name, a statement the replay does not model, a table of another database): a name nagi cannot find there may exist, so it is a warning by default. It runs `unknown-function` for a call of a name that no builtin the Snowflake function reference lists and no SQL file defines: the reference may not list every name Snowflake accepts, so it is a warning by default too. Write those three in the table form; the other five are PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
+          "description": "Reports a name that code which may not run reads, when no SQL file defines it or an earlier statement dropped it: a PL/pgSQL routine's body, which PostgreSQL resolves only when the routine is called, and the statements of a branch or a loop body of a `DO` block that no test of the catalog guards (`IF EXISTS (SELECT ... FROM information_schema.columns ...)` and the like are not read). nagi does not know whether that code runs, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body that always run and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the seven rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-relation`, `check.deferred.unknown-column`, `check.deferred.unknown-function`, `check.deferred.type-mismatch`, `check.deferred.dropped-relation`, `check.deferred.dropped-column` and `check.deferred.variable-conflict` (a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs); `-- nagi: ignore check.deferred` suppresses all seven.\n\nA Snowflake source runs `unknown-relation` and `unknown-column` only, for a statement nagi does not model in full (a `JOIN` after a comma in `FROM`, a `NATURAL JOIN`, a column list on an alias, an output with neither an alias nor a column name, a statement the replay does not model, a table of another database): a name nagi cannot find there may exist, so it is a warning by default. It runs `unknown-function` for a call of a name that no builtin the Snowflake function reference lists and no SQL file defines: the reference may not list every name Snowflake accepts, so it is a warning by default too. Write those three in the table form; the other four are PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
           "anyOf": [
             {
               "$ref": "#/definitions/DeferredRules"
@@ -2045,18 +1867,6 @@
           ],
           "default": "error"
         },
-        "implicit-outer-reference": {
-          "description": "Reports `customer_id IN (SELECT customer_id FROM customers)` where `customers` has no `customer_id`: the subquery reads the column of the enclosing query, so every row where it is not null matches. A name with a qualifier is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#implicit-outer-reference",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
         "index-defeating-cast": {
           "description": "Reports a comparison or join whose implicit cast lands on the indexed column, so PostgreSQL cannot use the index. Here `integer` is compared with `numeric`: the column is converted, not the other side. Cast the other side, or give both columns the same type.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#index-defeating-cast",
           "anyOf": [
@@ -2093,46 +1903,10 @@
           ],
           "default": "warn"
         },
-        "lossy-integer-division": {
-          "description": "Reports a division of integers where the fraction is wanted: `COUNT(...) / COUNT(...)` and `ROUND(a / b, 2)` of integers. Cast one side to `numeric`. Any other division of integers is not reported.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#lossy-integer-division",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "nullable-not-in": {
-          "description": "Reports `id NOT IN (SELECT customer_id FROM orders)` where `customer_id` can be null: one null makes `NOT IN` match no row. Not reported when a condition of the subquery reads the column, or when the column is of a view, a CTE or a subquery. Use `NOT EXISTS`, or filter the nulls out. Off by default.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#nullable-not-in",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "ignore"
-        },
         "nullable-parameter-comparison": {
           "description": "Deprecated: no longer needed since v0.2.0. This rule no longer reports anything, and the key is accepted only so that an existing nagi.toml keeps loading. A parameter whose every use compares it in the row filter (`WHERE email = :email`) is inferred NOT NULL, since passing NULL matches no row; write `:email::text IS NULL OR ...`, `IS NOT DISTINCT FROM` or `COALESCE` where NULL is meant to be accepted. Remove the key.",
           "deprecationMessage": "no longer needed since v0.2.0. This rule no longer reports anything, and the key is accepted only so that an existing nagi.toml keeps loading. A parameter whose every use compares it in the row filter (`WHERE email = :email`) is inferred NOT NULL, since passing NULL matches no row; write `:email::text IS NULL OR ...`, `IS NOT DISTINCT FROM` or `COALESCE` where NULL is meant to be accepted. Remove the key.",
           "deprecated": true,
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "outer-join-defeating-filter": {
-          "description": "Reports a `WHERE` condition that removes the rows an outer join adds, as in `c LEFT JOIN o ON ... WHERE o.status = 'paid'`, so the join works as an inner join (a `FULL JOIN` as a `LEFT JOIN` or a `RIGHT JOIN` when one side is filtered). `IS NULL`, `IS NOT NULL`, `COALESCE(...)` and a condition with `OR` are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#outer-join-defeating-filter",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2238,42 +2012,6 @@
             }
           ],
           "default": "error"
-        },
-        "unknown-type": {
-          "description": "Reports a type name that no type has: not a built-in type of the dialect, not a type a loaded SQL file creates (`CREATE TYPE`, `CREATE DOMAIN`, the row type of a table or view) and not a type of a `.dsql` file, wherever a type is written: a cast, a column, a routine's argument or result, a domain, a variable of a PL/pgSQL body, `DROP TYPE`. The database refuses the statement (PostgreSQL: `type \"x\" does not exist`; Snowflake: `Unsupported data type 'X'.`). In a Snowflake source it is reported in the casts of a query, the columns of a table and the definition of a `LANGUAGE SQL` routine, and a table's name is no type. A type that exists but that nagi cannot determine is reported by `undetermined-type`. Through v0.4.0 this diagnostic was `semantic.unknown-type`, whose level could not be set, and the key `unknown-type` was an old name of `undetermined-type`; to set the level of that rule, write `undetermined-type`.\n\nDialect: PostgreSQL and Snowflake.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-type",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "error"
-        },
-        "unrelated-join-condition": {
-          "description": "Reports a join condition that compares two columns but reads only one side of the join, as in `o JOIN c ON o.customer_id = o.id`: each row it accepts is joined with every row of the other side.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unrelated-join-condition",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "zero-array-subscript": {
-          "description": "Reports the subscript `[0]` of an array, as in `(ARRAY['a', 'b'])[0]`. PostgreSQL arrays count from 1 unless the value says otherwise, so the result is null. `jsonb`, `point`, `int2vector` and `oidvector`, a slice, an assignment and an array that a view, a CTE or a subquery gives are not reported.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#zero-array-subscript",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
         },
         "aggregate-function-context-mismatch": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.function-context-mismatch`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.function-context-mismatch`.",
@@ -2975,6 +2713,20 @@
           "default": "error",
           "deprecated": true
         },
+        "unknown-type": {
+          "description": "Deprecated: renamed to `check.rules.undetermined-type` in v0.4.0. The old name is read as the new one; write the new name.",
+          "deprecationMessage": "renamed to `check.rules.undetermined-type` in v0.4.0. The old name is read as the new one; write the new name.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn",
+          "deprecated": true
+        },
         "unsupported-alter-action": {
           "description": "Deprecated: no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
           "deprecationMessage": "no longer needed since v0.2.0. The diagnostic is now `semantic.invalid-ddl`, which is always an `error` and is not a rule, so its level cannot be set here. Remove the key; to let a statement through, write `-- nagi: ignore semantic.invalid-ddl`.",
@@ -3072,66 +2824,6 @@
           ],
           "default": "error",
           "deprecated": true
-        },
-        "column-shadows-argument": {
-          "description": "Reports a name in the body of a `LANGUAGE sql` function that reads a column of the query although an argument of the function has the same name (`CREATE FUNCTION f(id integer) ... SELECT name FROM users WHERE id = id`). PostgreSQL takes the column. Write the function's name before the argument (`f.id`) or its number (`$1`), or qualify the column.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#column-shadows-argument",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "cross-category-cast": {
-          "description": "Reports a value of another kind of type than the column an `INSERT`, `UPDATE`, `MERGE` or upsert assigns it to, such as text into an `INTEGER` column or a date into a `TEXT` column, and a comparison of two values of different kinds, such as `age = 'abc'` or `name = age`, where no error is reported for it. The database converts the value without being asked to, and Snowflake fails on a value it cannot convert. A constant that reads as a value of the other type (`'123'`), a number assigned to a text column, and an explicit `CAST` are not reported.\n\nDialect: PostgreSQL and Snowflake.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#cross-category-cast",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "deprecated-routine": {
-          "description": "Reports a call of a routine whose `.dsql` declaration has a `-- @deprecated` tag. The message is the text of the tag, which says what to use instead.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deprecated-routine",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "maybe-called": {
-          "description": "Reports a call of a PL/pgSQL routine that the statement may not reach, as in `SELECT f(1) FROM orders`, `WHERE` or a later `CASE` branch, when the body of the routine always fails: it reads a table or a column that is missing at the call, or the routine is a trigger function. PostgreSQL fails when it reaches the call and accepts the statement when it does not, so the call is a warning even when the statement reads a table that is always empty. A call that surely runs is reported by `unknown-relation`, `unknown-column`, `dropped-relation` and `dropped-column`, or, for a trigger function, by `semantic.function-context-mismatch`.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#maybe-called",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "uncast-variant-null-test": {
-          "description": "Reports a null test on an element of a VARIANT, OBJECT or ARRAY that nothing casts (`data:key IS NULL`, `data['k'] IS NOT NULL`). A JSON `null` is not the SQL NULL, so the test finds only the rows without the key. Write `data:key::VARCHAR IS NULL` to include a JSON `null`, or `IS_NULL_VALUE(data:key)` to find it alone. Testing for the key alone is valid SQL, so the rule is off unless it is set.\n\nDialect: Snowflake only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#uncast-variant-null-test",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "ignore"
         }
       },
       "additionalProperties": false,
@@ -3190,82 +2882,6 @@
       "additionalProperties": false,
       "x-tombi-table-keys-order": "schema"
     },
-    "DsqlOptions": {
-      "title": "DSQL Files Configuration",
-      "description": "The source's `.dsql` files, which declare the objects its SQL uses and no SQL file of the project creates. A source without `dsql` reads no `.dsql` file. The source's own `include` and `exclude` are about its SQL files only.\n\n```toml\ndsql.include = [\"sql/**/*.dsql\"]\n```",
-      "type": "object",
-      "properties": {
-        "include": {
-          "title": "A list of .dsql files to read.",
-          "description": "Glob patterns relative to this `nagi.toml`'s directory. Each pattern ends in `.dsql`. `.` segments are read by their spelling (`./sql/*.dsql` is `sql/*.dsql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.dsql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\.[dD][sS][qQ][lL]$",
-            "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
-            }
-          }
-        },
-        "exclude": {
-          "title": "A list of .dsql files to leave out.",
-          "description": "Glob patterns of files left out of `dsql.include`, relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.dsql` is `sql/*.dsql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.dsql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
-          "type": [
-            "array",
-            "null"
-          ],
-          "items": {
-            "type": "string",
-            "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
-            }
-          }
-        }
-      },
-      "required": [
-        "include"
-      ],
-      "additionalProperties": false
-    },
-    "LayerDsqlOptions": {
-      "title": "Layer DSQL Files Configuration",
-      "description": "The `dsql` of a `workspace = true` source (a layer): `.dsql` files below the directory of the `nagi.toml` that writes it, added to the `dsql.include` of the inherited definition, and files below it left out.",
-      "type": "object",
-      "properties": {
-        "include": {
-          "title": "A list of .dsql files to read.",
-          "description": "Glob patterns relative to this `nagi.toml`'s directory. Each pattern ends in `.dsql`. `.` segments are read by their spelling (`./sql/*.dsql` is `sql/*.dsql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.dsql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
-          "type": "array",
-          "minItems": 1,
-          "items": {
-            "type": "string",
-            "minLength": 1,
-            "pattern": "\\.[dD][sS][qQ][lL]$",
-            "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
-            }
-          }
-        },
-        "exclude": {
-          "title": "A list of .dsql files to leave out.",
-          "description": "Glob patterns of files left out of `dsql.include`, relative to this `nagi.toml`'s directory. `.` segments are read by their spelling (`./sql/*.dsql` is `sql/*.dsql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.dsql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
-          "type": [
-            "array",
-            "null"
-          ],
-          "items": {
-            "type": "string",
-            "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
-            }
-          }
-        }
-      },
-      "additionalProperties": false,
-      "minProperties": 1
-    },
     "MigrationOptions": {
       "title": "Migration Files Configuration",
       "description": "Narrows the set of source files that contribute DDL (CREATE/ALTER/DROP\nTABLE, CREATE VIEW, CREATE FUNCTION, CREATE TYPE, CREATE INDEX, COMMENT)\nto the schema registry. Files that do not match `include`/`exclude` are\nstill parsed and type-checked as queries, but any DDL they contain is\nignored.\n\nWhen `include` is empty, the migration filter is disabled and every file\nmatched by the surrounding `sources.*.include`/`sources.*.exclude`\nbecomes a DDL source, preserving the previous behavior.",
@@ -3273,19 +2889,19 @@
       "properties": {
         "include": {
           "title": "A list of migration files to include for DDL collection.",
-          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.\n\nA `.dsql` file cannot be listed: it declares and has no place in the order of the\nmigrations. A pattern that matches one is a configuration error\n(`config.dsql-in-migration`) and the file is not read as a migration; list it\nin the source's `dsql.include` instead.",
+          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.\n\nA `.dsql` file cannot be listed: it declares and has no place in the order of the\nmigrations. A pattern that matches one is a configuration error\n(`config.dsql-in-migration`) and the file is not read as a migration; list it\nin the source's `include` instead.",
           "type": "array",
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
             }
           },
           "default": []
         },
         "exclude": {
           "title": "A list of migration files to exclude from DDL collection.",
-          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "description": "The files are matched using the glob pattern syntax, evaluated\nrelative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": [
             "array",
             "null"
@@ -3293,7 +2909,7 @@
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
             }
           }
         }
@@ -3302,28 +2918,21 @@
     },
     "DbtOptions": {
       "title": "dbt Relation Catalog",
-      "description": "Reads the relations of one dbt project contained by the source root\nfrom the manifest dbt generates. `project-root` is relative to the\nsurrounding source root and `target-path` to `project-root`; each is below the directory it\nis relative to, because the dbt project's models are files of the source: an absolute path or a\n`..` segment, even one that stays inside, is a configuration error. Profiles, credentials and\nenvironment variables are not configuration inputs.",
+      "description": "Reads the relations of one dbt project contained by the source root\nfrom the manifest dbt generates. `project-root` is relative to the\nsurrounding source root and `target-path` to `project-root`; each is read by its\nspelling (`.` and `..` are accepted) and must stay inside the directory it\nis relative to after that: the dbt project's models are files of the source. Profiles, credentials and\nenvironment variables are not configuration inputs.",
       "type": "object",
       "properties": {
         "project-root": {
           "description": "Path to the dbt project root, relative to the surrounding source root.",
-          "type": "string",
-          "not": {
-            "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
-          }
+          "type": "string"
         },
         "target-path": {
-          "description": "Directory dbt writes `manifest.json` to, relative to `project-root`\n(not empty, not absolute, no `..` segment). Mirrors dbt's own\n`target-path`. Defaults to `target`, so the manifest is read from\n`<project-root>/target/manifest.json`.",
+          "description": "Directory dbt writes `manifest.json` to, relative to `project-root`\n(not empty, not absolute, no `..` that climbs out of `project-root`). Mirrors dbt's own\n`target-path`. Defaults to `target`, so the manifest is read from\n`<project-root>/target/manifest.json`.",
           "type": [
             "string",
             "null"
           ],
           "minLength": 1,
-          "default": null,
-          "not": {
-            "type": "string",
-            "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
-          }
+          "default": null
         }
       },
       "additionalProperties": false,
@@ -3347,42 +2956,13 @@
       "description": "The `nagi lineage` settings of one source: where its output (databases\nand named queries) is written for external client generators, and how\nits SQL files name queries.",
       "type": "object",
       "properties": {
-        "output-file": {
-          "description": "One path of a `.json` file, or an array of paths, that `nagi lineage` writes this source's document to,\neach relative to the `nagi.toml` that declares it. `.` and `..` segments are accepted, an absolute path is a configuration error. Every file gets the\nsame content, so clients in several languages can read one source's\nlineage. Several sources may list the same file: it is written once and\nholds every source that lists it. Each file at most once per source; empty (the default) writes no file. `nagi lineage` analyses only the sources that set this, so a source without it is not analysed (use `nagi check` for every source).\n\n```toml\nlineage.output-file = \"lineage.json\"\n# or\nlineage.output-file = [\"app1/lineage.json\", \"app2/lineage.json\"]\n```",
-          "oneOf": [
-            {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\.json$",
-              "not": {
-                "pattern": "^([/\\\\]|[A-Za-z]:)"
-              }
-            },
-            {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\.json$",
-                "not": {
-                  "pattern": "^([/\\\\]|[A-Za-z]:)"
-                }
-              },
-              "uniqueItems": true
-            }
-          ],
-          "default": []
-        },
         "output-files": {
           "description": "The `.json` files that `nagi lineage` writes this source's document to,\neach relative to the `nagi.toml` that declares it. Every file gets the\nsame content, so clients in several languages can read one source's\nlineage. Several sources may list the same file: it is written once and\nholds every source that lists it. Each file at most once per source; empty (the default) writes no file. `nagi lineage` analyses only the sources that set this, so a source without it is not analysed (use `nagi check` for every source).",
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1,
-            "pattern": "\\.json$",
-            "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)"
-            }
+            "pattern": "\\.json$"
           },
           "default": [],
           "uniqueItems": true
@@ -3417,17 +2997,17 @@
       "type": "object",
       "properties": {
         "include": {
-          "description": "Glob patterns matched relative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "description": "Glob patterns matched relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": "array",
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
             }
           }
         },
         "exclude": {
-          "description": "Glob patterns excluded relative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "description": "Glob patterns excluded relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": [
             "array",
             "null"
@@ -3435,7 +3015,7 @@
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
             }
           }
         },
@@ -3447,15 +3027,6 @@
               "$ref": "#/definitions/PostgresParameterStyle"
             }
           ]
-        },
-        "timeline": {
-          "title": "Timeline",
-          "description": "A migration file: the matching query files are checked against the schema as it is right after that file is applied, its own changes included. The path is written from the directory of this `nagi.toml` and has no glob. A file's `--! nagi: timeline` goes before it, the last matching entry wins, and the migration files the patterns also match are not changed by it. A path that `migration.include` does not select is a warning (`config.timeline-no-match`). A path that is absolute or has a `..` segment, even one that stays inside, is a configuration error.",
-          "type": "string",
-          "minLength": 1,
-          "not": {
-            "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
-          }
         },
         "format": {
           "anyOf": [
@@ -3665,91 +3236,7 @@
           "default": "ignore"
         },
         "no-null-comparison": {
-          "description": "Reports `=`, `<>` or `!=` with the constant `NULL` on one side (`x = NULL`), which never yields true; write `IS NULL` or `IS NOT NULL`. The diagnostic carries a suggested rewrite. `NOT IN` with the constant `NULL` in its list (`x NOT IN (1, NULL)`), which never yields true either, is reported without one. A cast `NULL` (`NULL::int`), `NULL = NULL`, a row value, `= ANY` and assignments are not reported. `x < NULL` and the like, a bare `NULL` in the list of `IN` and `CASE x WHEN NULL` are reported without a rewrite.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-null-comparison",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-empty-identifier": {
-          "description": "Reports a name of no character (`\"\"`) where it is given: to a table, a column, a role, an alias, a CTE and the like. Snowflake accepts such a name, and it is most often a missing name or an unfilled template. Reading the name is not reported. PostgreSQL refuses `\"\"`, which is a syntax error there and not this rule's.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-empty-identifier",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-constant-condition": {
-          "description": "Reports conditions on one column that cancel each other out, so the result does not depend on the row: `s = 'a' AND s = 'b'` and `q > 10 AND q < 5` never match, `s <> 'a' OR s <> 'b'` matches every row where the column is not null, and the lower bound of `q BETWEEN 100 AND 1` is greater than the upper one. Only comparisons of a column with constants are read. `1 = 1` and `TRUE` are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-constant-condition",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-self-comparison": {
-          "description": "Reports a column compared with itself (`x = x`, `x <> x`, `ON u.id = u.id`), which only says whether it is null. An assignment (`SET x = x`) is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-self-comparison",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-unreachable-case-branch": {
-          "description": "Reports a `WHEN` that an earlier `WHEN` of the same `CASE` always takes first: the same condition or value written twice, or `WHEN q > 100` after `WHEN q > 10`. A condition that calls a function or holds a parameter is not compared.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-unreachable-case-branch",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-condition-in-count": {
-          "description": "Reports `COUNT(s = 'paid')` and `COUNT(CASE WHEN ... THEN 1 ELSE 0 END)`. `COUNT` skips only null, so both count the rows that do not meet the condition too; write `COUNT(CASE WHEN ... THEN 1 END)`. `COUNT(DISTINCT ...)` is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-condition-in-count",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "no-aggregate-in-exists": {
-          "description": "Reports `EXISTS (SELECT COUNT(*) ...)` (`SUM`, `AVG`, `MIN` and `MAX` too). A query with an aggregate and no `GROUP BY` always returns one row, so `EXISTS` is always true. A query with `GROUP BY`, `HAVING`, a set operation or a row limit is not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-aggregate-in-exists",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "last-value-requires-frame": {
-          "description": "PostgreSQL only: reports `LAST_VALUE(...) OVER (... ORDER BY ...)` without a frame clause. The default frame ends at the current row, so the result is the value of the current row and not of the last row of the partition. No other dialect's source reports it.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#last-value-requires-frame",
+          "description": "Reports `=`, `<>` or `!=` with the constant `NULL` on one side (`x = NULL`), which never yields true; write `IS NULL` or `IS NOT NULL`. The diagnostic carries a suggested rewrite. A cast `NULL` (`NULL::int`), `NULL = NULL`, a row value, `IN`, `= ANY` and assignments are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-null-comparison",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -3770,17 +3257,17 @@
       "type": "object",
       "properties": {
         "include": {
-          "description": "Glob patterns matched relative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "description": "Glob patterns matched relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": "array",
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
             }
           }
         },
         "exclude": {
-          "description": "Glob patterns excluded relative to the source root. `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
+          "description": "Glob patterns excluded relative to the source root. `.` and `..` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, `\\x`, a drive such as `C:`) or climbs above the source root (`../q/*.sql`, `a/../../q/*.sql`) is a configuration error: the files are walked below the directory of the `nagi.toml` only.",
           "type": [
             "array",
             "null"
@@ -3788,7 +3275,7 @@
           "items": {
             "type": "string",
             "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
+              "pattern": "^([/\\\\]|[A-Za-z]:)|^(\\.[/\\\\]+)*\\.\\.([/\\\\]|$)"
             }
           }
         },
@@ -3800,15 +3287,6 @@
               "$ref": "#/definitions/SnowflakeParameterStyle"
             }
           ]
-        },
-        "timeline": {
-          "title": "Timeline",
-          "description": "A migration file: the matching query files are checked against the schema as it is right after that file is applied, its own changes included. The path is written from the directory of this `nagi.toml` and has no glob. A file's `--! nagi: timeline` goes before it, the last matching entry wins, and the migration files the patterns also match are not changed by it. A path that `migration.include` does not select is a warning (`config.timeline-no-match`). A path that is absolute or has a `..` segment, even one that stays inside, is a configuration error.",
-          "type": "string",
-          "minLength": 1,
-          "not": {
-            "pattern": "^([/\\\\]|[A-Za-z]:)|(^|[/\\\\])\\.\\.([/\\\\]|$)"
-          }
         },
         "format": {
           "anyOf": [
@@ -3880,7 +3358,7 @@
     },
     "InheritWorkspaceSource": {
       "title": "Inherit Workspace Data Source",
-      "description": "Uses `[workspace.sources.<name>]` as is, or layers this project's own files on it.\nA layer can write `include`, `exclude`, `dsql` and `migration` (and `lineage.output-file` with a `migration`).\nEvery layer file is added on top of the definition: `migration.include` on the catalog the\ndefinition's migrations end with, and `include` and `dsql.include` to the definition's. The dialect, the\nconnection and the rules stay those of the definition.\nNo other key is allowed; write the other settings in the workspace definition.",
+      "description": "Uses `[workspace.sources.<name>]` as is, or layers this project's own files on it.\nA layer can write `migration`, `include` and `exclude` (and `lineage.output-files` with a `migration`).\nEvery layer file is added on top of the definition: `migration.include` on the catalog the\ndefinition's migrations end with, and `include` to the definition's `include`. The dialect, the\nconnection and the rules stay those of the definition.\nNo other key is allowed; write the other settings in the workspace definition.",
       "type": "object",
       "properties": {
         "workspace": {
@@ -3914,14 +3392,6 @@
             }
           }
         },
-        "dsql": {
-          "description": "This project's own `.dsql` files, added to the ones the inherited definition's `dsql.include` selects; `dsql.exclude` leaves files of this project out. Only the files of this project see the declarations of the layer. Paths start at this project's `nagi.toml` directory, and a pattern cannot leave it (no absolute path, no `..`).",
-          "allOf": [
-            {
-              "$ref": "#/definitions/LayerDsqlOptions"
-            }
-          ]
-        },
         "migration": {
           "description": "Migration files layered on top of the inherited definition: they are applied after the catalog that the definition's migrations end with, so this is the place for this project's own temporary or analysis tables. Only the files of this project see the layer; relative paths start at this project's directory. A pattern writes no absolute path and no `..` segment.",
           "allOf": [
@@ -3931,7 +3401,7 @@
           ]
         },
         "lineage": {
-          "description": "Only with `migration`. The `nagi lineage` settings of this layer: its scope of the source writes its document to `output-file` instead of the definition's files.",
+          "description": "Only with `migration`. The `nagi lineage` settings of this layer: its scope of the source writes its document to `output-files` instead of the definition's files.",
           "allOf": [
             {
               "$ref": "#/definitions/LayerLineageTable"
@@ -3979,42 +3449,13 @@
       "description": "The `nagi lineage` settings of a layer (`workspace = true` with `migration`).",
       "type": "object",
       "properties": {
-        "output-file": {
-          "description": "One path of a `.json` file, or an array of paths, that `nagi lineage` writes this layer's scope of the source to, each relative to the `nagi.toml` that declares it (this project's directory). `.` and `..` segments are accepted, so a file outside this project can be named; an absolute path is a configuration error. When written, the scope writes these files and not the definition's `output-file`. Each file at most once; empty writes no file.",
-          "oneOf": [
-            {
-              "type": "string",
-              "minLength": 1,
-              "pattern": "\\.json$",
-              "not": {
-                "pattern": "^([/\\\\]|[A-Za-z]:)"
-              }
-            },
-            {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1,
-                "pattern": "\\.json$",
-                "not": {
-                  "pattern": "^([/\\\\]|[A-Za-z]:)"
-                }
-              },
-              "uniqueItems": true
-            }
-          ],
-          "default": []
-        },
         "output-files": {
-          "description": "The `.json` files that `nagi lineage` writes this layer's scope of the source to, each relative to the `nagi.toml` that declares it (this project's directory). When written, the scope writes these files and not the definition's `output-files`. `.` and `..` segments are accepted, so a file outside this project can be named; an absolute path is a configuration error. Each file at most once; empty writes no file.",
+          "description": "The `.json` files that `nagi lineage` writes this layer's scope of the source to, each relative to the `nagi.toml` that declares it (this project's directory). When written, the scope writes these files and not the definition's `output-files`. An item that names a file outside this project is dropped. Each file at most once; empty writes no file.",
           "type": "array",
           "items": {
             "type": "string",
             "minLength": 1,
-            "pattern": "\\.json$",
-            "not": {
-              "pattern": "^([/\\\\]|[A-Za-z]:)"
-            }
+            "pattern": "\\.json$"
           },
           "default": [],
           "uniqueItems": true
@@ -4159,7 +3600,7 @@
       "additionalProperties": false
     },
     "DeferredRules": {
-      "description": "One level for the eight rules of `check.rules.deferred`, or a table of some of them.",
+      "description": "One level for the seven rules of `check.rules.deferred`, or a table of some of them.",
       "anyOf": [
         {
           "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`.",
@@ -4209,18 +3650,6 @@
         },
         "unknown-function": {
           "description": "Reports a function or procedure that a statement in a branch or a loop body of a `DO` block calls and no catalog has by that name. A routine's body is not reported: a body that calls a function the source does not read is not read.",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
-        "unknown-type": {
-          "description": "Reports a type name in a cast of a PL/pgSQL routine's body (`x::mood`, `CAST(x AS mood)`) when the SQL files create, drop or rename the type after the routine: some calls find it and some do not. PostgreSQL looks the name up when the statement runs, not when the routine is created. A type no SQL file creates is `unknown-type` of `check.rules`, an error by default.\n\nDialect: PostgreSQL only.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
