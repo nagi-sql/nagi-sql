@@ -141,7 +141,34 @@ including the distribution of modified versions of the Software, without the
 need to prove actual damages or to post a bond or other security, to the extent
 permitted by applicable law.
 
-11. Governing Law And Jurisdiction
+11. Damages, Costs, And Restitution
+
+If you breach this license or infringe the Maintainer's rights in the Software,
+the Maintainer may, in addition to the relief described in Section 10 and to the
+extent permitted by applicable law, claim from you:
+
+- compensation for all damages arising from the breach or infringement,
+  including lost profits;
+- reimbursement of the reasonable costs incurred in connection with the breach
+  or infringement, including the costs of investigating it, preserving evidence,
+  having infringing copies taken down, and enforcing this license, as well as
+  court costs and reasonable attorneys' and experts' fees;
+- return of all benefits you obtained without legal basis through the breach or
+  infringement, including the fees that would have been payable for the Crew
+  Plan or other entitlement required for your use, together with statutory
+  interest;
+- payment of an amount equal to the profits you obtained through the breach or
+  infringement, including revenue from selling, renting, hosting, or otherwise
+  making available the Software or any modified version of it, less the expenses
+  directly attributable to that revenue.
+
+These claims are cumulative, and do not limit any other right or remedy
+available to the Maintainer, including any presumption or calculation of damages
+provided by the Copyright Act of Japan or other applicable law, except that the
+Maintainer may not recover more than once for the same loss. This section and
+Section 10 survive termination of this license.
+
+12. Governing Law And Jurisdiction
 
 This license is governed by the laws of Japan, without regard to its conflict of
 laws principles. The United Nations Convention on Contracts for the
@@ -151,8 +178,8 @@ out of or relating to the Software or this license, except that the Maintainer
 may seek injunctive or other equitable relief in any court of competent
 jurisdiction.
 
-12. Commercial Licensing Contact
+13. Commercial Licensing Contact
 
 For Crew Plans, the Plan Terms, and other commercial terms, contact:
 
-nagi-sql@outlook.com
+info@nagi-sql.dev
