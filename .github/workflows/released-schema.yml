@@ -1,0 +1,43 @@
+# `main` is live: SchemaStore serves jsonschema/nagi.json of `main` to every editor. So a pull request to `main` that
+# changes jsonschema/ fails unless it has the label `release-schema`. Unreleased changes go to `next` (see AGENTS.md).
+name: released-schema
+
+# pull_request_target runs the workflow of the default branch, so a pull request cannot switch off its own check.
+# Nothing of the pull request is checked out or run.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+
+permissions:
+  pull-requests: read
+
+concurrency:
+  group: released-schema-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  released-schema:
+    name: released-schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Refuse unreleased schema changes on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          files=$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          if ! grep -q '^jsonschema/' <<<"$files"; then
+            echo "jsonschema/ is not changed."
+            exit 0
+          fi
+          labels=$(gh api "repos/$REPO/pulls/$PR" --jq '.labels[].name')
+          if grep -qx 'release-schema' <<<"$labels"; then
+            echo "jsonschema/ is changed, and the label release-schema allows it."
+            exit 0
+          fi
+          echo "::error::This pull request changes jsonschema/ on main, which every editor reads at once. If the change is for the next release, change the base branch to next: gh pr edit $PR --base next. Only a maintainer decides to add the label release-schema (see AGENTS.md)."
+          exit 1

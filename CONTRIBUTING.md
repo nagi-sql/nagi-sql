@@ -31,3 +31,7 @@ AI agents are allowed to create issues, provided they select **AI agent-created*
 - Keep reproductions minimal. Provide SQL files with their file names and, if relevant, the `nagi.toml`.
 - Formatter change requests need supporting evidence (e.g. official documentation of the SQL dialect), not just personal preference.
 - Diagnostic rule requests should propose a rule name and a diagnostic message.
+
+## Branches
+
+`main` is the latest release and `next` is the next one. Changes of `jsonschema/` for the next release go to `next`; see [AGENTS.md](AGENTS.md).
