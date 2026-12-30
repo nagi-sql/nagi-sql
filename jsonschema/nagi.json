@@ -2659,7 +2659,7 @@
       "default": "warn"
     },
     "CheckRuleIndexDefeatingCast": {
-      "description": "Reports a comparison or join whose implicit cast lands on the indexed column, so PostgreSQL cannot use the index. Here `integer` is compared with `numeric`: the column is converted, not the other side. Cast the other side, or give both columns the same type.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#index-defeating-cast",
+      "description": "Reports a comparison or join whose implicit cast lands on the indexed column, so the database cannot use the index. PostgreSQL converts an `integer` column compared with `numeric`; MySQL, SQL Server and Oracle convert a text column compared with a number (`code = 1`), and SQL Server and Oracle a `VARCHAR` column compared with a national string (`code = N'x'`). Cast the other side, or write the constant in the type of the column (`code = '1'`).\n\nDialect: PostgreSQL, MySQL, SQL Server and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#index-defeating-cast",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2671,7 +2671,7 @@
       "default": "warn"
     },
     "CheckRuleJsonDuplicateKey": {
-      "description": "Reports a JSON object literal that repeats a key. Parsers keep only one of the values (`jsonb` keeps the last one), so the other value is silently lost. The warning is shown on every occurrence of the key.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#json-duplicate-key",
+      "description": "Reports a JSON object literal that repeats a key. The database accepts the text and uses only one of the values, so the other value is silently lost: `jsonb` of PostgreSQL and MySQL keep the last one, and BigQuery, SQL Server, SQLite, DuckDB and Oracle use the first one. The warning is shown on every occurrence of the key.\n\nDialect: every dialect but Snowflake.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#json-duplicate-key",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
