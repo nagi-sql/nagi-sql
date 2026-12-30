@@ -131,7 +131,7 @@
                   "pattern": "^(/|[A-Za-z]:)|\\\\|(^|/)\\.\\.(/|$)"
                 }
               },
-              "description": "Glob patterns of the source's SQL files, relative to this `nagi.toml`'s directory. Every file a pattern matches is read as SQL of this source's dialect, whatever its extension (`sql/**/*.ddl`). A `.dsql` file is not a SQL file: list it in `dsql.include`; a pattern here that matches one is a configuration error (`config.dsql-in-include`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, a drive such as `C:`), has a `\\` (directories are separated by `/` only, also on Windows) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns of the source's SQL files, relative to this `nagi.toml`'s directory. Every file a pattern matches is read as SQL of this source's dialect, whatever its extension (`sql/**/*.ddl`). A `.dsql` file is not a SQL file: list it in `dsql.include`; a pattern here that matches one is a configuration error (`config.dsql-in-include`). May be left out when the source has `dsql` or `migration`; a list that selects no file is a warning (`config.include-no-match`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, a drive such as `C:`), has a `\\` (directories are separated by `/` only, also on Windows) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "exclude": {
               "type": [
@@ -253,8 +253,24 @@
           "additionalProperties": false,
           "required": [
             "dialect",
-            "include",
             "connection"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "include"
+              ]
+            },
+            {
+              "required": [
+                "dsql"
+              ]
+            },
+            {
+              "required": [
+                "migration"
+              ]
+            }
           ],
           "x-tombi-table-keys-order": "schema"
         },
@@ -275,7 +291,7 @@
                   "pattern": "^(/|[A-Za-z]:)|\\\\|(^|/)\\.\\.(/|$)"
                 }
               },
-              "description": "Glob patterns of the source's SQL files, relative to this `nagi.toml`'s directory. Every file a pattern matches is read as SQL of this source's dialect, whatever its extension (`sql/**/*.ddl`). A `.dsql` file is not a SQL file: list it in `dsql.include`; a pattern here that matches one is a configuration error (`config.dsql-in-include`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, a drive such as `C:`), has a `\\` (directories are separated by `/` only, also on Windows) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
+              "description": "Glob patterns of the source's SQL files, relative to this `nagi.toml`'s directory. Every file a pattern matches is read as SQL of this source's dialect, whatever its extension (`sql/**/*.ddl`). A `.dsql` file is not a SQL file: list it in `dsql.include`; a pattern here that matches one is a configuration error (`config.dsql-in-include`). May be left out when the source has `dsql` or `migration`; a list that selects no file is a warning (`config.include-no-match`). `.` segments are read by their spelling (`./sql/*.sql` is `sql/*.sql`); a pattern that is absolute (`/x`, a drive such as `C:`), has a `\\` (directories are separated by `/` only, also on Windows) or has a `..` segment, even one that stays inside (`./a/../sql/*.sql`), is a configuration error: the files are walked below the directory of the `nagi.toml` only."
             },
             "exclude": {
               "type": [
@@ -397,8 +413,24 @@
           "additionalProperties": false,
           "required": [
             "dialect",
-            "include",
             "connection"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "include"
+              ]
+            },
+            {
+              "required": [
+                "dsql"
+              ]
+            },
+            {
+              "required": [
+                "migration"
+              ]
+            }
           ],
           "x-tombi-table-keys-order": "schema"
         }
