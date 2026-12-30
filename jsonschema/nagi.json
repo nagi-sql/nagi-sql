@@ -2117,6 +2117,9 @@
         "implicit-outer-reference": {
           "$ref": "#/definitions/CheckRuleImplicitOuterReference"
         },
+        "implicit-time-zone": {
+          "$ref": "#/definitions/CheckRuleImplicitTimeZone"
+        },
         "index-defeating-cast": {
           "$ref": "#/definitions/CheckRuleIndexDefeatingCast"
         },
@@ -2128,6 +2131,9 @@
         },
         "lossy-integer-division": {
           "$ref": "#/definitions/CheckRuleLossyIntegerDivision"
+        },
+        "midnight-date-comparison": {
+          "$ref": "#/definitions/CheckRuleMidnightDateComparison"
         },
         "nullable-not-in": {
           "$ref": "#/definitions/CheckRuleNullableNotIn"
@@ -2390,8 +2396,14 @@
         "implicit-outer-reference": {
           "$ref": "#/definitions/CheckRuleImplicitOuterReference"
         },
+        "implicit-time-zone": {
+          "$ref": "#/definitions/CheckRuleImplicitTimeZone"
+        },
         "lossy-implicit-cast": {
           "$ref": "#/definitions/CheckRuleLossyImplicitCast"
+        },
+        "midnight-date-comparison": {
+          "$ref": "#/definitions/CheckRuleMidnightDateComparison"
         },
         "nullable-not-in": {
           "$ref": "#/definitions/CheckRuleNullableNotIn"
@@ -2407,6 +2419,9 @@
         },
         "procedural": {
           "$ref": "#/definitions/CheckRuleProceduralCommon"
+        },
+        "session-dependent-cast": {
+          "$ref": "#/definitions/CheckRuleSessionDependentCast"
         },
         "undetermined-type": {
           "$ref": "#/definitions/CheckRuleUndeterminedType"
@@ -2688,6 +2703,18 @@
       ],
       "default": "warn"
     },
+    "CheckRuleImplicitTimeZone": {
+      "description": "Reports a column that holds an instant (`timestamptz` in PostgreSQL, `TIMESTAMP_LTZ` in Snowflake) read as a date or a local time without a time zone, such as `CAST(ts AS DATE)`, `EXTRACT(DAY FROM ts)` and `date_trunc('day', ts)`. It is read in the time zone of the session, so the same query can give another day in another session. Write the time zone (`ts AT TIME ZONE 'Asia/Tokyo'`; `CONVERT_TIMEZONE('Asia/Tokyo', ts)` in Snowflake). It is valid SQL, so the rule is off unless it is set.\n\nDialect: PostgreSQL and Snowflake.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "ignore"
+    },
     "CheckRuleIndexDefeatingCast": {
       "description": "Reports a comparison or join whose implicit cast lands on the indexed column, so the database cannot use the index. PostgreSQL converts an `integer` column compared with `numeric`; MySQL, SQL Server and Oracle convert a text column compared with a number (`code = 1`), and SQL Server and Oracle a `VARCHAR` column compared with a national string (`code = N'x'`). Cast the other side, or write the constant in the type of the column (`code = '1'`).\n\nDialect: PostgreSQL, MySQL, SQL Server and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#index-defeating-cast",
       "anyOf": [
@@ -2726,6 +2753,18 @@
     },
     "CheckRuleLossyIntegerDivision": {
       "description": "Reports a division of integers where the fraction is wanted: `COUNT(...) / COUNT(...)` and `ROUND(a / b, 2)` of integers. Cast one side to `numeric`, in SQLite to `REAL`. Any other division of integers is not reported.\n\nDialect: PostgreSQL, SQL Server and SQLite.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#lossy-integer-division",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
+    "CheckRuleMidnightDateComparison": {
+      "description": "Reports `created_at = '2026-12-27'`, `<>`, `IN` and `NOT IN` where `created_at` is a column of a table whose type has a time of day (`timestamp`). `DATE '2026-12-27'` is the same comparison. Only the rows at 00:00:00 of the date match and the rest of that day is left out; compare with `>=` the date and with `<` the next day. The upper bound of a `BETWEEN` is reported by `date-only-upper-bound`. A column is not reported where an enabled and validated `CHECK` constraint of its table proves that it holds only days, such as `created_at = CAST(created_at AS DATE)`. For another column that holds only days the comparison is right: add such a constraint, or set the rule to `ignore`.\n\nDialect: PostgreSQL and Snowflake.",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2835,7 +2874,7 @@
       "default": "warn"
     },
     "CheckRuleSessionDependentCast": {
-      "description": "Reports a comparison that converts between `timestamp` and `timestamptz` (or `date` and `timestamptz`) implicitly. The conversion uses the session `TimeZone` setting, so the same query can match different rows in another session. State the time zone with `AT TIME ZONE`.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#session-dependent-cast",
+      "description": "Reports a comparison of two columns that converts between a type without a time zone and one with it (`timestamp` or `date` and `timestamptz`; `TIMESTAMP_NTZ` or `DATE` and `TIMESTAMP_LTZ` or `TIMESTAMP_TZ` in Snowflake) implicitly. The conversion uses the time zone of the session, so the same query can match different rows in another session. State the time zone with `AT TIME ZONE` (`CONVERT_TIMEZONE` in Snowflake).\n\nDialect: PostgreSQL and Snowflake.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#session-dependent-cast",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
