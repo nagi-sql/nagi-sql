@@ -1902,7 +1902,7 @@
           "default": "warn"
         },
         "last-value-requires-frame": {
-          "description": "PostgreSQL only: reports `LAST_VALUE(...) OVER (... ORDER BY ...)` without a frame clause. The default frame ends at the current row, so the result is the value of the current row and not of the last row of the partition. No other dialect's source reports it.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#last-value-requires-frame",
+          "description": "Reports `LAST_VALUE(...) OVER (... ORDER BY ...)` without a frame clause. The default frame ends at the current row, so the result is the value of the current row and not of the last row of the partition. With `IGNORE NULLS` it is not reported: that is how a gap is filled with the value before it.\n\nDialect: every dialect but Snowflake.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#last-value-requires-frame",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1936,6 +1936,18 @@
             }
           ],
           "default": "ignore"
+        },
+        "regexp-backspace": {
+          "description": "Reports `\\b` in a regular expression where it is a backspace and not a word boundary. In a string of BigQuery that is not raw write `r'\\b...'`; in a string of MySQL or Snowflake write `\\\\b`; in PostgreSQL, whose regular expressions read `\\b` as a backspace, write `\\y`. In DuckDB only `E'\\b'` is reported.\n\nDialect: PostgreSQL, Snowflake, BigQuery, MySQL and DuckDB.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#regexp-backspace",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
         },
         "row-dropping-unnest": {
           "description": "Reports a comma, `CROSS JOIN` or `INNER JOIN` before the elements of an array of the row, which drops the rows whose array is empty or `NULL`. Read are `unnest(t.arr)` in PostgreSQL (write `LEFT JOIN unnest(...) ON TRUE` to keep them) and `FLATTEN` in Snowflake (write `OUTER => TRUE`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#row-dropping-unnest",
@@ -2125,6 +2137,12 @@
         },
         "outer-join-defeating-filter": {
           "$ref": "#/definitions/CheckRuleOuterJoinDefeatingFilter"
+        },
+        "overlong-char-pattern": {
+          "$ref": "#/definitions/CheckRuleOverlongCharPattern"
+        },
+        "short-char-pattern": {
+          "$ref": "#/definitions/CheckRuleShortCharPattern"
         },
         "prefer-timestamptz": {
           "$ref": "#/definitions/CheckRulePreferTimestamptz"
@@ -2341,6 +2359,9 @@
         },
         "maybe-called": {
           "$ref": "#/definitions/CheckRuleMaybeCalled"
+        },
+        "where-alias-shadows-column": {
+          "$ref": "#/definitions/CheckRuleWhereAliasShadowsColumn"
         }
       },
       "additionalProperties": false,
@@ -2380,6 +2401,9 @@
         },
         "outer-join-defeating-filter": {
           "$ref": "#/definitions/CheckRuleOuterJoinDefeatingFilter"
+        },
+        "overlong-char-pattern": {
+          "$ref": "#/definitions/CheckRuleOverlongCharPattern"
         },
         "procedural": {
           "$ref": "#/definitions/CheckRuleProceduralCommon"
@@ -2581,6 +2605,12 @@
         },
         "uncast-variant-null-test": {
           "$ref": "#/definitions/CheckRuleUncastVariantNullTest"
+        },
+        "column-shadows-argument": {
+          "$ref": "#/definitions/CheckRuleColumnShadowsArgument"
+        },
+        "where-alias-shadows-column": {
+          "$ref": "#/definitions/CheckRuleWhereAliasShadowsColumn"
         }
       },
       "additionalProperties": false,
@@ -2695,7 +2725,7 @@
       "default": "warn"
     },
     "CheckRuleLossyIntegerDivision": {
-      "description": "Reports a division of integers where the fraction is wanted: `COUNT(...) / COUNT(...)` and `ROUND(a / b, 2)` of integers. Cast one side to `numeric`. Any other division of integers is not reported.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#lossy-integer-division",
+      "description": "Reports a division of integers where the fraction is wanted: `COUNT(...) / COUNT(...)` and `ROUND(a / b, 2)` of integers. Cast one side to `numeric`, in SQLite to `REAL`. Any other division of integers is not reported.\n\nDialect: PostgreSQL, SQL Server and SQLite.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#lossy-integer-division",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2734,6 +2764,18 @@
     },
     "CheckRuleOuterJoinDefeatingFilter": {
       "description": "Reports a `WHERE` condition that removes the rows an outer join adds, as in `c LEFT JOIN o ON ... WHERE o.status = 'paid'`, so the join works as an inner join (a `FULL JOIN` as a `LEFT JOIN` or a `RIGHT JOIN` when one side is filtered). `IS NULL`, `IS NOT NULL`, `COALESCE(...)` and a condition with `OR` are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#outer-join-defeating-filter",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
+    "CheckRuleOverlongCharPattern": {
+      "description": "Reports `c LIKE 'ABCDEF'` where `c` is a table column whose type is written with a shorter length, such as `VARCHAR(5)` or `CHAR(5)`: no value of it has as many characters as the pattern needs, so the condition does not match (unless a collation of the column or the session makes one character equal two, such as `ß` and `ss`). A `_` counts as one character and a `%` as none (`'ABCDEF%'` is reported too). `ILIKE` is read in the same way. A pattern with `ESCAPE` or a backslash is not read. Shorten the pattern.\n\nDialect: PostgreSQL and Snowflake.",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2794,6 +2836,18 @@
     },
     "CheckRuleSessionDependentCast": {
       "description": "Reports a comparison that converts between `timestamp` and `timestamptz` (or `date` and `timestamptz`) implicitly. The conversion uses the session `TimeZone` setting, so the same query can match different rows in another session. State the time zone with `AT TIME ZONE`.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#session-dependent-cast",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
+    "CheckRuleShortCharPattern": {
+      "description": "Reports `c LIKE 'ABC'` where `c` is a table column of type `CHAR(5)`: the value is padded with blanks to five characters, so a shorter pattern without `%` does not match, a `_` counting as one character. Compare with `=`, or match `RTRIM(c)`.\n\nDialect: PostgreSQL only.",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2877,7 +2931,7 @@
       "default": "warn"
     },
     "CheckRuleZeroArraySubscript": {
-      "description": "Reports the subscript `[0]` of an array, as in `(ARRAY['a', 'b'])[0]`. PostgreSQL arrays count from 1 unless the value says otherwise, so the result is null. `jsonb`, `point`, `int2vector` and `oidvector`, a slice, an assignment and an array that a view, a CTE or a subquery gives are not reported.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#zero-array-subscript",
+      "description": "Reports the subscript `[0]` of an array, as in `(ARRAY['a', 'b'])[0]`. PostgreSQL arrays count from 1 unless the value says otherwise, and the lists of DuckDB always do, so the result is null. `jsonb`, `point`, `int2vector` and `oidvector`, a slice, an assignment and, in PostgreSQL, an array that a view, a CTE or a subquery gives are not reported. In DuckDB a string, a JSON value and a map are not reported.\n\nDialect: PostgreSQL and DuckDB.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#zero-array-subscript",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -3686,8 +3740,20 @@
       "default": "error",
       "deprecated": true
     },
+    "CheckRuleWhereAliasShadowsColumn": {
+      "description": "Reports a column in a `WHERE` whose name the same `SELECT` gives to another expression (`SELECT a + 1 AS b FROM t WHERE b > 5`). `WHERE` reads the column of the table, never the alias. Repeat the expression, or filter in an outer query.\n\nDialect: every dialect.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#where-alias-shadows-column",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
     "CheckRuleColumnShadowsArgument": {
-      "description": "Reports a name in the body of a `LANGUAGE sql` function that reads a column of the query although an argument of the function has the same name (`CREATE FUNCTION f(id integer) ... SELECT name FROM users WHERE id = id`). PostgreSQL takes the column. Write the function's name before the argument (`f.id`) or its number (`$1`), or qualify the column.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#column-shadows-argument",
+      "description": "Reports a name in the body of a routine that reads a column of the statement although an argument of the routine has the same name (`DELETE FROM users WHERE id = id` in a procedure with an argument `id`). In PostgreSQL it reads the body of a `LANGUAGE sql` function, where every such name is reported. In BigQuery, Oracle and the procedures of Snowflake it reports a column that is compared with itself or assigned to itself by such a name. Write the argument in a form of its own (PostgreSQL `f.id` or `$1`, Oracle `p.id`, Snowflake `:id`), or rename the argument.\n\nDialect: PostgreSQL, Snowflake, BigQuery and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#column-shadows-argument",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -4388,6 +4454,18 @@
             }
           ],
           "default": "ignore"
+        },
+        "regexp-backspace": {
+          "description": "Reports `\\b` in a regular expression where it is a backspace and not a word boundary. In a string of BigQuery that is not raw write `r'\\b...'`; in a string of MySQL or Snowflake write `\\\\b`; in PostgreSQL, whose regular expressions read `\\b` as a backspace, write `\\y`. In DuckDB only `E'\\b'` is reported.\n\nDialect: PostgreSQL, Snowflake, BigQuery, MySQL and DuckDB.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#regexp-backspace",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
         },
         "row-dropping-unnest": {
           "description": "Reports a comma, `CROSS JOIN` or `INNER JOIN` before the elements of an array of the row, which drops the rows whose array is empty or `NULL`. Read are `unnest(t.arr)` in PostgreSQL (write `LEFT JOIN unnest(...) ON TRUE` to keep them) and `FLATTEN` in Snowflake (write `OUTER => TRUE`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#row-dropping-unnest",
