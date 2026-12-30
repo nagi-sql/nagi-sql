@@ -3852,7 +3852,7 @@
       "default": "warn"
     },
     "CheckRuleUncastVariantNullTest": {
-      "description": "Reports a null test on an element of a VARIANT, OBJECT or ARRAY that nothing casts (`data:key IS NULL`, `data['k'] IS NOT NULL`). A JSON `null` is not the SQL NULL, so the test finds only the rows without the key. Write `data:key::VARCHAR IS NULL` to include a JSON `null`, or `IS_NULL_VALUE(data:key)` to find it alone. Testing for the key alone is valid SQL, so the rule is off unless it is set.\n\nDialect: Snowflake only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#uncast-variant-null-test",
+      "description": "Reports a null test on an element of a VARIANT, OBJECT or ARRAY that nothing casts (`data:key IS NULL`, `data['k'] IS NOT NULL`). A JSON `null` is not the SQL NULL, so the test finds only the rows without the key. Write `data:key::VARCHAR IS NULL` to include a JSON `null`, `IS_NULL_VALUE(data:key)` to find it alone, or `IS_NULL_VALUE(data:key) IS NULL` to find only the rows without the key. An `IS NOT NULL` is not reported when another condition removes the rows with a JSON `null` (`AND data:key::INT = 1`).\n\nDialect: Snowflake only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#uncast-variant-null-test",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -3861,7 +3861,7 @@
           "type": "null"
         }
       ],
-      "default": "ignore"
+      "default": "warn"
     },
     "ProceduralRules": {
       "description": "One level for both rules of `check.rules.procedural`, or a table of some of them.",
