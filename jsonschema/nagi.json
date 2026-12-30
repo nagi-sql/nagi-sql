@@ -2317,6 +2317,9 @@
         },
         "maybe-called": {
           "$ref": "#/definitions/CheckRuleMaybeCalled"
+        },
+        "where-alias-shadows-column": {
+          "$ref": "#/definitions/CheckRuleWhereAliasShadowsColumn"
         }
       },
       "additionalProperties": false,
@@ -2557,6 +2560,12 @@
         },
         "uncast-variant-null-test": {
           "$ref": "#/definitions/CheckRuleUncastVariantNullTest"
+        },
+        "column-shadows-argument": {
+          "$ref": "#/definitions/CheckRuleColumnShadowsArgument"
+        },
+        "where-alias-shadows-column": {
+          "$ref": "#/definitions/CheckRuleWhereAliasShadowsColumn"
         }
       },
       "additionalProperties": false,
@@ -3662,8 +3671,20 @@
       "default": "error",
       "deprecated": true
     },
+    "CheckRuleWhereAliasShadowsColumn": {
+      "description": "Reports a column in a `WHERE` whose name the same `SELECT` gives to another expression (`SELECT a + 1 AS b FROM t WHERE b > 5`). `WHERE` reads the column of the table, never the alias. Repeat the expression, or filter in an outer query.\n\nDialect: every dialect.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#where-alias-shadows-column",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
     "CheckRuleColumnShadowsArgument": {
-      "description": "Reports a name in the body of a `LANGUAGE sql` function that reads a column of the query although an argument of the function has the same name (`CREATE FUNCTION f(id integer) ... SELECT name FROM users WHERE id = id`). PostgreSQL takes the column. Write the function's name before the argument (`f.id`) or its number (`$1`), or qualify the column.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#column-shadows-argument",
+      "description": "Reports a name in the body of a routine that reads a column of the statement although an argument of the routine has the same name (`DELETE FROM users WHERE id = id` in a procedure with an argument `id`). In PostgreSQL it reads the body of a `LANGUAGE sql` function, where every such name is reported. In BigQuery, Oracle and the procedures of Snowflake it reports a column that is compared with itself or assigned to itself by such a name. Write the argument in a form of its own (PostgreSQL `f.id` or `$1`, Oracle `p.id`, Snowflake `:id`), or rename the argument.\n\nDialect: PostgreSQL, Snowflake, BigQuery and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#column-shadows-argument",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
