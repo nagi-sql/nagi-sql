@@ -1912,6 +1912,18 @@
             }
           ],
           "default": "warn"
+        },
+        "unsafe-division": {
+          "description": "Reports `x / y`, which fails the whole query when `y` is zero; write `x / NULLIF(y, 0)`. Not reported: a divisor that is a number other than zero or `NULLIF(...)`, and a division in a branch of `CASE` that is chosen only where the divisor is not zero (`CASE WHEN y <> 0 THEN x / y END`).\n\nDialect: BigQuery, PostgreSQL, Snowflake, SQL Server and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#unsafe-division",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
         }
       },
       "additionalProperties": false,
@@ -3791,6 +3803,18 @@
             }
           ],
           "default": "warn"
+        },
+        "unsafe-division": {
+          "description": "Reports `x / y`, which fails the whole query when `y` is zero; write `x / NULLIF(y, 0)`. Not reported: a divisor that is a number other than zero or `NULLIF(...)`, and a division in a branch of `CASE` or `IFF` that is chosen only where the divisor is not zero (`CASE WHEN y <> 0 THEN x / y END`).\n\nDialect: BigQuery, PostgreSQL, Snowflake, SQL Server and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#unsafe-division",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
         }
       },
       "additionalProperties": false,
