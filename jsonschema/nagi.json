@@ -1913,8 +1913,32 @@
           ],
           "default": "warn"
         },
+        "unjoined-target": {
+          "description": "Reports an `UPDATE` or a `DELETE` that reads other tables and has no condition that ties the target to them, such as `UPDATE t SET b = 9 FROM u WHERE u.n = 2`, where one row of `u` changes every row of `t`. Also reported: `EXISTS` with a subquery that reads the target's table again and does not compare it with the row being changed. Not reported: a join with a query that gives one row (an aggregate, `LIMIT 1`), a statement without `WHERE`, and a name without its table, which may be a column of the target.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
         "unsafe-division": {
           "description": "Reports `x / y`, which fails the whole query when `y` is zero; write `x / NULLIF(y, 0)`. Not reported: a divisor that is a number other than zero or `NULLIF(...)`, and a division in a branch of `CASE` that is chosen only where the divisor is not zero (`CASE WHEN y <> 0 THEN x / y END`).\n\nDialect: BigQuery, PostgreSQL, Snowflake, SQL Server and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#unsafe-division",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
+        },
+        "row-dropping-unnest": {
+          "description": "Reports a comma, `CROSS JOIN` or `INNER JOIN` before the elements of an array of the row, which drops the rows whose array is empty or `NULL`. Read are `unnest(t.arr)` in PostgreSQL (write `LEFT JOIN unnest(...) ON TRUE` to keep them) and `FLATTEN` in Snowflake (write `OUTER => TRUE`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#row-dropping-unnest",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -2329,6 +2353,9 @@
         },
         "maybe-called": {
           "$ref": "#/definitions/CheckRuleMaybeCalled"
+        },
+        "where-alias-shadows-column": {
+          "$ref": "#/definitions/CheckRuleWhereAliasShadowsColumn"
         }
       },
       "additionalProperties": false,
@@ -2581,6 +2608,12 @@
         },
         "uncast-variant-null-test": {
           "$ref": "#/definitions/CheckRuleUncastVariantNullTest"
+        },
+        "column-shadows-argument": {
+          "$ref": "#/definitions/CheckRuleColumnShadowsArgument"
+        },
+        "where-alias-shadows-column": {
+          "$ref": "#/definitions/CheckRuleWhereAliasShadowsColumn"
         }
       },
       "additionalProperties": false,
@@ -3686,8 +3719,20 @@
       "default": "error",
       "deprecated": true
     },
+    "CheckRuleWhereAliasShadowsColumn": {
+      "description": "Reports a column in a `WHERE` whose name the same `SELECT` gives to another expression (`SELECT a + 1 AS b FROM t WHERE b > 5`). `WHERE` reads the column of the table, never the alias. Repeat the expression, or filter in an outer query.\n\nDialect: every dialect.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#where-alias-shadows-column",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
     "CheckRuleColumnShadowsArgument": {
-      "description": "Reports a name in the body of a `LANGUAGE sql` function that reads a column of the query although an argument of the function has the same name (`CREATE FUNCTION f(id integer) ... SELECT name FROM users WHERE id = id`). PostgreSQL takes the column. Write the function's name before the argument (`f.id`) or its number (`$1`), or qualify the column.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#column-shadows-argument",
+      "description": "Reports a name in the body of a routine that reads a column of the statement although an argument of the routine has the same name (`DELETE FROM users WHERE id = id` in a procedure with an argument `id`). In PostgreSQL it reads the body of a `LANGUAGE sql` function, where every such name is reported. In BigQuery, Oracle and the procedures of Snowflake it reports a column that is compared with itself or assigned to itself by such a name. Write the argument in a form of its own (PostgreSQL `f.id` or `$1`, Oracle `p.id`, Snowflake `:id`), or rename the argument.\n\nDialect: PostgreSQL, Snowflake, BigQuery and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#column-shadows-argument",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -4413,8 +4458,32 @@
           ],
           "default": "warn"
         },
+        "unjoined-target": {
+          "description": "Reports an `UPDATE` or a `DELETE` that reads other tables and has no condition that ties the target to them, such as `UPDATE t SET b = 9 FROM u WHERE u.n = 2`, where one row of `u` changes every row of `t`. Also reported: `EXISTS` with a subquery that reads the target's table again and does not compare it with the row being changed. Not reported: a join with a query that gives one row (an aggregate, `LIMIT 1`), a statement without `WHERE`, and a name without its table, which may be a column of the target.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
         "unsafe-division": {
           "description": "Reports `x / y`, which fails the whole query when `y` is zero; write `x / NULLIF(y, 0)`. Not reported: a divisor that is a number other than zero or `NULLIF(...)`, and a division in a branch of `CASE` or `IFF` that is chosen only where the divisor is not zero (`CASE WHEN y <> 0 THEN x / y END`).\n\nDialect: BigQuery, PostgreSQL, Snowflake, SQL Server and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#unsafe-division",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
+        },
+        "row-dropping-unnest": {
+          "description": "Reports a comma, `CROSS JOIN` or `INNER JOIN` before the elements of an array of the row, which drops the rows whose array is empty or `NULL`. Read are `unnest(t.arr)` in PostgreSQL (write `LEFT JOIN unnest(...) ON TRUE` to keep them) and `FLATTEN` in Snowflake (write `OUTER => TRUE`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#row-dropping-unnest",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
