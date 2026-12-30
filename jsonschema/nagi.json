@@ -1902,7 +1902,7 @@
           "default": "warn"
         },
         "last-value-requires-frame": {
-          "description": "PostgreSQL only: reports `LAST_VALUE(...) OVER (... ORDER BY ...)` without a frame clause. The default frame ends at the current row, so the result is the value of the current row and not of the last row of the partition. No other dialect's source reports it.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#last-value-requires-frame",
+          "description": "Reports `LAST_VALUE(...) OVER (... ORDER BY ...)` without a frame clause. The default frame ends at the current row, so the result is the value of the current row and not of the last row of the partition. With `IGNORE NULLS` it is not reported: that is how a gap is filled with the value before it.\n\nDialect: every dialect but Snowflake.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#last-value-requires-frame",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1936,6 +1936,18 @@
             }
           ],
           "default": "ignore"
+        },
+        "regexp-backspace": {
+          "description": "Reports `\\b` in a regular expression where it is a backspace and not a word boundary. In a string of BigQuery that is not raw write `r'\\b...'`; in a string of MySQL or Snowflake write `\\\\b`; in PostgreSQL, whose regular expressions read `\\b` as a backspace, write `\\y`. In DuckDB only `E'\\b'` is reported.\n\nDialect: PostgreSQL, Snowflake, BigQuery, MySQL and DuckDB.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#regexp-backspace",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
         },
         "row-dropping-unnest": {
           "description": "Reports a comma, `CROSS JOIN` or `INNER JOIN` before the elements of an array of the row, which drops the rows whose array is empty or `NULL`. Read are `unnest(t.arr)` in PostgreSQL (write `LEFT JOIN unnest(...) ON TRUE` to keep them) and `FLATTEN` in Snowflake (write `OUTER => TRUE`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#row-dropping-unnest",
@@ -2704,7 +2716,7 @@
       "default": "warn"
     },
     "CheckRuleLossyIntegerDivision": {
-      "description": "Reports a division of integers where the fraction is wanted: `COUNT(...) / COUNT(...)` and `ROUND(a / b, 2)` of integers. Cast one side to `numeric`. Any other division of integers is not reported.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#lossy-integer-division",
+      "description": "Reports a division of integers where the fraction is wanted: `COUNT(...) / COUNT(...)` and `ROUND(a / b, 2)` of integers. Cast one side to `numeric`, in SQLite to `REAL`. Any other division of integers is not reported.\n\nDialect: PostgreSQL, SQL Server and SQLite.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#lossy-integer-division",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2886,7 +2898,7 @@
       "default": "warn"
     },
     "CheckRuleZeroArraySubscript": {
-      "description": "Reports the subscript `[0]` of an array, as in `(ARRAY['a', 'b'])[0]`. PostgreSQL arrays count from 1 unless the value says otherwise, so the result is null. `jsonb`, `point`, `int2vector` and `oidvector`, a slice, an assignment and an array that a view, a CTE or a subquery gives are not reported.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#zero-array-subscript",
+      "description": "Reports the subscript `[0]` of an array, as in `(ARRAY['a', 'b'])[0]`. PostgreSQL arrays count from 1 unless the value says otherwise, and the lists of DuckDB always do, so the result is null. `jsonb`, `point`, `int2vector` and `oidvector`, a slice, an assignment and, in PostgreSQL, an array that a view, a CTE or a subquery gives are not reported. In DuckDB a string, a JSON value and a map are not reported.\n\nDialect: PostgreSQL and DuckDB.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#zero-array-subscript",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -4409,6 +4421,18 @@
             }
           ],
           "default": "ignore"
+        },
+        "regexp-backspace": {
+          "description": "Reports `\\b` in a regular expression where it is a backspace and not a word boundary. In a string of BigQuery that is not raw write `r'\\b...'`; in a string of MySQL or Snowflake write `\\\\b`; in PostgreSQL, whose regular expressions read `\\b` as a backspace, write `\\y`. In DuckDB only `E'\\b'` is reported.\n\nDialect: PostgreSQL, Snowflake, BigQuery, MySQL and DuckDB.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#regexp-backspace",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
         },
         "row-dropping-unnest": {
           "description": "Reports a comma, `CROSS JOIN` or `INNER JOIN` before the elements of an array of the row, which drops the rows whose array is empty or `NULL`. Read are `unnest(t.arr)` in PostgreSQL (write `LEFT JOIN unnest(...) ON TRUE` to keep them) and `FLATTEN` in Snowflake (write `OUTER => TRUE`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#row-dropping-unnest",
