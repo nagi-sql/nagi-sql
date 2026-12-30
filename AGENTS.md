@@ -10,7 +10,7 @@
 - `main` is the default branch, so `gh pr create` picks it. For a schema change, always pass the base: `gh pr create --base next`, from a branch cut from `origin/next`.
 - Do not merge an unreleased schema change into `main`, not even one that only adds a key: the released nagi refuses the key that the editor then suggests.
 - The check `released-schema` fails on a pull request to `main` that changes `jsonschema/`. The label `release-schema` lets it pass. **Add that label only when the user explicitly asks for it in this task**: for a release, or for a correction of the released schema. A failing check is not a reason to add it; change the base to `next` instead.
-- Do not change or bypass the rulesets of `main` and `next`, and do not delete `next`.
+- Do not change or bypass the rulesets of `main` and `next`, do not weaken `.github/workflows/released-schema.yml`, and do not delete `next`.
 
 ## Keep `next` up to date
 
