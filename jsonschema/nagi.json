@@ -3085,8 +3085,8 @@
           ],
           "default": "warn"
         },
-        "cross-category-cast": {
-          "description": "Reports a value of another kind of type than the column an `INSERT`, `UPDATE`, `MERGE` or upsert assigns it to, such as text into an `INTEGER` column or a date into a `TEXT` column, and a comparison of two values of different kinds, such as `age = 'abc'` or `name = age`, where no error is reported for it. The database converts the value without being asked to, and Snowflake fails on a value it cannot convert. A constant that reads as a value of the other type (`'123'`), a number assigned to a text column, and an explicit `CAST` are not reported.\n\nDialect: PostgreSQL and Snowflake.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#cross-category-cast",
+        "cross-category-implicit-cast": {
+          "description": "Reports a value of another kind of type than the column an `INSERT`, `UPDATE`, `MERGE` or upsert assigns it to, such as text into an `INTEGER` column or a date into a `TEXT` column, and a comparison of two values of different kinds, such as `age = 'abc'` or `name = age`, where no error is reported for it. In SQLite it also reports a text or blob column, or a constant that is no number, that an operator or a function reads as a number, such as `name + 1` or `sum(name)`. The database converts the value without being asked to: SQLite keeps text it cannot convert as it is, MySQL reads it as 0, and Snowflake and DuckDB fail on it. A constant that reads as a value of the other type (`'123'`), a number assigned to a text column, and an explicit `CAST` are not reported.\n\nDialect: SQLite, PostgreSQL, Snowflake, DuckDB, MySQL, Oracle and SQL Server.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#cross-category-implicit-cast",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
