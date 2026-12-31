@@ -2406,7 +2406,16 @@
           "$ref": "#/definitions/CheckRuleDuplicateRelation"
         },
         "float-equality": {
-          "$ref": "#/definitions/CheckRuleFloatEquality"
+          "description": "Reports a binary floating-point value (`double precision`, `FLOAT64`, `REAL`) compared with `=`, `!=`, `<>`, `IN` or `IS [NOT] DISTINCT FROM` (`WHERE rate = 0.1`, `WHERE total / 3 = 0.1`). Such a value is approximate, so two values that look equal may differ. Compare within a tolerance (`ABS(rate - 0.1) < 1e-9`), or use an exact type (`NUMERIC`, `DECIMAL`, `NUMBER`). A comparison with a constant that is exact in binary (`0`, `1`, `0.5`) is left out. A `real` column of PostgreSQL and a `FLOAT` column of MySQL never equal a constant such as `0.1`, which is read as double precision: write `0.1::real` or `CAST(0.1 AS FLOAT)`. This form alone is reported by default. The others are valid SQL that may be meant, so they are reported only where the rule is set to `\"warn\"` or `\"error\"`.\n\nDialect: every dialect.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#float-equality",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
         },
         "implicit-outer-reference": {
           "$ref": "#/definitions/CheckRuleImplicitOuterReference"
@@ -3888,7 +3897,7 @@
       "default": "warn"
     },
     "CheckRuleFloatEquality": {
-      "description": "Reports a binary floating-point value (`double precision`, `FLOAT64`, `REAL`) compared with `=`, `!=`, `<>`, `IN` or `IS [NOT] DISTINCT FROM` (`WHERE rate = 0.1`, `WHERE total / 3 = 0.1`). Such a value is approximate, so two values that look equal may differ. Compare within a tolerance (`ABS(rate - 0.1) < 1e-9`), or use an exact type (`NUMERIC`, `DECIMAL`, `NUMBER`). A comparison with a constant that is exact in binary (`0`, `1`, `0.5`) is left out. A `real` column of PostgreSQL and a `FLOAT` column of MySQL never equal a constant such as `0.1`, which is read as double precision: write `0.1::real` or `CAST(0.1 AS FLOAT)`. It is valid SQL, so the rule is off unless it is set.\n\nDialect: every dialect.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#float-equality",
+      "description": "Reports a binary floating-point value (`double precision`, `FLOAT64`, `REAL`) compared with `=`, `!=`, `<>`, `IN` or `IS [NOT] DISTINCT FROM` (`WHERE rate = 0.1`, `WHERE total / 3 = 0.1`). Such a value is approximate, so two values that look equal may differ. Compare within a tolerance (`ABS(rate - 0.1) < 1e-9`), or use an exact type (`NUMERIC`, `DECIMAL`, `NUMBER`). A comparison with a constant that is exact in binary (`0`, `1`, `0.5`) is left out. A `real` column of PostgreSQL and a `FLOAT` column of MySQL never equal a constant such as `0.1`, which is read as double precision: write `0.1::real` or `CAST(0.1 AS FLOAT)`. This form alone is reported by default. The others are valid SQL that may be meant, so they are reported only where the rule is set to `\"warn\"` or `\"error\"`.\n\nDialect: every dialect.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#float-equality",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -3897,7 +3906,7 @@
           "type": "null"
         }
       ],
-      "default": "ignore"
+      "default": "warn"
     },
     "CheckRuleNullableConcat": {
       "description": "Reports a column that may be NULL in a concatenation whose result is NULL when one value is (`first || ' ' || last`): `||` of PostgreSQL, Snowflake, BigQuery, SQLite and DuckDB, `CONCAT` of Snowflake, BigQuery and MySQL, `CONCAT_WS` of Snowflake, and `+` of SQL Server. Write `COALESCE(first, '')`. A `CONCAT` that reads NULL as an empty string (PostgreSQL, SQL Server, SQLite, DuckDB) is left out. So are a concatenation inside `COALESCE`, `IFNULL` or an `IS` test, and a column that the statement tests with `IS [NOT] NULL` or whose NULL the `WHERE` may remove. It is valid SQL, so the rule is off unless it is set.\n\nDialect: every dialect but Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#nullable-concat",
