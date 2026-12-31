@@ -1829,18 +1829,6 @@
           ],
           "default": "warn"
         },
-        "no-empty-identifier": {
-          "description": "Reports a name of no character (`\"\"`) where it is given: to a table, a column, a role, an alias, a CTE and the like. Snowflake accepts such a name, and it is most often a missing name or an unfilled template. Reading the name is not reported. PostgreSQL refuses `\"\"`, which is a syntax error there and not this rule's.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-empty-identifier",
-          "anyOf": [
-            {
-              "$ref": "#/definitions/RuleLevel"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": "warn"
-        },
         "no-constant-condition": {
           "description": "Reports conditions on one column that cancel each other out, so the result does not depend on the row: `s = 'a' AND s = 'b'` and `q > 10 AND q < 5` never match, `s <> 'a' OR s <> 'b'` matches every row where the column is not null, and the lower bound of `q BETWEEN 100 AND 1` is greater than the upper one. Only comparisons of a column with constants are read. `1 = 1` and `TRUE` are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-constant-condition",
           "anyOf": [
@@ -4423,7 +4411,7 @@
           "default": "warn"
         },
         "no-empty-identifier": {
-          "description": "Reports a name of no character (`\"\"`) where it is given: to a table, a column, a role, an alias, a CTE and the like. Snowflake accepts such a name, and it is most often a missing name or an unfilled template. Reading the name is not reported. PostgreSQL refuses `\"\"`, which is a syntax error there and not this rule's.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-empty-identifier",
+          "description": "Reports a name of no character (`\"\"`) where it is given: to a table, a column, a role, an alias, a CTE and the like. Snowflake accepts such a name, and it is most often a missing name or an unfilled template. Reading the name is not reported. PostgreSQL refuses `\"\"`, which is a syntax error there and not this rule's.\n\nDialect: Snowflake only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#no-empty-identifier",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
