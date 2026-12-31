@@ -1902,7 +1902,7 @@
           "default": "warn"
         },
         "last-value-requires-frame": {
-          "description": "PostgreSQL only: reports `LAST_VALUE(...) OVER (... ORDER BY ...)` without a frame clause. The default frame ends at the current row, so the result is the value of the current row and not of the last row of the partition. No other dialect's source reports it.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#last-value-requires-frame",
+          "description": "Reports `LAST_VALUE(...) OVER (... ORDER BY ...)` without a frame clause. The default frame ends at the current row, so the result is the value of the current row and not of the last row of the partition. With `IGNORE NULLS` it is not reported: that is how a gap is filled with the value before it.\n\nDialect: every dialect but Snowflake.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#last-value-requires-frame",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -1936,6 +1936,18 @@
             }
           ],
           "default": "ignore"
+        },
+        "regexp-backspace": {
+          "description": "Reports `\\b` in a regular expression where it is a backspace and not a word boundary. In a string of BigQuery that is not raw write `r'\\b...'`; in a string of MySQL or Snowflake write `\\\\b`; in PostgreSQL, whose regular expressions read `\\b` as a backspace, write `\\y`. In DuckDB only `E'\\b'` is reported.\n\nDialect: PostgreSQL, Snowflake, BigQuery, MySQL and DuckDB.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#regexp-backspace",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
         },
         "row-dropping-unnest": {
           "description": "Reports a comma, `CROSS JOIN` or `INNER JOIN` before the elements of an array of the row, which drops the rows whose array is empty or `NULL`. Read are `unnest(t.arr)` in PostgreSQL (write `LEFT JOIN unnest(...) ON TRUE` to keep them) and `FLATTEN` in Snowflake (write `OUTER => TRUE`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#row-dropping-unnest",
@@ -2108,6 +2120,9 @@
         "implicit-outer-reference": {
           "$ref": "#/definitions/CheckRuleImplicitOuterReference"
         },
+        "implicit-time-zone": {
+          "$ref": "#/definitions/CheckRuleImplicitTimeZone"
+        },
         "index-defeating-cast": {
           "$ref": "#/definitions/CheckRuleIndexDefeatingCast"
         },
@@ -2119,6 +2134,9 @@
         },
         "lossy-integer-division": {
           "$ref": "#/definitions/CheckRuleLossyIntegerDivision"
+        },
+        "midnight-date-comparison": {
+          "$ref": "#/definitions/CheckRuleMidnightDateComparison"
         },
         "nullable-concat": {
           "$ref": "#/definitions/CheckRuleNullableConcat"
@@ -2134,6 +2152,12 @@
         },
         "outer-join-defeating-filter": {
           "$ref": "#/definitions/CheckRuleOuterJoinDefeatingFilter"
+        },
+        "overlong-char-pattern": {
+          "$ref": "#/definitions/CheckRuleOverlongCharPattern"
+        },
+        "short-char-pattern": {
+          "$ref": "#/definitions/CheckRuleShortCharPattern"
         },
         "prefer-timestamptz": {
           "$ref": "#/definitions/CheckRulePreferTimestamptz"
@@ -2356,6 +2380,18 @@
         },
         "where-alias-shadows-column": {
           "$ref": "#/definitions/CheckRuleWhereAliasShadowsColumn"
+        },
+        "uncast-variant-null-test": {
+          "description": "Reports a null test on an element of a JSON value or of a VARIANT, OBJECT or ARRAY (`doc -> 'key' IS NULL`, `data:key IS NOT NULL`). A JSON `null` is not the SQL NULL, so the test finds only the rows without the key. The message has the condition that includes a JSON `null`, the one that finds it alone, and the one that finds only the rows without the key: `data:key::VARCHAR IS NULL`, `IS_NULL_VALUE(data:key)` and `IS_NULL_VALUE(data:key) IS NULL` in Snowflake, `doc ->> 'key' IS NULL`, `jsonb_typeof(doc -> 'key') = 'null'` and `jsonb_typeof(doc -> 'key') IS NULL` in PostgreSQL. An `IS NOT NULL` is not reported when another condition removes the rows with a JSON `null` (`AND data:key::INT = 1`, `AND doc ->> 'key' = '1'`).\n\nDialect: every dialect but SQL Server and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#uncast-variant-null-test",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "ignore"
         }
       },
       "additionalProperties": false,
@@ -2370,7 +2406,7 @@
           "$ref": "#/definitions/CheckRuleDateOnlyUpperBound"
         },
         "deferred": {
-          "$ref": "#/definitions/CheckRuleDeferred"
+          "$ref": "#/definitions/CheckRuleDeferredCommon"
         },
         "dropped-column": {
           "$ref": "#/definitions/CheckRuleDroppedColumn"
@@ -2387,8 +2423,14 @@
         "implicit-outer-reference": {
           "$ref": "#/definitions/CheckRuleImplicitOuterReference"
         },
+        "implicit-time-zone": {
+          "$ref": "#/definitions/CheckRuleImplicitTimeZone"
+        },
         "lossy-implicit-cast": {
           "$ref": "#/definitions/CheckRuleLossyImplicitCast"
+        },
+        "midnight-date-comparison": {
+          "$ref": "#/definitions/CheckRuleMidnightDateComparison"
         },
         "nullable-concat": {
           "$ref": "#/definitions/CheckRuleNullableConcat"
@@ -2405,8 +2447,14 @@
         "outer-join-defeating-filter": {
           "$ref": "#/definitions/CheckRuleOuterJoinDefeatingFilter"
         },
+        "overlong-char-pattern": {
+          "$ref": "#/definitions/CheckRuleOverlongCharPattern"
+        },
         "procedural": {
           "$ref": "#/definitions/CheckRuleProceduralCommon"
+        },
+        "session-dependent-cast": {
+          "$ref": "#/definitions/CheckRuleSessionDependentCast"
         },
         "undetermined-type": {
           "$ref": "#/definitions/CheckRuleUndeterminedType"
@@ -2632,10 +2680,22 @@
       "default": "warn"
     },
     "CheckRuleDeferred": {
-      "description": "Reports a name that code which may not run reads, when no SQL file defines it or an earlier statement dropped it: a PL/pgSQL routine's body, which PostgreSQL resolves only when the routine is called, and the statements of a branch or a loop body of a `DO` block that no test of the catalog guards (`IF EXISTS (SELECT ... FROM information_schema.columns ...)` and the like are not read). nagi does not know whether that code runs, so such a name is a warning by default. The places that surely run (the top level, the statements of a `DO` body that always run and the constant SQL of an `EXECUTE` in it) are reported by `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` and `dropped-column`, which do not apply here. Write one level for the eight rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.unknown-relation`, `check.deferred.unknown-column`, `check.deferred.unknown-function`, `check.deferred.unknown-type` (a type the body casts to, which the SQL files create or drop after the routine), `check.deferred.type-mismatch`, `check.deferred.dropped-relation`, `check.deferred.dropped-column` and `check.deferred.variable-conflict` (a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs); `-- nagi: ignore check.deferred` suppresses all eight.\n\nA Snowflake source runs `unknown-relation` and `unknown-column` only, for a statement nagi does not model in full (a `JOIN` after a comma in `FROM`, a `NATURAL JOIN`, a column list on an alias, an output with neither an alias nor a column name, a statement the replay does not model, a table of another database): a name nagi cannot find there may exist, so it is a warning by default. It runs `unknown-function` for a call of a name that no builtin the Snowflake function reference lists and no SQL file defines: the reference may not list every name Snowflake accepts, so it is a warning by default too. Write those three in the table form; the other five are PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
+      "description": "Reports a name that the body of a routine, a trigger or other stored code reads and that is there at some of its runs and not at others: the SQL files drop or rename it after the body is made. Such a name is a warning by default. A name that is there at no time is an error by default, of `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `dropped-relation` or `dropped-column` of `check.rules`, in a body too. Write one level for the eight rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.` and the name of the rule. `check.deferred.unknown-type` is of a type the body casts to, which the SQL files drop or rename after the routine; `check.deferred.variable-conflict` of a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs. `-- nagi: ignore check.deferred` suppresses all eight.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
       "anyOf": [
         {
           "$ref": "#/definitions/DeferredRules"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
+    "CheckRuleDeferredCommon": {
+      "description": "Reports a name that the body of a routine, a trigger or other stored code reads and that is there at some of its runs and not at others: the SQL files drop or rename it after the body is made. Such a name is a warning by default. A name that is there at no time is an error by default, of `unknown-relation`, `unknown-column`, `unknown-function`, `dropped-relation` or `dropped-column` of `check.rules`, in a body too. Write one level for all of them, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation` and `dropped-column`; a rule the table leaves out keeps its default. The other rules of the group are for a PostgreSQL source.\n\n```toml\n[sources.app.check.rules]\ndeferred = \"error\"\n```\n\nThe diagnostics' codes are `check.deferred.` and the name of the rule; `-- nagi: ignore check.deferred` suppresses all six.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/CommonDeferredRules"
         },
         {
           "type": "null"
@@ -2691,8 +2751,20 @@
       ],
       "default": "warn"
     },
+    "CheckRuleImplicitTimeZone": {
+      "description": "Reports a column that holds an instant (`timestamptz` in PostgreSQL, `TIMESTAMP_LTZ` in Snowflake) read as a date or a local time without a time zone, such as `CAST(ts AS DATE)`, `EXTRACT(DAY FROM ts)` and `date_trunc('day', ts)`. It is read in the time zone of the session, so the same query can give another day in another session. Write the time zone (`ts AT TIME ZONE 'Asia/Tokyo'`; `CONVERT_TIMEZONE('Asia/Tokyo', ts)` in Snowflake). It is valid SQL, so the rule is off unless it is set.\n\nDialect: PostgreSQL and Snowflake.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "ignore"
+    },
     "CheckRuleIndexDefeatingCast": {
-      "description": "Reports a comparison or join whose implicit cast lands on the indexed column, so PostgreSQL cannot use the index. Here `integer` is compared with `numeric`: the column is converted, not the other side. Cast the other side, or give both columns the same type.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#index-defeating-cast",
+      "description": "Reports a comparison or join whose implicit cast lands on the indexed column, so the database cannot use the index. PostgreSQL converts an `integer` column compared with `numeric`; MySQL, SQL Server and Oracle convert a text column compared with a number (`code = 1`), and SQL Server and Oracle a `VARCHAR` column compared with a national string (`code = N'x'`). Cast the other side, or write the constant in the type of the column (`code = '1'`).\n\nDialect: PostgreSQL, MySQL, SQL Server and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#index-defeating-cast",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2704,7 +2776,7 @@
       "default": "warn"
     },
     "CheckRuleJsonDuplicateKey": {
-      "description": "Reports a JSON object literal that repeats a key. Parsers keep only one of the values (`jsonb` keeps the last one), so the other value is silently lost. The warning is shown on every occurrence of the key.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#json-duplicate-key",
+      "description": "Reports a JSON object literal that repeats a key. The database accepts the text and uses only one of the values, so the other value is silently lost: `jsonb` of PostgreSQL and MySQL keep the last one, and BigQuery, SQL Server, SQLite, DuckDB and Oracle use the first one. The warning is shown on every occurrence of the key.\n\nDialect: every dialect but Snowflake.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#json-duplicate-key",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2728,7 +2800,19 @@
       "default": "warn"
     },
     "CheckRuleLossyIntegerDivision": {
-      "description": "Reports a division of integers where the fraction is wanted: `COUNT(...) / COUNT(...)` and `ROUND(a / b, 2)` of integers. Cast one side to `numeric`. Any other division of integers is not reported.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#lossy-integer-division",
+      "description": "Reports a division of integers where the fraction is wanted: `COUNT(...) / COUNT(...)` and `ROUND(a / b, 2)` of integers. Cast one side to `numeric`, in SQLite to `REAL`. Any other division of integers is not reported.\n\nDialect: PostgreSQL, SQL Server and SQLite.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#lossy-integer-division",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
+    "CheckRuleMidnightDateComparison": {
+      "description": "Reports `created_at = '2026-12-27'`, `<>`, `IN` and `NOT IN` where `created_at` is a column of a table whose type has a time of day (`timestamp`). `DATE '2026-12-27'` is the same comparison. Only the rows at 00:00:00 of the date match and the rest of that day is left out; compare with `>=` the date and with `<` the next day. The upper bound of a `BETWEEN` is reported by `date-only-upper-bound`. A column is not reported where an enabled and validated `CHECK` constraint of its table proves that it holds only days, such as `created_at = CAST(created_at AS DATE)`. For another column that holds only days the comparison is right: add such a constraint, or set the rule to `ignore`.\n\nDialect: PostgreSQL and Snowflake.",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2767,6 +2851,18 @@
     },
     "CheckRuleOuterJoinDefeatingFilter": {
       "description": "Reports a `WHERE` condition that removes the rows an outer join adds, as in `c LEFT JOIN o ON ... WHERE o.status = 'paid'`, so the join works as an inner join (a `FULL JOIN` as a `LEFT JOIN` or a `RIGHT JOIN` when one side is filtered). `IS NULL`, `IS NOT NULL`, `COALESCE(...)` and a condition with `OR` are not reported.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#outer-join-defeating-filter",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
+    "CheckRuleOverlongCharPattern": {
+      "description": "Reports `c LIKE 'ABCDEF'` where `c` is a table column whose type is written with a shorter length, such as `VARCHAR(5)` or `CHAR(5)`: no value of it has as many characters as the pattern needs, so the condition does not match (unless a collation of the column or the session makes one character equal two, such as `ß` and `ss`). A `_` counts as one character and a `%` as none (`'ABCDEF%'` is reported too). `ILIKE` is read in the same way. A pattern with `ESCAPE` or a backslash is not read. Shorten the pattern.\n\nDialect: PostgreSQL and Snowflake.",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2826,7 +2922,19 @@
       "default": "warn"
     },
     "CheckRuleSessionDependentCast": {
-      "description": "Reports a comparison that converts between `timestamp` and `timestamptz` (or `date` and `timestamptz`) implicitly. The conversion uses the session `TimeZone` setting, so the same query can match different rows in another session. State the time zone with `AT TIME ZONE`.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#session-dependent-cast",
+      "description": "Reports a comparison of two columns that converts between a type without a time zone and one with it (`timestamp` or `date` and `timestamptz`; `TIMESTAMP_NTZ` or `DATE` and `TIMESTAMP_LTZ` or `TIMESTAMP_TZ` in Snowflake) implicitly. The conversion uses the time zone of the session, so the same query can match different rows in another session. State the time zone with `AT TIME ZONE` (`CONVERT_TIMEZONE` in Snowflake).\n\nDialect: PostgreSQL and Snowflake.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#session-dependent-cast",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
+    "CheckRuleShortCharPattern": {
+      "description": "Reports `c LIKE 'ABC'` where `c` is a table column of type `CHAR(5)`: the value is padded with blanks to five characters, so a shorter pattern without `%` does not match, a `_` counting as one character. Compare with `=`, or match `RTRIM(c)`.\n\nDialect: PostgreSQL only.",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2862,7 +2970,7 @@
       "default": "error"
     },
     "CheckRuleUnknownFunction": {
-      "description": "Reports a call to a function that is not built in and not defined in the loaded SQL files.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-function",
+      "description": "Reports a call to a function or procedure that is there at no time: it is not built in, no `.dsql` file declares it, and no SQL file defines it, or the call comes before its `CREATE` or after its `DROP`. The body of a routine is read the same way. Declare a function an extension or the application adds in a `.dsql` file (`dsql.include`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-function",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -2910,7 +3018,7 @@
       "default": "warn"
     },
     "CheckRuleZeroArraySubscript": {
-      "description": "Reports the subscript `[0]` of an array, as in `(ARRAY['a', 'b'])[0]`. PostgreSQL arrays count from 1 unless the value says otherwise, so the result is null. `jsonb`, `point`, `int2vector` and `oidvector`, a slice, an assignment and an array that a view, a CTE or a subquery gives are not reported.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#zero-array-subscript",
+      "description": "Reports the subscript `[0]` of an array, as in `(ARRAY['a', 'b'])[0]`. PostgreSQL arrays count from 1 unless the value says otherwise, and the lists of DuckDB always do, so the result is null. `jsonb`, `point`, `int2vector` and `oidvector`, a slice, an assignment and, in PostgreSQL, an array that a view, a CTE or a subquery gives are not reported. In DuckDB a string, a JSON value and a map are not reported.\n\nDialect: PostgreSQL and DuckDB.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#zero-array-subscript",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -3780,7 +3888,7 @@
       "default": "warn"
     },
     "CheckRuleUncastVariantNullTest": {
-      "description": "Reports a null test on an element of a VARIANT, OBJECT or ARRAY that nothing casts (`data:key IS NULL`, `data['k'] IS NOT NULL`). A JSON `null` is not the SQL NULL, so the test finds only the rows without the key. Write `data:key::VARCHAR IS NULL` to include a JSON `null`, or `IS_NULL_VALUE(data:key)` to find it alone. Testing for the key alone is valid SQL, so the rule is off unless it is set.\n\nDialect: Snowflake only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#uncast-variant-null-test",
+      "description": "Reports a null test on an element of a JSON value or of a VARIANT, OBJECT or ARRAY (`doc -> 'key' IS NULL`, `data:key IS NOT NULL`). A JSON `null` is not the SQL NULL, so the test finds only the rows without the key. The message has the condition that includes a JSON `null`, the one that finds it alone, and the one that finds only the rows without the key: `data:key::VARCHAR IS NULL`, `IS_NULL_VALUE(data:key)` and `IS_NULL_VALUE(data:key) IS NULL` in Snowflake, `doc ->> 'key' IS NULL`, `jsonb_typeof(doc -> 'key') = 'null'` and `jsonb_typeof(doc -> 'key') IS NULL` in PostgreSQL. An `IS NOT NULL` is not reported when another condition removes the rows with a JSON `null` (`AND data:key::INT = 1`, `AND doc ->> 'key' = '1'`).\n\nDialect: every dialect but SQL Server and Oracle.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#uncast-variant-null-test",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -3789,7 +3897,7 @@
           "type": "null"
         }
       ],
-      "default": "ignore"
+      "default": "warn"
     },
     "CheckRuleFloatEquality": {
       "description": "Reports a binary floating-point value (`double precision`, `FLOAT64`, `REAL`) compared with `=`, `!=`, `<>`, `IN` or `IS [NOT] DISTINCT FROM` (`WHERE rate = 0.1`, `WHERE total / 3 = 0.1`). Such a value is approximate, so two values that look equal may differ. Compare within a tolerance (`ABS(rate - 0.1) < 1e-9`), or use an exact type (`NUMERIC`, `DECIMAL`, `NUMBER`). A comparison with a constant that is exact in binary (`0`, `1`, `0.5`) is left out. A `real` column of PostgreSQL and a `FLOAT` column of MySQL never equal a constant such as `0.1`, which is read as double precision: write `0.1::real` or `CAST(0.1 AS FLOAT)`. It is valid SQL, so the rule is off unless it is set.\n\nDialect: every dialect.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#float-equality",
@@ -4482,6 +4590,18 @@
           ],
           "default": "ignore"
         },
+        "regexp-backspace": {
+          "description": "Reports `\\b` in a regular expression where it is a backspace and not a word boundary. In a string of BigQuery that is not raw write `r'\\b...'`; in a string of MySQL or Snowflake write `\\\\b`; in PostgreSQL, whose regular expressions read `\\b` as a backspace, write `\\y`. In DuckDB only `E'\\b'` is reported.\n\nDialect: PostgreSQL, Snowflake, BigQuery, MySQL and DuckDB.\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#regexp-backspace",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
         "row-dropping-unnest": {
           "description": "Reports a comma, `CROSS JOIN` or `INNER JOIN` before the elements of an array of the row, which drops the rows whose array is empty or `NULL`. Read are `unnest(t.arr)` in PostgreSQL (write `LEFT JOIN unnest(...) ON TRUE` to keep them) and `FLATTEN` in Snowflake (write `OUTER => TRUE`).\n\nDocumentation: https://nagi-sql.dev/docs/latest/lint-rules#row-dropping-unnest",
           "anyOf": [
@@ -4896,7 +5016,7 @@
       "description": "One level for the eight rules of `check.rules.deferred`, or a table of some of them.",
       "anyOf": [
         {
-          "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`.",
+          "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`.",
           "allOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4913,12 +5033,33 @@
         }
       ]
     },
+    "CommonDeferredRules": {
+      "description": "One level for the rules of `check.rules.deferred` that the dialect has, or a table of some of them.",
+      "anyOf": [
+        {
+          "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `type-mismatch`, `dropped-relation` and `dropped-column`.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            }
+          ]
+        },
+        {
+          "description": "Levels of some of the rules; a rule left out keeps its default.",
+          "allOf": [
+            {
+              "$ref": "#/definitions/CommonDeferredRulesTable"
+            }
+          ]
+        }
+      ]
+    },
     "DeferredRulesTable": {
       "type": "object",
       "minProperties": 1,
       "properties": {
         "unknown-relation": {
-          "description": "Reports a table, view or other relation that a statement in a branch or a loop body of a `DO` block reads and no SQL file defines. A routine's body is not reported: a caller may make a temporary table of the name before the call. On a Snowflake source, a relation of a statement nagi does not model in full, or of another database.",
+          "description": "Reports a table, view or other relation that the body of a routine, a trigger or other stored code reads, when the SQL files rename it after the body is made, or nagi cannot tell from the SQL files whether it is there when the body runs (another SQL file changes it, or the caller's `search_path` decides). A relation that is there at no time is `unknown-relation` of `check.rules`, an error by default, in a body too.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4930,7 +5071,7 @@
           "default": "warn"
         },
         "unknown-column": {
-          "description": "Reports a column of a known relation that a routine's body or a statement in a branch or a loop body of a `DO` block reads and the relation does not have. On a Snowflake source, a column of a statement whose columns nagi may scope otherwise than Snowflake does.",
+          "description": "Reports a column of a known relation that the body of a routine, a trigger or other stored code reads, when the SQL files rename it after the body is made, or nagi cannot tell from the SQL files whether it is there when the body runs (another SQL file adds it, for one). A column that is there at no time is `unknown-column` of `check.rules`, an error by default, in a body too.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4942,7 +5083,7 @@
           "default": "warn"
         },
         "unknown-function": {
-          "description": "Reports a function or procedure that a statement in a branch or a loop body of a `DO` block calls and no catalog has by that name. A routine's body is not reported: a body that calls a function the source does not read is not read.",
+          "description": "Reports a call to a function or procedure that is there when the routine is created and may be gone when its body runs: the SQL files drop or rename it after the routine, or the `search_path` it is found in is the caller's. A function that is there at no time is `unknown-function` of `check.rules`, an error by default, in a routine's body too.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4954,7 +5095,7 @@
           "default": "warn"
         },
         "unknown-type": {
-          "description": "Reports a type name in a cast of a PL/pgSQL routine's body (`x::mood`, `CAST(x AS mood)`) when the SQL files create, drop or rename the type after the routine: some calls find it and some do not. PostgreSQL looks the name up when the statement runs, not when the routine is created. A type no SQL file creates is `unknown-type` of `check.rules`, an error by default.\n\nDialect: PostgreSQL only.",
+          "description": "Reports a type name in a cast of a PL/pgSQL routine's body (`x::mood`, `CAST(x AS mood)`) when the SQL files drop or rename the type after the routine: some calls find it and some do not. PostgreSQL looks the name up when the statement runs, not when the routine is created, so a type made after the routine is not reported. A type no SQL file creates is `unknown-type` of `check.rules`, an error by default.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4966,7 +5107,7 @@
           "default": "warn"
         },
         "type-mismatch": {
-          "description": "Reports a value that a statement in a branch or a loop body of a `DO` block uses where PostgreSQL refuses its type (a comparison, an assignment, an operator or a call no overload accepts).",
+          "description": "Reports a value that a statement in a branch or a loop body of a `DO` block, or in the body of a routine that reads a table the SQL files change after it, uses where PostgreSQL refuses its type (a comparison, an assignment, an operator or a call no overload accepts).",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4978,7 +5119,7 @@
           "default": "warn"
         },
         "dropped-relation": {
-          "description": "Reports a table, view or other relation that a routine's body or a statement in a branch of a `DO` block reads after an earlier statement dropped it. A body that reads a name the source made more than once or renamed is not checked.",
+          "description": "Reports a table, view or other relation that the body of a routine, a trigger or other stored code reads and the SQL files drop after the body is made: the body works until then and fails after it. A relation dropped before the body is made is `dropped-relation` of `check.rules`, an error by default. One that is made again, and a body that is dropped or replaced later too, are not reported.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -4990,7 +5131,7 @@
           "default": "warn"
         },
         "dropped-column": {
-          "description": "Reports a column that a routine's body reads after an earlier `ALTER TABLE ... DROP COLUMN` dropped it. A column that was added again is not reported.",
+          "description": "Reports a column that the body of a routine, a trigger or other stored code reads and an `ALTER TABLE ... DROP COLUMN` drops after the body is made: the body works until then and fails after it. A column dropped before the body is made is `dropped-column` of `check.rules`, an error by default. One that is added again, and a body that is dropped or replaced later too, are not reported.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -5003,6 +5144,86 @@
         },
         "variable-conflict": {
           "description": "Reports a name of a PL/pgSQL routine's body (a parameter or a declared variable) that is also a column of the same statement. With `plpgsql.variable_conflict = error`, the default, PostgreSQL refuses it as `column reference \"x\" is ambiguous` when the statement runs, not when the routine is created. Not reported with `#variable_conflict use_variable` or `use_column`, or when the name is qualified (`routine.x`, `block.x`, `table.x`).",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        }
+      },
+      "additionalProperties": false,
+      "x-tombi-table-keys-order": "schema"
+    },
+    "CommonDeferredRulesTable": {
+      "type": "object",
+      "minProperties": 1,
+      "properties": {
+        "unknown-relation": {
+          "description": "Reports a table, view or other relation that the body of a routine, a trigger or other stored code reads, when the SQL files rename it after the body is made, or nagi cannot tell from the SQL files whether it is there when the body runs (another SQL file changes it, for one). A relation that is there at no time is `unknown-relation` of `check.rules`, an error by default, in a body too.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "unknown-column": {
+          "description": "Reports a column of a known relation that the body of a routine, a trigger or other stored code reads, when the SQL files rename it after the body is made, or nagi cannot tell from the SQL files whether it is there when the body runs (another SQL file adds it, for one). A column that is there at no time is `unknown-column` of `check.rules`, an error by default, in a body too.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "unknown-function": {
+          "description": "Reports a call to a function or procedure that is there when the routine is created and may be gone when its body runs: the SQL files drop or rename it after the routine. A function that is there at no time is `unknown-function` of `check.rules`, an error by default, in a routine's body too.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "type-mismatch": {
+          "description": "Reports a value of a type that a statement of a body refuses (a comparison, an assignment, an operator or a call no overload accepts) at some of its runs: the statement reads a table that the SQL files make, change or drop after the body is made. A statement that is refused at every run is `semantic.type-mismatch`, an error, in a body too.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "dropped-relation": {
+          "description": "Reports a table, view or other relation that the body of a routine, a trigger or other stored code reads and the SQL files drop after the body is made: the body works until then and fails after it. A relation dropped before the body is made is `dropped-relation` of `check.rules`, an error by default. One that is made again, and a body that is dropped or replaced later too, are not reported.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "dropped-column": {
+          "description": "Reports a column that the body of a routine, a trigger or other stored code reads and an `ALTER TABLE ... DROP COLUMN` drops after the body is made: the body works until then and fails after it. A column dropped before the body is made is `dropped-column` of `check.rules`, an error by default. One that is added again, and a body that is dropped or replaced later too, are not reported.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
