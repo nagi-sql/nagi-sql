@@ -1306,6 +1306,16 @@
               "type": "string",
               "const": "SQLServer"
             },
+            "dialect-version": {
+              "description": "The SQL Server release this source's files are read as. Leave it out to read the latest release nagi supports. Every file of the source is read as one release: an override cannot change it.",
+              "type": "integer",
+              "enum": [
+                2019,
+                2022,
+                2025
+              ],
+              "default": 2025
+            },
             "include": {
               "type": "array",
               "items": {
