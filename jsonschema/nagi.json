@@ -2144,6 +2144,9 @@
         "overlong-char-pattern": {
           "$ref": "#/definitions/CheckRuleOverlongCharPattern"
         },
+        "plan-required": {
+          "$ref": "#/definitions/CheckRulePlanRequired"
+        },
         "short-char-pattern": {
           "$ref": "#/definitions/CheckRuleShortCharPattern"
         },
@@ -2446,6 +2449,9 @@
         },
         "overlong-char-pattern": {
           "$ref": "#/definitions/CheckRuleOverlongCharPattern"
+        },
+        "plan-required": {
+          "$ref": "#/definitions/CheckRulePlanRequired"
         },
         "procedural": {
           "$ref": "#/definitions/CheckRuleProceduralCommon"
@@ -2860,6 +2866,18 @@
     },
     "CheckRuleOverlongCharPattern": {
       "description": "Reports `c LIKE 'ABCDEF'` where `c` is a table column whose type is written with a shorter length, such as `VARCHAR(5)` or `CHAR(5)`: no value of it has as many characters as the pattern needs, so the condition does not match (unless a collation of the column or the session makes one character equal two, such as `ß` and `ss`). A `_` counts as one character and a `%` as none (`'ABCDEF%'` is reported too). `ILIKE` is read in the same way. A pattern with `ESCAPE` or a backslash is not read. Shorten the pattern.\n\nDialect: PostgreSQL and Snowflake.",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "warn"
+    },
+    "CheckRulePlanRequired": {
+      "description": "Reports a source that is type checked only with the Crew plan, when nagi runs without it: a source that defines more resources than the Free plan type checks, or one of a dialect that only the Crew plan type checks. `nagi check` and `nagi lineage` report it at the source's table in the config file and go on with the other sources; the syntax, `nagi format` and `nagi lint` need no plan. The language server does not report it: it answers such a source as it does one with `check = \"off\"`. Set the rule to `ignore` to share one config between people with and without the plan and hide the warning.\n\nDialect: every dialect.",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
