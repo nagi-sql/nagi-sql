@@ -200,6 +200,16 @@
                 }
               ]
             },
+            "sharded-tables": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/ShardedTables"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "format": {
               "anyOf": [
                 {
@@ -354,6 +364,16 @@
               "anyOf": [
                 {
                   "$ref": "#/definitions/DbtOptions"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sharded-tables": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/ShardedTables"
                 },
                 {
                   "type": "null"
@@ -4157,6 +4177,20 @@
       "required": [
         "project-root"
       ]
+    },
+    "ShardedTables": {
+      "title": "Sharded Tables",
+      "description": "The tables that are split by a date or a number and that no SQL file makes one by one. The key is\nthe names, the value the one table whose definition all of them have. A name that fits and has no\ndefinition of its own is read as that table.\n\nA key is a table path whose last name has placeholders: `{YYYY}`, `{MM}`, `{DD}` and `{HH}`, which may be\nwritten together (`{YYYYMMDD}`), or `{N}`, a number. A name is read as SQL reads it: one in double\nquotes keeps its case. Without a schema the names are in the schema of the definition.\n\n```toml\n[sources.main.sharded-tables]\n\"analytics.events_{YYYYMMDD}\" = \"analytics.events_20240101\"\n\"shard_{N}\" = \"shard_1\"\n```",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "\\{(N|(YYYY|MM|DD|HH)+)\\}"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[^{}]*$"
+      },
+      "x-tombi-additional-key-label": "table_names"
     },
     "SourceLineageConfig": {
       "description": "A source's `lineage`: `\"off\"`, or the table of its `nagi lineage` settings. Overrides have no `lineage`.",
