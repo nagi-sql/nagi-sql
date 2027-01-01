@@ -4749,7 +4749,7 @@
     },
     "InheritWorkspaceSource": {
       "title": "Inherit Workspace Data Source",
-      "description": "Uses `[workspace.sources.<name>]` as is, or layers this project's own files on it.\nA layer can write `include`, `exclude`, `dsql` and `migration` (and `lineage.output-file` with a `migration`).\nEvery layer file is added on top of the definition: `migration.include` on the catalog the\ndefinition's migrations end with, and `include` and `dsql.include` to the definition's. The dialect, the\nconnection and the rules stay those of the definition.\nNo other key is allowed; write the other settings in the workspace definition.",
+      "description": "Uses `[workspace.sources.<name>]` as is, or layers this project's own files on it.\nA layer can write `include`, `exclude`, `dsql` and `migration` (and `lineage.output-file` beside one of them).\nEvery layer file is added on top of the definition: `migration.include` on the catalog the\ndefinition's migrations end with, and `include` and `dsql.include` to the definition's. The dialect, the\nconnection and the rules stay those of the definition.\nNo other key is allowed; write the other settings in the workspace definition.",
       "type": "object",
       "properties": {
         "workspace": {
@@ -4800,7 +4800,7 @@
           ]
         },
         "lineage": {
-          "description": "Only with `migration`. The `nagi lineage` settings of this layer: its scope of the source writes its document to `output-file` instead of the definition's files.",
+          "description": "Only with `migration`, `include`, `exclude` or `dsql`. The `nagi lineage` settings of this layer: its scope of the source writes its document to `output-file`. The definition's files hold the definition alone, without this layer.",
           "allOf": [
             {
               "$ref": "#/definitions/LayerLineageTable"
@@ -4813,9 +4813,30 @@
         "workspace"
       ],
       "dependencies": {
-        "lineage": [
-          "migration"
-        ]
+        "lineage": {
+          "anyOf": [
+            {
+              "required": [
+                "migration"
+              ]
+            },
+            {
+              "required": [
+                "include"
+              ]
+            },
+            {
+              "required": [
+                "exclude"
+              ]
+            },
+            {
+              "required": [
+                "dsql"
+              ]
+            }
+          ]
+        }
       }
     },
     "PassWorkspaceSource": {
@@ -4845,11 +4866,11 @@
     },
     "LayerLineageTable": {
       "title": "Layer Lineage",
-      "description": "The `nagi lineage` settings of a layer (`workspace = true` with `migration`).",
+      "description": "The `nagi lineage` settings of a layer (`workspace = true` with `migration`, `include`, `exclude` or `dsql`).",
       "type": "object",
       "properties": {
         "output-file": {
-          "description": "One path of a `.json` file, or an array of paths, that `nagi lineage` writes this layer's scope of the source to, each relative to the `nagi.toml` that declares it (this project's directory). `.` and `..` segments are accepted, so a file outside this project can be named; an absolute path or a `\\` (directories are separated by `/` only, also on Windows) is a configuration error. When written, the scope writes these files and not the definition's `output-file`. Each file at most once; empty writes no file.",
+          "description": "One path of a `.json` file, or an array of paths, that `nagi lineage` writes this layer's scope of the source to, each relative to the `nagi.toml` that declares it (this project's directory). `.` and `..` segments are accepted, so a file outside this project can be named; an absolute path or a `\\` (directories are separated by `/` only, also on Windows) is a configuration error. Do not name a file of the definition's `output-file`: that file holds the definition alone, so `nagi lineage` warns and does not update it. Each file at most once; empty writes no file.",
           "oneOf": [
             {
               "type": "string",
