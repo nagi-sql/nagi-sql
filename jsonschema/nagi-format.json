@@ -1,0 +1,220 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "🌊 [nagi](https://github.com/nagi-sql/nagi) 🌊 Format Settings File.",
+  "description": "A `*.nagi-format.toml` file: the `rules` of a source's `format`, for the sources whose `format-file` names the file. It starts with `dialect`, the dialect of those sources.",
+  "type": "object",
+  "properties": {},
+  "additionalProperties": true,
+  "oneOf": [
+    {
+      "title": "PostgreSQL format settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "PostgreSQL"
+        },
+        "rules": {
+          "description": "The rules a source's `format.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/PostgresFormatRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Snowflake format settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "Snowflake"
+        },
+        "rules": {
+          "description": "The rules a source's `format.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/SnowflakeFormatRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "BigQuery format settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "BigQuery"
+        },
+        "rules": {
+          "description": "The rules a source's `format.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/BigQueryFormatRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "SQLite format settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "SQLite"
+        },
+        "rules": {
+          "description": "The rules a source's `format.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/SqliteFormatRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "DuckDB format settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "DuckDB"
+        },
+        "rules": {
+          "description": "The rules a source's `format.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/DuckdbFormatRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "MySQL format settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "MySQL"
+        },
+        "rules": {
+          "description": "The rules a source's `format.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/MySQLFormatRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "SQL Server format settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "SQLServer"
+        },
+        "rules": {
+          "description": "The rules a source's `format.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/SQLServerFormatRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Oracle format settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "Oracle"
+        },
+        "rules": {
+          "description": "The rules a source's `format.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/OracleFormatRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    }
+  ],
+  "x-tombi-toml-version": "v1.1.0",
+  "x-tombi-table-keys-order": "schema"
+}

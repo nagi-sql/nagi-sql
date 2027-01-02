@@ -1,0 +1,220 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "🌊 [nagi](https://github.com/nagi-sql/nagi) 🌊 Lint Settings File.",
+  "description": "A `*.nagi-lint.toml` file: the `rules` of a source's `lint`, for the sources whose `lint-file` names the file. It starts with `dialect`, the dialect of those sources.",
+  "type": "object",
+  "properties": {},
+  "additionalProperties": true,
+  "oneOf": [
+    {
+      "title": "PostgreSQL lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "PostgreSQL"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/PostgresLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Snowflake lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "Snowflake"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/SnowflakeLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "BigQuery lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "BigQuery"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/BigQueryLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "SQLite lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "SQLite"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/SqliteLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "DuckDB lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "DuckDB"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/DuckdbLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "MySQL lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "MySQL"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/MySQLLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "SQL Server lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "SQLServer"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/SQLServerLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Oracle lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "Oracle"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/OracleLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    }
+  ],
+  "x-tombi-toml-version": "v1.1.0",
+  "x-tombi-table-keys-order": "schema"
+}
