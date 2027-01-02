@@ -4773,7 +4773,7 @@
       "x-tombi-table-keys-order": "schema"
     },
     "CheckRuleDeferred": {
-      "description": "Reports a name that the body of a routine, a trigger or other stored code reads and that is there at some of its runs and not at others: the SQL files drop or rename it after the body is made. Such a name is a warning by default. A name that is there at no time is an error by default, of `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `dropped-relation` or `dropped-column` of `check.rules`, in a body too. Write one level for the eight rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.` and the name of the rule. `check.deferred.unknown-type` is of a type the body casts to, which the SQL files drop or rename after the routine; `check.deferred.variable-conflict` of a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs. `-- nagi: ignore check.deferred` suppresses all eight.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
+      "description": "Reports a name that the body of a routine, a trigger or other stored code reads and that is there at some of its runs and not at others: the SQL files drop or rename it after the body is made. Such a name is a warning by default. A name that is there at no time is an error by default, of `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `unknown-collation`, `unknown-operator-class`, `unknown-operator-family`, `unknown-role`, `dropped-relation` or `dropped-column` of `check.rules`, in a body too. Write one level for the twelve rules, or a table with `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `unknown-collation`, `unknown-operator-class`, `unknown-operator-family`, `unknown-role`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`; a rule the table leaves out keeps its default (`deferred.unknown-column = \"error\"` is the same table).\n\n```toml\n[sources.app.check.rules]\ndeferred = { dropped-column = \"error\" }\n```\n\nThe diagnostics' codes are `check.deferred.` and the name of the rule. `check.deferred.unknown-type` is of a type the body casts to, which the SQL files drop or rename after the routine; `check.deferred.variable-conflict` of a PL/pgSQL variable or parameter named like a column of the same statement, which PostgreSQL refuses when it runs. `-- nagi: ignore check.deferred` suppresses all twelve.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#deferred",
       "anyOf": [
         {
           "$ref": "#/definitions/DeferredRules"
@@ -5254,6 +5254,18 @@
       ],
       "default": "warn"
     },
+    "CheckRuleUnknownCollation": {
+      "description": "Reports a collation after `COLLATE` that the database does not have and no loaded SQL file creates. The database refuses the statement (PostgreSQL: `collation \"x\" for encoding \"UTF8\" does not exist`; SQLite: `no such collation sequence: x`). The names a server may have without a statement (the locales of the operating system and of ICU) are not reported. Through v0.5.0 this diagnostic was `semantic.unknown-collation`, whose level could not be set.\n\nDialect: PostgreSQL and SQLite.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-collation",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "error"
+    },
     "CheckRuleUnknownColumn": {
       "description": "Reports a reference to a column that does not exist in the tables in scope. A column that an earlier `DROP COLUMN` dropped is reported by `dropped-column` instead.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-column",
       "anyOf": [
@@ -5278,8 +5290,44 @@
       ],
       "default": "error"
     },
+    "CheckRuleUnknownOperatorClass": {
+      "description": "Reports an operator class, as in `CREATE INDEX i ON users (id integer_ops)`, that the access method does not have and no loaded SQL file creates (PostgreSQL: `operator class \"integer_ops\" does not exist for access method \"btree\"`). Through v0.5.0 this diagnostic was `semantic.unknown-operator-class`, whose level could not be set.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-operator-class",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "error"
+    },
+    "CheckRuleUnknownOperatorFamily": {
+      "description": "Reports an operator family, as in `CREATE OPERATOR CLASS ... FAMILY f`, that the access method does not have and no loaded SQL file creates (PostgreSQL: `operator family \"f\" does not exist for access method \"btree\"`). Through v0.5.0 this diagnostic was `semantic.unknown-operator-family`, whose level could not be set.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-operator-family",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "error"
+    },
     "CheckRuleUnknownRelation": {
       "description": "Reports a reference to a table, view or other relation that is not defined in any of the loaded SQL files, in `FROM`, `INSERT INTO`, `DROP` or `ALTER`. A relation that an earlier statement dropped is reported by `dropped-relation`.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-relation",
+      "anyOf": [
+        {
+          "$ref": "#/definitions/RuleLevel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "error"
+    },
+    "CheckRuleUnknownRole": {
+      "description": "Reports a role that no loaded SQL file creates and that is not `postgres`, a predefined `pg_*` role or `connection.role`: in `SET ROLE` and `SET SESSION AUTHORIZATION` (an error by default), and in `GRANT` and `REVOKE` when the SQL files create some role (a warning by default). The roles that hosting platforms create, such as `anon` or `rds_superuser`, are not reported in `GRANT` and `REVOKE`. Set `\"ignore\"` when the roles are created outside the SQL files. Through v0.5.0 this diagnostic was `semantic.unknown-role`, whose level could not be set.\n\nDialect: PostgreSQL only.\n\nDocumentation: https://nagi-sql.dev/docs/latest/check-rules#unknown-role",
       "anyOf": [
         {
           "$ref": "#/definitions/RuleLevel"
@@ -6461,6 +6509,18 @@
             }
           ],
           "default": "ignore"
+        },
+        "unknown-collation": {
+          "$ref": "#/definitions/CheckRuleUnknownCollation"
+        },
+        "unknown-operator-class": {
+          "$ref": "#/definitions/CheckRuleUnknownOperatorClass"
+        },
+        "unknown-operator-family": {
+          "$ref": "#/definitions/CheckRuleUnknownOperatorFamily"
+        },
+        "unknown-role": {
+          "$ref": "#/definitions/CheckRuleUnknownRole"
         }
       },
       "additionalProperties": false,
@@ -7301,6 +7361,9 @@
         },
         "ungrouped-column": {
           "$ref": "#/definitions/CheckRuleUngroupedColumn"
+        },
+        "unknown-collation": {
+          "$ref": "#/definitions/CheckRuleUnknownCollation"
         }
       },
       "additionalProperties": false,
@@ -10956,10 +11019,10 @@
       "additionalProperties": false
     },
     "DeferredRules": {
-      "description": "One level for the eight rules of `check.rules.deferred`, or a table of some of them.",
+      "description": "One level for the twelve rules of `check.rules.deferred`, or a table of some of them.",
       "anyOf": [
         {
-          "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`.",
+          "description": "One level for `unknown-relation`, `unknown-column`, `unknown-function`, `unknown-type`, `unknown-collation`, `unknown-operator-class`, `unknown-operator-family`, `unknown-role`, `type-mismatch`, `dropped-relation`, `dropped-column` and `variable-conflict`.",
           "allOf": [
             {
               "$ref": "#/definitions/RuleLevel"
@@ -11018,6 +11081,54 @@
         },
         "unknown-type": {
           "description": "Reports a type name in a cast of a PL/pgSQL routine's body (`x::mood`, `CAST(x AS mood)`) when the SQL files drop or rename the type after the routine: some calls find it and some do not. PostgreSQL looks the name up when the statement runs, not when the routine is created, so a type made after the routine is not reported. A type no SQL file creates is `unknown-type` of `check.rules`, an error by default.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "unknown-collation": {
+          "description": "Reports a collation that a statement of a routine's body writes after `COLLATE` when the SQL files drop or rename it after the routine: some calls find it and some do not. PostgreSQL looks the name up when the statement runs. One that no SQL file creates is `unknown-collation` of `check.rules`, an error by default.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "unknown-operator-class": {
+          "description": "Reports an operator class that a statement of a routine's body names when the SQL files drop or rename it after the routine: some calls find it and some do not. PostgreSQL looks the name up when the statement runs. One that no SQL file creates is `unknown-operator-class` of `check.rules`, an error by default.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "unknown-operator-family": {
+          "description": "Reports an operator family that a statement of a routine's body names when the SQL files drop or rename it after the routine: some calls find it and some do not. PostgreSQL looks the name up when the statement runs. One that no SQL file creates is `unknown-operator-family` of `check.rules`, an error by default.",
+          "anyOf": [
+            {
+              "$ref": "#/definitions/RuleLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": "warn"
+        },
+        "unknown-role": {
+          "description": "Reports a role that a statement of a routine's body sets (`SET ROLE`) or names in a `GRANT` or a `REVOKE` when the SQL files drop or rename it after the routine: some calls find it and some do not. PostgreSQL looks the name up when the statement runs. One that no SQL file creates is `unknown-role` of `check.rules`, an error by default.",
           "anyOf": [
             {
               "$ref": "#/definitions/RuleLevel"
