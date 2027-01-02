@@ -213,6 +213,214 @@
         "dialect"
       ],
       "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Db2 lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "Db2LUW"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/Db2LUWLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "ClickHouse lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "ClickHouse"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/ClickHouseLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Spark lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "Spark"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/SparkLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "TiDB lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "TiDB"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/TiDBLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "MariaDB lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "MariaDB"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/MariaDBLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Trino lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "Trino"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/TrinoLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Azure SQL Database lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "AzureSQL"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/AzureSQLLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Ads Data Hub lint settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "AdsDataHub"
+        },
+        "rules": {
+          "description": "The rules a source's `lint.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/AdsDataHubLintRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
     }
   ],
   "x-tombi-toml-version": "v1.1.0",
