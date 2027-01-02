@@ -213,6 +213,214 @@
         "dialect"
       ],
       "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Db2 check settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "Db2LUW"
+        },
+        "rules": {
+          "description": "The rules a source's `check.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/Db2LUWCheckRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "ClickHouse check settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "ClickHouse"
+        },
+        "rules": {
+          "description": "The rules a source's `check.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/ClickHouseCheckRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Spark check settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "Spark"
+        },
+        "rules": {
+          "description": "The rules a source's `check.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/SparkCheckRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "TiDB check settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "TiDB"
+        },
+        "rules": {
+          "description": "The rules a source's `check.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/TiDBCheckRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "MariaDB check settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "MariaDB"
+        },
+        "rules": {
+          "description": "The rules a source's `check.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/MariaDBCheckRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Trino check settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "Trino"
+        },
+        "rules": {
+          "description": "The rules a source's `check.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/TrinoCheckRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Azure SQL Database check settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "AzureSQL"
+        },
+        "rules": {
+          "description": "The rules a source's `check.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/AzureSQLCheckRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
+    },
+    {
+      "title": "Ads Data Hub check settings",
+      "type": "object",
+      "properties": {
+        "dialect": {
+          "type": "string",
+          "const": "AdsDataHub"
+        },
+        "rules": {
+          "description": "The rules a source's `check.rules` takes.",
+          "anyOf": [
+            {
+              "$ref": "nagi.json#/definitions/AdsDataHubCheckRules"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "dialect"
+      ],
+      "x-tombi-table-keys-order": "schema"
     }
   ],
   "x-tombi-toml-version": "v1.1.0",
